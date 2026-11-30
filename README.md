@@ -1,8 +1,8 @@
 # TypeScript 工程師基礎課程
 
-兩週、每天 1–3 小時的軟體工程入門課程。從「只會寫簡單的 todolist」出發，學會三件事：
+三週（17 天）、每天 1–3 小時的軟體工程入門課程。從「只會寫簡單的 todolist」出發，學會三件事：
 
-1. **CRUD**：資料的新增、讀取、更新、刪除，從記憶體、檔案、資料庫一路做到 HTTP API。
+1. **CRUD 與 API**：資料的新增、讀取、更新、刪除，從記憶體、檔案、資料庫一路做到 HTTP API，也學會呼叫別人的 API。
 2. **物件導向**：類別、封裝、介面、多型、繼承與組合、分層架構。
 3. **TypeScript 設計規範**：型別系統怎麼用、程式怎麼命名與排版、工具怎麼把關。
 
@@ -12,7 +12,7 @@
 
 網站和這個 repo 是同一份課文。差別在於網站上的每一課都有程式執行動畫：程式一步一步跑，畫面上同時顯示變數、call stack、記憶體怎麼變化。播放到一半還會停下來，讓你先猜下一步的結果。課文裡以「▶ 動畫演示」開頭的連結，就是連到網站上對應的動畫。
 
-這兩週是第一階段。學完之後的方向見 [`ROADMAP.md`](ROADMAP.md)。
+這三週是第一階段。學完之後的方向見 [`ROADMAP.md`](ROADMAP.md)。
 
 ## 開始之前
 
@@ -38,17 +38,25 @@ bun install
 | ☐    | [06](day-06-modules-errors-testing/README.md) | 模組、錯誤處理與測試                             | 拆成模組、加上測試      |
 | ☐    | [07](day-07-ts-conventions-1/README.md)       | TypeScript 設計規範（一）＋第 1 週複習           | 依規範重構              |
 
-### 第 2 週：物件導向、資料持久化與 API
+### 第 2 週：物件導向與資料持久化
 
-| 完成 | Day                                              | 主題                                 | Todo 進度             |
-| ---- | ------------------------------------------------ | ------------------------------------ | --------------------- |
-| ☐    | [08](day-08-oop-classes/README.md)               | 物件導向（一）：類別與封裝           | `Todo` 類別           |
-| ☐    | [09](day-09-oop-interfaces/README.md)            | 物件導向（二）：介面、抽象、多型     | `TodoRepository` 介面 |
-| ☐    | [10](day-10-oop-composition-layers/README.md)    | 物件導向（三）：繼承與組合、分層架構 | `TodoService`         |
-| ☐    | [11](day-11-async-file-persistence/README.md)    | 非同步與檔案持久化                   | 資料存進 JSON 檔      |
-| ☐    | [12](day-12-crud-sql/README.md)                  | CRUD（二）：SQL 與資料庫             | 資料存進 SQLite       |
-| ☐    | [13](day-13-crud-http-api/README.md)             | CRUD（三）：HTTP API                 | REST API              |
-| ☐    | [14](day-14-ts-conventions-2-capstone/README.md) | TypeScript 設計規範（二）＋總複習    | 成果驗收              |
+| 完成 | Day                                           | 主題                                 | Todo 進度             |
+| ---- | --------------------------------------------- | ------------------------------------ | --------------------- |
+| ☐    | [08](day-08-oop-classes/README.md)            | 物件導向（一）：類別與封裝           | `Todo` 類別           |
+| ☐    | [09](day-09-oop-interfaces/README.md)         | 物件導向（二）：介面、抽象、多型     | `TodoRepository` 介面 |
+| ☐    | [10](day-10-oop-composition-layers/README.md) | 物件導向（三）：繼承與組合、分層架構 | `TodoService`         |
+| ☐    | [11](day-11-async-file-persistence/README.md) | 非同步與檔案持久化                   | 資料存進 JSON 檔      |
+| ☐    | [12](day-12-crud-sql/README.md)               | CRUD（二）：SQL 與資料庫             | 資料存進 SQLite       |
+
+### 第 3 週：API 開發與總複習
+
+| 完成 | Day                                              | 主題                              | Todo 進度              |
+| ---- | ------------------------------------------------ | --------------------------------- | ---------------------- |
+| ☐    | [13](day-13-what-is-an-api/README.md)            | API 是什麼與 HTTP 基礎            | 寫出 Todo API 的端點表 |
+| ☐    | [14](day-14-calling-apis/README.md)              | 呼叫 API：用 `fetch` 當 client    | —                      |
+| ☐    | [15](day-15-crud-http-api/README.md)             | CRUD（三）：HTTP API              | REST API 的五個端點    |
+| ☐    | [16](day-16-reliable-api/README.md)              | 可靠的 API：驗證、錯誤與測試      | 錯誤對應狀態碼、測試   |
+| ☐    | [17](day-17-ts-conventions-2-capstone/README.md) | TypeScript 設計規範（二）＋總複習 | 成果驗收               |
 
 完成一天就把該列的 ☐ 改成 ☑。網站首頁的課綱也可以勾選，進度只存在你的瀏覽器裡。
 
@@ -128,7 +136,7 @@ bun run study
 
 | 檔案                                                                     | 用途                                         |
 | ------------------------------------------------------------------------ | -------------------------------------------- |
-| [`ROADMAP.md`](ROADMAP.md)                                               | 兩週之後的學習路線                           |
+| [`ROADMAP.md`](ROADMAP.md)                                               | 三週之後的學習路線                           |
 | [`leetcode/`](leetcode/README.md)                                        | LeetCode 副線的十道題目                      |
 | [`docs/lesson-authoring-guide.md`](docs/lesson-authoring-guide.md)       | 課程撰寫規範，新增課程時使用                 |
 | [`docs/animation-authoring-guide.md`](docs/animation-authoring-guide.md) | 網站動畫的撰寫規範                           |

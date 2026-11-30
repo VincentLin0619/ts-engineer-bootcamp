@@ -123,7 +123,7 @@ async function discoverDays(): Promise<DayInfo[]> {
       slug: `day-${heading[1].padStart(2, "0")}`,
       title: heading[2].trim(),
       lead,
-      week: number <= 7 ? 1 : 2,
+      week: number <= 7 ? 1 : number <= 12 ? 2 : 3,
       mainline: mainline.get(folder) ?? "",
     });
   }

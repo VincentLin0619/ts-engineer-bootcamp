@@ -21,7 +21,7 @@ console.log("資料表 todos 建立完成");
 
 // The shape of one row when it comes back from SELECT.
 // Copy the <TodoRow, []> part for now: it tells TypeScript what a row looks
-// like and which values the statement needs. Angle brackets are a Day 14 topic.
+// like and which values the statement needs. Angle brackets are a Day 17 topic.
 type TodoRow = { id: number; title: string; done: number; priority: string };
 
 // db.query(sql) prepares a statement. Nothing runs until .all() is called.

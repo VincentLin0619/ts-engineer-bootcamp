@@ -115,7 +115,7 @@ console.log(ages.has("小明")); // true
 console.log(ages.size); // 1
 ```
 
-- `<string, number>` 寫出 key 與 value 的型別。尖括號是泛型（generic）的寫法，先照抄，Day 14 會解釋。
+- `<string, number>` 寫出 key 與 value 的型別。尖括號是泛型（generic）的寫法，先照抄，Day 17 會解釋。
 - `get` 找不到時回傳 `undefined`，所以它的回傳型別是 `number | undefined`。和 Day 07 的 `noUncheckedIndexedAccess` 一樣，要先用 `if` 檢查才能當成數字用。
 - 同一個 key 再 `set` 一次，會蓋掉舊的 value。
 - 查詢、新增都不需要從頭找起，資料再多也幾乎一樣快。這種結構叫雜湊表（hash table）。
