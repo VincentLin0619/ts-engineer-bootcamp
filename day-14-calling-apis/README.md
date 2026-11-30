@@ -1,4 +1,4 @@
-# Day 14 — 呼叫 API：用 `fetch` 當 client
+# Day 14 — 呼叫 API：用 fetch 當 client
 
 > 第 3 週｜API 開發｜必修約 60 分鐘，加練可到 3 小時
 
