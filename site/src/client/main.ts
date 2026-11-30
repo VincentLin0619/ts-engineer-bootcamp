@@ -192,9 +192,35 @@ function setupChecklists(): void {
   )) {
     const key = `done:${box.dataset.progress}`;
     box.checked = readStore(key) === "1";
-    box.addEventListener("change", () =>
-      writeStore(key, box.checked ? "1" : null),
+    box.addEventListener("change", () => {
+      writeStore(key, box.checked ? "1" : null);
+      updateMeters();
+    });
+  }
+  // Wait one frame so the bars grow from zero instead of appearing full.
+  requestAnimationFrame(() => updateMeters());
+}
+
+// Each [data-meter] counts the finished days inside its week card, or on
+// the whole page when it is not inside one.
+function updateMeters(): void {
+  for (const meter of document.querySelectorAll<HTMLElement>("[data-meter]")) {
+    const scope: ParentNode = meter.closest("[data-week]") ?? document;
+    const boxes = scope.querySelectorAll<HTMLInputElement>(
+      "input[data-progress]",
     );
+    let done = 0;
+    for (const box of boxes) {
+      if (box.checked) {
+        done += 1;
+      }
+    }
+    const count = meter.querySelector("[data-meter-count]");
+    if (count) {
+      count.textContent = String(done);
+    }
+    const share = boxes.length === 0 ? 0 : done / boxes.length;
+    meter.style.setProperty("--done", String(share));
   }
 }
 
