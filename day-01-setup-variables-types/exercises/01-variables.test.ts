@@ -12,8 +12,8 @@ describe("練習 01：變數", () => {
     expect(exercise.learnerName.length).toBeGreaterThan(0);
   });
 
-  test("courseDays 是 14", () => {
-    expect(exercise.courseDays).toBe(14);
+  test("courseDays 是 17", () => {
+    expect(exercise.courseDays).toBe(17);
   });
 
   test("hasRunFirstProgram 是 true", () => {

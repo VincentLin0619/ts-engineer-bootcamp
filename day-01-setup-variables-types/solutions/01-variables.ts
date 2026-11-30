@@ -2,7 +2,7 @@
 
 export const learnerName: string = "Kuan";
 
-export const courseDays: number = 14;
+export const courseDays: number = 17;
 
 export const hasRunFirstProgram: boolean = true;
 
