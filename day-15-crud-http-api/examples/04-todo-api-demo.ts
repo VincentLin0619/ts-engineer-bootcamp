@@ -3,6 +3,8 @@
 //
 // Starts the Todo API on a free port, walks through every endpoint with
 // fetch, prints each request and response, then stops the server.
+// The last part sends requests that go wrong. Today every one of them gets
+// 500, and the server logs the real reason as a "[500] ..." line.
 import { startTodoApi } from "./todo/http-api.ts";
 import { InMemoryTodoRepository } from "./todo/in-memory-todo-repository.ts";
 import { TodoService } from "./todo/todo-service.ts";
@@ -44,9 +46,9 @@ await show("GET", "/todos?filter=open");
 
 console.log("=== D：刪除 ===");
 await show("DELETE", "/todos/2");
-await show("GET", "/todos/2");
 
-console.log("=== 錯誤的 request ===");
+console.log("=== 錯誤的 request：今天都是 500 ===");
+await show("GET", "/todos/2");
 await show("POST", "/todos", { title: "   " });
 await show("POST", "/todos", { name: "買牛奶" });
 await show("PATCH", "/todos/1", { done: "yes" });
