@@ -10,7 +10,7 @@ export const SITE = {
   repoUrl: "https://github.com/VincentLin0619/ts-engineer-bootcamp",
   siteUrl: "https://vincentlin0619.github.io/ts-engineer-bootcamp",
   description:
-    "兩週、每天 1–3 小時的 TypeScript 入門課程：CRUD、物件導向、TypeScript 設計規範，每一課都有可以逐步播放的程式動畫。",
+    "三週、每天 1–3 小時的 TypeScript 入門課程：CRUD 與 API、物件導向、TypeScript 設計規範，每一課都有可以逐步播放的程式動畫。",
 } as const;
 
 export type DayInfo = {
@@ -21,7 +21,7 @@ export type DayInfo = {
   slug: string;
   title: string;
   lead: string | undefined;
-  week: 1 | 2;
+  week: 1 | 2 | 3;
   /** Short mainline progress text from the root README, if any. */
   mainline: string;
 };
@@ -110,7 +110,7 @@ function sidebar(
   depth: number,
 ): string {
   const base = rel(depth);
-  const weeks = [1, 2] as const;
+  const weeks = [1, 2, 3] as const;
   const toc = headings
     .filter((heading) => heading.level === 2)
     .map(
@@ -181,7 +181,7 @@ export function lessonPage(
 // Home
 
 export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
-  const week = (number: 1 | 2, heading: string, note: string): string => {
+  const week = (number: 1 | 2 | 3, heading: string, note: string): string => {
     const items = days
       .filter((day) => day.week === number)
       .map(
@@ -210,27 +210,28 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
   <section class="hero">
     <div class="hero-text">
       <h1>看著程式<br>一步一步跑</h1>
-      <p class="hero-lead">兩週、每天 1–3 小時。從只會寫簡單的 todolist 開始，寫到一個有型別、有分層、有測試，還接上資料庫與 HTTP API 的 Todo App。</p>
-      <p class="hero-actions"><a class="button" href="${days[0]?.slug ?? ""}/">從 Day 01 開始</a><a class="text-link" href="#syllabus">先看兩週課綱</a></p>
+      <p class="hero-lead">三週、每天 1–3 小時。從只會寫簡單的 todolist 開始，寫到一個有型別、有分層、有測試，還接上資料庫與 HTTP API 的 Todo App。</p>
+      <p class="hero-actions"><a class="button" href="${days[0]?.slug ?? ""}/">從 Day 01 開始</a><a class="text-link" href="#syllabus">先看三週課綱</a></p>
     </div>
     <figure class="player-slot hero-player" data-scene="day03-count-done" data-autoplay="true"><p class="player-loading">動畫載入中。</p></figure>
   </section>
 
   <section class="goals" aria-labelledby="goals-title">
-    <h2 id="goals-title">兩週後你會懂的三件事</h2>
+    <h2 id="goals-title">三週後你會懂的三件事</h2>
     <dl class="goal-list">
-      <div><dt>CRUD</dt><dd>新增、讀取、更新、刪除資料。先存在記憶體，再存進 JSON 檔、SQLite，最後做成 HTTP API。<span class="goal-days">Day 05、11、12、13</span></dd></div>
+      <div><dt>CRUD 與 API</dt><dd>新增、讀取、更新、刪除資料。先存在記憶體，再存進 JSON 檔、SQLite，最後做成 HTTP API，也學會呼叫別人的 API。<span class="goal-days">Day 05、11、12、13–16</span></dd></div>
       <div><dt>物件導向</dt><dd>類別與封裝、介面與多型、繼承與組合，以及把程式分成 CLI、Service、Repository 三層。<span class="goal-days">Day 08、09、10</span></dd></div>
-      <div><dt>TypeScript 設計規範</dt><dd>strict 設定、命名、<code>unknown</code> 與 <code>any</code>、泛型、discriminated union，以及用工具自動把關。<span class="goal-days">Day 07、14，每一課的「規範重點」</span></dd></div>
+      <div><dt>TypeScript 設計規範</dt><dd>strict 設定、命名、<code>unknown</code> 與 <code>any</code>、泛型、discriminated union，以及用工具自動把關。<span class="goal-days">Day 07、17，每一課的「規範重點」</span></dd></div>
     </dl>
   </section>
 
   <section class="syllabus" id="syllabus" aria-labelledby="syllabus-title">
-    <h2 id="syllabus-title">兩週課綱</h2>
+    <h2 id="syllabus-title">三週課綱</h2>
     <p class="section-lead">同一個 Todo App 從 Day 05 開始，每天多學一個觀念就演進一步。完成一天就勾起來，進度只存在這個瀏覽器。</p>
     <div class="weeks">
       ${week(1, "第 1 週：TypeScript 基礎與第一版 CRUD", "型別、函式、陣列，接著用函式做出記憶體版的 CRUD，再拆成模組、加上測試。")}
-      ${week(2, "第 2 週：物件導向、資料持久化與 API", "把 Todo 改寫成類別與分層架構，資料存進檔案與資料庫，最後做成 HTTP API。")}
+      ${week(2, "第 2 週：物件導向與資料持久化", "把 Todo 改寫成類別與分層架構，資料存進檔案與資料庫。")}
+      ${week(3, "第 3 週：API 開發與總複習", "從 API 是什麼開始，學會呼叫別人的 API、自己做一個 REST API，並讓它可靠、有測試。")}
     </div>
   </section>
 

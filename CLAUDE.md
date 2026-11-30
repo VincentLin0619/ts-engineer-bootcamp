@@ -1,6 +1,6 @@
 # 專案說明
 
-這是一套兩週的 TypeScript 入門課程，學員是這個 repo 的擁有者。課文是繁體中文，程式碼註解是英文。
+這是一套三週的 TypeScript 入門課程，學員是這個 repo 的擁有者。課文是繁體中文，程式碼註解是英文。
 
 - 課綱與使用方式：`README.md`
 - 課程撰寫規範與 Todo 主線規格：`docs/lesson-authoring-guide.md`

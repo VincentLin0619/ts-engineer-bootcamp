@@ -64,7 +64,7 @@ stateDiagram-v2
 
 - Promise 一開始是 pending。工作成功變成 fulfilled，失敗變成 rejected。
 - 狀態只會改變一次，變成 fulfilled 或 rejected 之後就不會再變。
-- `Promise<string>` 讀作「之後會給你一個 `string` 的 Promise」。角括號的寫法叫泛型，Day 14 會正式介紹，今天先照這個讀法使用。
+- `Promise<string>` 讀作「之後會給你一個 `string` 的 Promise」。角括號的寫法叫泛型，Day 17 會正式介紹，今天先照這個讀法使用。
 
 ### 3. `async` 與 `await`
 

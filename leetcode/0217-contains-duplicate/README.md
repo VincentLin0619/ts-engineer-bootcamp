@@ -123,7 +123,7 @@ console.log(seen.size); // 2
 | `seen.has(value)`   | 回傳 `boolean`：這個值在不在裡面                  |
 | `seen.size`         | 裡面有幾個不同的值                                |
 
-`<number>` 是泛型（generic）的寫法，先照抄，Day 14 會解釋。
+`<number>` 是泛型（generic）的寫法，先照抄，Day 17 會解釋。
 
 `new Set(nums)` 也可以直接把一個陣列變成 `Set`，重複的值只會留下一個。所以 `new Set(nums).size !== nums.length` 也能判斷有沒有重複，只是它一定會把整個陣列看完，不能一找到重複就停。
 

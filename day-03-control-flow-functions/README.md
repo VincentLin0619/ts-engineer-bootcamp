@@ -387,7 +387,7 @@ bun test day-03
    }
    ```
 
-   `never` 是「不可能有任何值」的型別。三個 `case` 都處理完之後，`priority` 已經沒有剩下的可能，所以這一段可以通過檢查。接著幫 `Priority` 加上第四個值 `"urgent"`，執行 `bun check`，讀讀看 TypeScript 怎麼指出你漏掉的那個值。這個技巧 Day 14 會正式介紹，現在看不懂沒關係。
+   `never` 是「不可能有任何值」的型別。三個 `case` 都處理完之後，`priority` 已經沒有剩下的可能，所以這一段可以通過檢查。接著幫 `Priority` 加上第四個值 `"urgent"`，執行 `bun check`，讀讀看 TypeScript 怎麼指出你漏掉的那個值。這個技巧 Day 17 會正式介紹，現在看不懂沒關係。
 
 ## 自我檢查清單
 
