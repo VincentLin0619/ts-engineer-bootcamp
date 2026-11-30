@@ -130,7 +130,7 @@ UPDATE todos SET done = ? WHERE id = ?
 | `.all(值, ...)`            | 執行 `SELECT`，取出每一列                     | 物件陣列，沒有符合的列時是空陣列    |
 | `db.close()`               | 關閉資料庫                                    | —                                   |
 
-`changes` 是這句 SQL 處理了幾列，`lastInsertRowid` 是剛新增那一列的 `id`。`bun:sqlite` 的 API 是同步的，呼叫時不用 `await`。
+`changes` 是這句 SQL 處理了幾列，`lastInsertRowid` 是剛新增那一列的 `id`。`bun:sqlite` 的 API（它提供給你呼叫的函式，Day 13 會完整解釋這個詞）是同步的，呼叫時不用 `await`。
 
 讀取資料時要告訴 TypeScript 一列長什麼樣子：
 
@@ -408,4 +408,4 @@ bun test day-12
 
 ## 下一課
 
-[Day 13 — CRUD（三）：HTTP API](../day-13-crud-http-api/README.md)：今天換掉的是最下面的儲存位置。明天換最上面那一層，把 CLI 換成 HTTP API，讓其他程式也能透過網路對同一個 `TodoService` 做 CRUD。
+[Day 13 — API 是什麼與 HTTP 基礎](../day-13-what-is-an-api/README.md)：今天換掉的是最下面的儲存位置。接下來四天換最上面那一層，讓其他程式也能透過網路對同一個 `TodoService` 做 CRUD。明天先弄清楚 API 是什麼，以及網路上的程式怎麼一問一答。
