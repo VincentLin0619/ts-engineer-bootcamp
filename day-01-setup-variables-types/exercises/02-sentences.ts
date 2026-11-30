@@ -11,7 +11,7 @@
 //   }
 
 // Build the sentence "<courseName> 共 <days> 天" with a template literal.
-// describeCourse("TypeScript 入門", 14) -> "TypeScript 入門 共 14 天"
+// describeCourse("TypeScript 入門", 17) -> "TypeScript 入門 共 17 天"
 export function describeCourse(courseName: string, days: number): string {
   // TODO: return the sentence
   throw new Error("TODO：尚未完成 describeCourse");

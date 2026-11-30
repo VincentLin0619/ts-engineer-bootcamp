@@ -7,8 +7,8 @@ const { addAsNumbers, describeCourse, toTotalMinutes } = await loadExercise<
 
 describe("練習 02：樣板字串與數字運算", () => {
   test("describeCourse 組出課程說明", () => {
-    expect(describeCourse("TypeScript 入門", 14)).toBe(
-      "TypeScript 入門 共 14 天",
+    expect(describeCourse("TypeScript 入門", 17)).toBe(
+      "TypeScript 入門 共 17 天",
     );
     expect(describeCourse("CRUD", 3)).toBe("CRUD 共 3 天");
   });
