@@ -42,6 +42,9 @@ const rel = (depth: number): string => "../".repeat(depth);
 
 const ICON_THEME =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>';
+// The favicon's play triangle, used as the brand mark in the header.
+const ICON_MARK =
+  '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>';
 const ICON_GITHUB =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c2-1.3 2.8-1 2.8-1a3.6 3.6 0 0 1 .1 2.7 3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.8V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>';
 
@@ -74,7 +77,7 @@ export function page(options: PageOptions): string {
 <link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="${base}assets/site.css">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="module" src="${base}assets/main.js"></script>
@@ -82,7 +85,7 @@ export function page(options: PageOptions): string {
 <body data-page="${escapeHtml(options.page)}">
 <a class="skip-link" href="#main">跳到主要內容</a>
 <header class="site-header">
-  <a class="brand" href="${base}">${SITE.name}</a>
+  <a class="brand" href="${base}"><span class="brand-mark">${ICON_MARK}</span>${SITE.name}</a>
   <nav class="site-nav" aria-label="網站">
     <a href="${base}#syllabus"${current("lessons")}>課綱</a>
     <a href="${base}leetcode/"${current("leetcode")}>LeetCode 副線</a>
@@ -182,8 +185,8 @@ export function lessonPage(
 
 export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
   const week = (number: 1 | 2 | 3, heading: string, note: string): string => {
-    const items = days
-      .filter((day) => day.week === number)
+    const weekDays = days.filter((day) => day.week === number);
+    const items = weekDays
       .map(
         (day) => `<li class="day">
         <input type="checkbox" name="done-${day.slug}" data-progress="${day.slug}" aria-label="Day ${day.label} 已完成">
@@ -192,9 +195,12 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
       </li>`,
       )
       .join("");
-    return `<section class="week" aria-labelledby="week-${number}">
-      <h3 id="week-${number}">${heading}</h3>
-      <p class="week-note">${note}</p>
+    return `<section class="week" aria-labelledby="week-${number}" data-week="${number}">
+      <div class="week-head">
+        <h3 id="week-${number}"><span class="week-num">第 ${number} 週<span class="visually-hidden">：</span></span>${heading}</h3>
+        <p class="week-note">${note}</p>
+        <p class="week-progress" data-meter><span class="meter" aria-hidden="true"><i></i></span><span><span data-meter-count>0</span> / ${weekDays.length} 天</span></p>
+      </div>
       <ol class="days">${items}</ol>
     </section>`;
   };
@@ -209,19 +215,26 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
   const body = `<main id="main" class="home">
   <section class="hero">
     <div class="hero-text">
-      <h1>看著程式<br>一步一步跑</h1>
+      <h1 class="hero-title">看著程式<br>一步一步跑</h1>
       <p class="hero-lead">三週、每天 1–3 小時。從只會寫簡單的 todolist 開始，寫到一個有型別、有分層、有測試，還接上資料庫與 HTTP API 的 Todo App。</p>
-      <p class="hero-actions"><a class="button" href="${days[0]?.slug ?? ""}/">從 Day 01 開始</a><a class="text-link" href="#syllabus">先看三週課綱</a></p>
+      <p class="hero-actions"><a class="button" href="${days[0]?.slug ?? ""}/">從 Day 01 開始</a><a class="button button-ghost" href="#syllabus">先看三週課綱</a></p>
     </div>
     <figure class="player-slot hero-player" data-scene="day03-count-done" data-autoplay="true"><p class="player-loading">動畫載入中。</p></figure>
   </section>
 
+  <ul class="stats" aria-label="課程概要">
+    <li class="stat stat-progress" data-meter><strong><span data-meter-count>0</span> / ${days.length} 天</strong><span>你已完成的課，勾選下方課綱就會更新</span><span class="meter" aria-hidden="true"><i></i></span></li>
+    <li class="stat"><strong>3 週</strong><span>共 ${days.length} 天</span></li>
+    <li class="stat"><strong>1–3 小時</strong><span>每天的上課時間</span></li>
+    <li class="stat"><strong>${problems.length} 題</strong><span>LeetCode 副線加練</span></li>
+  </ul>
+
   <section class="goals" aria-labelledby="goals-title">
     <h2 id="goals-title">三週後你會懂的三件事</h2>
     <dl class="goal-list">
-      <div><dt>CRUD 與 API</dt><dd>新增、讀取、更新、刪除資料。先存在記憶體，再存進 JSON 檔、SQLite，最後做成 HTTP API，也學會呼叫別人的 API。<span class="goal-days">Day 05、11、12、13–16</span></dd></div>
-      <div><dt>物件導向</dt><dd>類別與封裝、介面與多型、繼承與組合，以及把程式分成 CLI、Service、Repository 三層。<span class="goal-days">Day 08、09、10</span></dd></div>
-      <div><dt>TypeScript 設計規範</dt><dd>strict 設定、命名、<code>unknown</code> 與 <code>any</code>、泛型、discriminated union，以及用工具自動把關。<span class="goal-days">Day 07、17，每一課的「規範重點」</span></dd></div>
+      <div><dt>CRUD 與 API</dt><dd><span class="goal-text">新增、讀取、更新、刪除資料。先存在記憶體，再存進 JSON 檔、SQLite，最後做成 HTTP API，也學會呼叫別人的 API。</span><span class="goal-days">Day 05、11、12、13–16</span></dd></div>
+      <div><dt>物件導向</dt><dd><span class="goal-text">類別與封裝、介面與多型、繼承與組合，以及把程式分成 CLI、Service、Repository 三層。</span><span class="goal-days">Day 08、09、10</span></dd></div>
+      <div><dt>TypeScript 設計規範</dt><dd><span class="goal-text">strict 設定、命名、<code>unknown</code> 與 <code>any</code>、泛型、discriminated union，以及用工具自動把關。</span><span class="goal-days">Day 07、17，每一課的「規範重點」</span></dd></div>
     </dl>
   </section>
 
@@ -229,9 +242,9 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
     <h2 id="syllabus-title">三週課綱</h2>
     <p class="section-lead">同一個 Todo App 從 Day 05 開始，每天多學一個觀念就演進一步。完成一天就勾起來，進度只存在這個瀏覽器。</p>
     <div class="weeks">
-      ${week(1, "第 1 週：TypeScript 基礎與第一版 CRUD", "型別、函式、陣列，接著用函式做出記憶體版的 CRUD，再拆成模組、加上測試。")}
-      ${week(2, "第 2 週：物件導向與資料持久化", "把 Todo 改寫成類別與分層架構，資料存進檔案與資料庫。")}
-      ${week(3, "第 3 週：API 開發與總複習", "從 API 是什麼開始，學會呼叫別人的 API、自己做一個 REST API，並讓它可靠、有測試。")}
+      ${week(1, "TypeScript 基礎與第一版 CRUD", "型別、函式、陣列，接著用函式做出記憶體版的 CRUD，再拆成模組、加上測試。")}
+      ${week(2, "物件導向與資料持久化", "把 Todo 改寫成類別與分層架構，資料存進檔案與資料庫。")}
+      ${week(3, "API 開發與總複習", "從 API 是什麼開始，學會呼叫別人的 API、自己做一個 REST API，並讓它可靠、有測試。")}
     </div>
   </section>
 
@@ -250,7 +263,7 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
   <section class="side-track" aria-labelledby="lc-title">
     <h2 id="lc-title">LeetCode 副線</h2>
     <p class="section-lead">十題經典的 Easy 題，每題都有可以自己改輸入的動畫。主線學到哪裡，就做對應的那一題，當作每天的加練。</p>
-    <ol class="lc-list">${problemRows}</ol>
+    <div class="lc-card"><ol class="lc-list">${problemRows}</ol></div>
     <p><a class="text-link" href="leetcode/">看副線怎麼練</a></p>
   </section>
 </main>`;
