@@ -2,8 +2,10 @@
 // Changes are saved straight back to the file through site/study.ts, then
 // checked with `bun check`; a button runs the exercise's `bun test`.
 
+import { readStore, writeStore } from "../store.ts";
 import { el } from "../ui.ts";
 import { findPracticeSpot } from "./anchor.ts";
+import { requiredExercisesPassed } from "./progress.ts";
 
 const MONACO = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min";
 const AUTOSAVE_MS = 800;
@@ -303,11 +305,26 @@ class ExerciseEditor {
   #saving: Promise<boolean> | undefined;
   #timer: number | undefined;
   #applyingRemote = false;
+  /** Whether the last test run of the text now in the editor passed. */
+  #passed = false;
+  /** The hash of the text that passed last time, from an earlier visit. */
+  readonly #passedHash: string | null;
+  readonly #onResult: (passed: boolean, hash: string) => void;
 
-  constructor(file: string, api: StudyApi, monaco: Monaco) {
+  constructor(
+    file: string,
+    api: StudyApi,
+    monaco: Monaco,
+    progress: {
+      passedHash: string | null;
+      onResult: (passed: boolean, hash: string) => void;
+    },
+  ) {
     this.#file = file;
     this.#api = api;
     this.#monaco = monaco;
+    this.#passedHash = progress.passedHash;
+    this.#onResult = progress.onResult;
     const name = file.split("/").slice(-2).join("/");
     const head = el("div", "study-head");
     head.append(el("span", "study-file", name), this.#status);
@@ -338,6 +355,12 @@ class ExerciseEditor {
       return;
     }
     this.#hash = data.hash;
+    // An earlier pass still counts only if the file is the same text.
+    if (this.#passedHash !== null) {
+      this.#passed = this.#passedHash === data.hash;
+      this.#onResult(this.#passed, data.hash);
+      if (this.#passed) this.#showSummary("上次執行測試：全部通過", "pass");
+    }
     const monaco = this.#monaco;
     this.#model = monaco.editor.createModel(
       data.content,
@@ -371,6 +394,7 @@ class ExerciseEditor {
       if (this.#applyingRemote) return;
       this.#dirty = true;
       this.#status.textContent = "有未儲存的修改";
+      this.#forgetPass();
       window.clearTimeout(this.#timer);
       this.#timer = window.setTimeout(() => void this.save(), AUTOSAVE_MS);
     });
@@ -407,6 +431,15 @@ class ExerciseEditor {
     );
     this.#editor.pushUndoStop();
     this.#applyingRemote = false;
+    // A version from disk has not been tested here either.
+    if (remote) this.#forgetPass();
+  }
+
+  /** A pass belongs to the text that was tested, not to a newer text. */
+  #forgetPass(): void {
+    if (!this.#passed) return;
+    this.#setPassed(false);
+    this.#showSummary("內容改過了，再執行一次測試", undefined);
   }
 
   async save(force = false): Promise<boolean> {
@@ -558,6 +591,17 @@ class ExerciseEditor {
     }
   }
 
+  #showSummary(text: string, state: "pass" | "fail" | undefined): void {
+    this.#summary.textContent = text;
+    if (state) this.#summary.dataset.state = state;
+    else delete this.#summary.dataset.state;
+  }
+
+  #setPassed(passed: boolean): void {
+    this.#passed = passed;
+    this.#onResult(passed, this.#hash);
+  }
+
   #renderTests(data: {
     passed?: number;
     failed?: number;
@@ -569,15 +613,17 @@ class ExerciseEditor {
     const total = cases.length;
     this.#results.replaceChildren();
     if (data.crashed) {
-      this.#summary.textContent = "測試沒有跑完";
+      this.#showSummary("測試沒有跑完", "fail");
+      this.#setPassed(false);
       this.#results.append(el("pre", "study-crash", data.crashed));
       return;
     }
     const allPassed = total > 0 && passed === total;
-    this.#summary.textContent = allPassed
-      ? `全部通過（${total} 個）`
-      : `測試 ${passed} / ${total} 通過`;
-    this.#summary.dataset.state = allPassed ? "pass" : "fail";
+    this.#showSummary(
+      allPassed ? `全部通過（${total} 個）` : `測試 ${passed} / ${total} 通過`,
+      allPassed ? "pass" : "fail",
+    );
+    this.#setPassed(allPassed);
     const list = el("ul", "study-cases");
     for (const item of cases) {
       const row = el(
@@ -611,11 +657,19 @@ class ExerciseEditor {
     this.#replaceText(data.content, false);
     await this.save();
     this.#results.replaceChildren();
-    this.#summary.textContent = "";
+    this.#showSummary("", undefined);
+    this.#setPassed(false);
   }
 }
 
 // --- page setup --------------------------------------------------------------
+
+/**
+ * Which exercises have passed is remembered in this browser: the key holds
+ * the hash of the text that passed, so a file changed since then does not
+ * count.
+ */
+const passKey = (file: string): string => `pass:${file}`;
 
 export async function startStudyMode(token: string): Promise<void> {
   const spot = findPracticeSpot();
@@ -624,7 +678,10 @@ export async function startStudyMode(token: string): Promise<void> {
   const intro = el("p", "study-intro");
   intro.innerHTML =
     "<strong>本機學習模式</strong>：直接在這裡寫練習。停止打字後自動存檔，寫回 <code>exercises/</code> 裡的檔案；<kbd>⌘S</kbd> 立即儲存，<kbd>⌘↵</kbd> 執行測試。";
-  panel.append(intro);
+  const done = el("p", "study-done");
+  done.hidden = true;
+  done.setAttribute("aria-live", "polite");
+  panel.append(intro, done);
   spot.after.after(panel);
 
   let monaco: Monaco;
@@ -654,10 +711,43 @@ export async function startStudyMode(token: string): Promise<void> {
   });
 
   const api = new StudyApi(token);
+  const passed = new Set<string>();
+  // A lesson is ticked on the home page once its required exercises pass.
+  const lesson = document.body.dataset.page ?? "";
+  const refreshDone = (): void => {
+    if (!lesson.startsWith("day-")) return;
+    if (!requiredExercisesPassed(spot.files, spot.optional, passed)) {
+      done.hidden = true;
+      return;
+    }
+    writeStore(`done:${lesson}`, "1");
+    done.textContent =
+      "必修練習的測試全部通過。首頁課綱已經幫你把這一課勾成完成。";
+    done.hidden = false;
+  };
   const editors = spot.files.map(
-    (file) => new ExerciseEditor(file, api, monaco),
+    (file) =>
+      new ExerciseEditor(file, api, monaco, {
+        passedHash: readStore(passKey(file)),
+        onResult: (ok, hash) => {
+          if (ok) passed.add(file);
+          else passed.delete(file);
+          writeStore(passKey(file), ok ? hash : null);
+          refreshDone();
+        },
+      }),
   );
-  for (const editor of editors) panel.append(editor.element);
+  editors.forEach((editor, index) => {
+    // Under its own task list when the lesson has one; else in one stack.
+    const taskEnd = spot.taskEnds.get(spot.files[index] ?? "");
+    if (!taskEnd) {
+      panel.append(editor.element);
+      return;
+    }
+    const own = el("div", "study-panel");
+    own.append(editor.element);
+    taskEnd.after(own);
+  });
   await Promise.all(editors.map((editor) => editor.start()));
 
   const applyTheme = (): void => monaco.editor.setTheme(siteTheme());

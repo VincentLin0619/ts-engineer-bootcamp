@@ -398,6 +398,37 @@ bun test day-05
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-create-read.ts`（必修）
+
+對記憶體裡的書單做 Create 與 Read，做法和 `examples/01-create-read.ts` 的 Todo 函式相同。整個檔案的規則：不可以改動收到的陣列。`export` 要留著，測試檔靠它使用你的程式。
+
+- **`nextBookId(books)`**：算出下一本書的 `id`。用迴圈找出目前最大的 `id`，回傳它加 1；空陣列時回傳 `1`。
+- **`addBook(books, title)`**：Create。回傳一個新陣列，最後面多了一本新書。新書的 `id` 用 `nextBookId` 取得，`read` 一開始是 `false`。
+- **`findBookById(books, id)`**：Read。回傳這個 `id` 的書，沒有這本書時回傳 `undefined`。
+- **`describeBook(books, id)`**：用一句話描述一本書。用 `findBookById` 找書，使用結果之前先檢查是不是 `undefined`。`read` 是 `false` 時回傳 `《原子習慣》未讀` 這樣的句子，`read` 是 `true` 時回傳 `《被討厭的勇氣》已讀`，找不到時回傳 `找不到 id 為 99 的書`。
+
+### 練習 2：`02-update-delete.ts`（必修）
+
+對書單做 Update 與 Delete。整個檔案的規則：不可以改動收到的陣列與物件，一律回傳新陣列。`BookChanges` 已經寫好，它的每個屬性都是選用的：呼叫的人只傳要改的部分。
+
+- **`updateBook(books, id, changes)`**：Update。用 `map`，並把書和 `changes` 都展開。回傳一個新陣列，其中這個 `id` 的書換成套用了 `changes` 的新物件，其他的書維持原樣。沒有這個 `id` 的書時，回傳內容相同的陣列。
+- **`markAsRead(books, id)`**：把一本書標成已讀，也就是 `read: true`。呼叫 `updateBook` 來做，不要再寫一次 `map`。
+- **`removeBook(books, id)`**：Delete。用 `filter`。回傳一個沒有這個 `id` 的書的新陣列。沒有這個 `id` 的書時，回傳內容相同的陣列。
+
+### 練習 3：`03-todo-commands.ts`（加練）
+
+`examples/05-todo-cli.ts` 把指令的處理寫在 `while` 迴圈裡，和 `prompt()`、`console.log()` 混在一起；這裡把它搬進兩個只接收值、只回傳值的函式。`nextId`、`createTodo`、`updateTodo`、`deleteTodo` 已經寫好，和 `examples/03-todo-store.ts` 的相同：直接拿來用，不要改。
+
+- **`parseCommand(line)`**：用 `trim()`、`indexOf(" ")` 與 `slice()`，把一行文字拆成指令名稱 `name` 與參數 `argument`。整行前後的空白不算；第一個空白之前是名稱，之後是參數，參數前後的空白也要去掉。沒有空白時，參數是空字串 `""`。
+- **`applyCommand(todos, line)`**：先呼叫 `parseCommand`，再用 `switch` 挑出對的 CRUD 函式，回傳套用這一行指令之後的陣列。不可以改動 `todos`，一律回傳新陣列。
+  - `add <標題>`：新增一筆優先度是 `"medium"` 的待辦事項。標題是空的時候，內容維持不變。
+  - `done <id>`：把那一筆的 `done` 設成 `true`。
+  - `rm <id>`：刪除那一筆。
+  - 其他的指令（例如 `list` 或 `hello`）：內容維持不變。
+  - `id` 不存在或不是數字：什麼都不會變。這不需要另外寫檢查，看看 `updateTodo` 與 `deleteTodo` 在這種情況下回傳什麼。
+
 ### 延伸挑戰（加練）
 
 1. 幫 `examples/05-todo-cli.ts` 加上 `undo <id>` 指令，把一筆待辦事項改回未完成。

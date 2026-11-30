@@ -258,6 +258,36 @@ bun test day-16
 
 還沒作答時，`examples/` 裡的測試會通過，三個練習的測試會失敗，這是正常的。練習 02 的檢查要對 [`examples/notes-api.ts`](examples/notes-api.ts) 通過，先讀一下這個 API 怎麼回應錯誤。卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-error-mapping.ts`（必修）
+
+把錯誤變成狀態碼，而且全部集中在一個地方做。`InvalidBodyError` 與 `NoteNotFoundError` 兩個錯誤類別已經寫好，不要改。
+
+- **`statusCodeOf(error)`**：用 `instanceof` 分辨錯誤，回傳它要變成的狀態碼：`InvalidBodyError` 是 `400`，`NoteNotFoundError` 是 `404`，其他一律是 `500`。
+- **`toErrorResponse(error)`**：組出錯誤的回應，用 `Response.json({ error: ... }, { status: ... })` 回傳。狀態碼用 `statusCodeOf` 決定，body 一律是 `{ "error": string }`：400 與 404 放錯誤本身的訊息，500 一律放 `"伺服器發生未預期的錯誤"`，因為真正的訊息可能透露 server 內部怎麼運作，不能給外面看。
+- **`readJson(request)`**：把 request 的 body 讀成 JSON 並回傳。body 不是合法的 JSON 時，`request.json()` 會丟出 `SyntaxError`；把它接住，改丟 `new InvalidBodyError("body 必須是合法的 JSON")`，這樣 client 拿到的是 400，不是 500。
+
+### 練習 2：`02-api-checks.ts`（必修）
+
+寫出抓得到壞掉的 API 的檢查。每個函式對 `baseUrl` 上的筆記 API 送一個 request，再用 `expect` 檢查回應：回應正確時函式直接結束，不正確時 `expect` 會丟出錯誤，檢查就失敗。測試會把每個檢查跑兩次，對 `examples/notes-api.ts` 寫好的 API 必須通過，對故意放了一個 bug 的 server 必須失敗；兩邊都通過的檢查等於什麼都沒檢查。
+
+- **`checkCreateReturns201(baseUrl)`**：送出 `POST /notes`，body 是 `{ "text": "記得帶傘" }`。檢查狀態碼是 201，而且 body 有 `"text": "記得帶傘"` 與一個數字的 `"id"`。檔案提示的寫法是 `expect(body).toEqual({ id: expect.any(Number), text: "記得帶傘" })`。
+- **`checkMissingNoteIs404(baseUrl)`**：送出 `GET /notes/999`，這筆筆記不存在。檢查狀態碼是 404，而且 body 是 `{ "error": <任何文字> }`。檔案提示 `expect.any(String)` 可以比對任何文字。
+- **`checkBadBodyIs400(baseUrl)`**：送出 `POST /notes`，body 是 `{ "text": 42 }`，而 `text` 必須是文字。檢查狀態碼是 400，而且 body 是 `{ "error": <任何文字> }`。
+
+### 練習 3：`03-todo-client.ts`（加練）
+
+寫 Todo API 的 client 這一邊：別的程式要用 `examples/todo/http-api.ts` 的 Todo API 時，呼叫的就是這些函式。測試會在一個空的 port 啟動那個真的 server，把它的網址當成 `baseUrl` 傳進來。`ApiError` 已經寫好，不要改。
+
+每個送出 request 的函式都要遵守三條規則：用 `new URL(path, baseUrl)` 組出網址；狀態碼不是成功時（用 `response.ok` 判斷），讀出 JSON body，丟出 `new ApiError(response.status, errorMessageOf(body))`；回應的 body 在檢查之前是 `unknown`，用 `isTodoData` 檢查。
+
+- **`errorMessageOf(body)`**：從 `{ "error": "找不到..." }` 這種錯誤 body 裡取出訊息並回傳。body 不是這個形狀時，回傳 `"未知的錯誤"`。
+- **`createTodo(baseUrl, title)`**：對應 C。送出 `POST /todos`，body 是 `{ "title": title }`，回傳 server 建立的那筆待辦事項。
+- **`listTodos(baseUrl, filter)`**：對應 R。送出 `GET /todos?filter=<filter>`，回傳 server 回應的待辦事項陣列；檔案提示陣列裡的每一筆都要檢查。
+- **`completeTodo(baseUrl, id)`**：對應 U。送出 `PATCH /todos/<id>`，body 是 `{ "done": true }`，回傳更新後的那筆待辦事項。
+- **`deleteTodo(baseUrl, id)`**：對應 D。送出 `DELETE /todos/<id>`，不回傳任何東西。204 的回應沒有 body，所以不要去讀。
+
 ### 延伸挑戰（加練）
 
 1. 幫 Todo API 加上修改優先度：讓 `PATCH /todos/:id` 接受 `"priority"`。你需要改 `parseTodoChangesBody`、在 `TodoService` 加一個方法，並在 `http-api.test.ts` 補上成功與失敗的測試。

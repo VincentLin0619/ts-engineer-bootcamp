@@ -384,6 +384,40 @@ bun test day-11
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-async-await.ts`（必修）
+
+三個查飲料價格的函式，練習 `async`／`await`、`try`／`catch` 與 `Promise.all`。`findPrice` 已經寫好，不要改：它模擬一次很慢的查價，每次呼叫要 40 毫秒，遇到菜單上沒有的飲料時，Promise 會變成 rejected。
+
+- **`describePrice(drink)`**：用 `await findPrice(drink)` 等到價格，再回傳 `"<drink>：<price> 元"`，例如 `"拿鐵：120 元"`。菜單上沒有這種飲料時，讓 `findPrice` 的錯誤直接傳出去。
+- **`findPriceOrZero(drink)`**：和 `findPrice` 一樣，但是永遠不會 rejected：菜單上沒有的飲料算 `0` 元。用 `try`／`catch` 把 `await` 包起來。
+- **`totalPrice(drinks)`**：把所有飲料的價格加起來。用 `Promise.all` 同時查每一種飲料的價格：五種飲料要花大約 40 毫秒，不是 200 毫秒。空陣列回傳 `0`；其中有一種不在菜單上時，整個變成 rejected，例如 `totalPrice(["拿鐵", "可樂"])` 的錯誤是 `Error("菜單上沒有「可樂」")`。
+
+### 練習 2：`02-json-notes.ts`（必修）
+
+把筆記存成一個檔案裡的 JSON 陣列，練習讀寫 JSON 檔案與檢查 `unknown` 的資料。讀寫用 `Bun.file(...)` 和 `Bun.write(...)`；測試傳進來的路徑在這一課的 `.data/` 資料夾裡。
+
+- **`isNote(value)`**：型別守衛。只有在 `value` 是物件、它的 `id` 是 `number`、`text` 是 `string` 時才回傳 `true`；`{ id: "1", text: "買牛奶" }`、`{ id: 1 }`、`null` 都回傳 `false`。照 `examples/05-file-json.ts` 的做法一步一步檢查。
+- **`saveNotes(filePath, notes)`**：把 `notes` 轉成 JSON 文字，用 `Bun.write` 寫進檔案。
+- **`loadNotes(filePath)`**：把筆記從檔案讀回來。解析出來的 JSON 要先當成 `unknown`，用 `isNote` 檢查。有三種情況：
+  - 檔案不存在：回傳 `[]`。
+  - 內容是 `Note` 的陣列：回傳那個陣列。
+  - 內容是其他東西，也就是不是陣列，或其中有一項不是 `Note`：Promise 變成 rejected，錯誤是 `Error("筆記檔案格式錯誤")`。
+- **`addNote(filePath, text)`**：在檔案裡加一筆筆記，回傳新的那一筆。第一筆筆記的 `id` 是 `1`，之後是檔案裡最大的 `id` 加 1。
+
+### 練習 3：`03-todo-backup.ts`（加練）
+
+替 Todo App 做備份與還原。兩個函式都會收到一個 `TodoRepository`，而且要能搭配每一種實作（記憶體、JSON 檔案、明天的 SQLite 版），所以只用介面裡的方法。備份檔的內容是 `TodoData[]` 陣列的 JSON。
+
+- **`exportTodos(repository, filePath)`**：把 `repository` 裡的每一筆待辦事項寫進備份檔，回傳寫了幾筆。每一筆 `Todo` 先用 `toData()` 轉成 `TodoData` 再寫成 JSON。`repository` 是空的時，檔案的內容是 `[]`，回傳 `0`。
+- **`importTodos(filePath, repository)`**：讀備份檔，在 `repository` 裡建立其中的每一筆待辦事項，回傳建立了幾筆。規則如下：
+  - 依照檔案裡的順序，一筆一筆建立。這裡不要用 `Promise.all`：同時對同一個檔案寫入兩次，可能互相覆蓋。
+  - `id` 由 `repository` 重新發給，檔案裡的 `id` 不採用。
+  - 檔案裡 `done` 的待辦事項，在 `repository` 裡也要是已完成：建立它，呼叫 `complete()`，再存回去。
+  - 檔案不存在：Promise 變成 rejected，錯誤是 `Error("找不到備份檔")`。
+  - 內容不是 `TodoData` 的陣列：Promise 變成 rejected，錯誤是 `Error("備份檔格式錯誤")`，用 `isTodoData` 檢查。這種情況一筆都不可以建立，所以要先全部檢查完。
+
 ### 延伸挑戰（加練）
 
 1. 把 `examples/todo/cli.ts` 的 `main()` 裡建立 repository 的那一行改回 `new InMemoryTodoRepository()`（記得改 `import`）。執行兩次，確認資料不會留下來，再改回去。整個過程你只動了 CLI，沒有動 `TodoService`。

@@ -388,6 +388,36 @@ bun test day-12
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-sql-crud.ts`（必修）
+
+建立 `books` 資料表，再用參數綁定寫出四個 SQL 動詞。每個函式都會收到一個已經開啟的 `Database`。整個檔案有一條規則：值一律透過 `?` 交進去，絕對不可以用參數拼出 SQL 字串；有一個測試會用含有引號與 SQL 的書名來檢查這件事。
+
+- **`createBooksTable(db)`**：用 `db.run(...)` 執行一句 `CREATE TABLE IF NOT EXISTS`，建立 `books` 資料表。三欄是 `id INTEGER PRIMARY KEY AUTOINCREMENT`、`title TEXT NOT NULL`、`pages INTEGER NOT NULL`。呼叫兩次也不可以出錯。
+- **`insertBook(db, title, pages)`**：C。用 `INSERT` 和兩個 `?` 新增一本書，回傳資料庫給它的 `id`，也就是 `Number(result.lastInsertRowid)`。第一本書是 `1`，第二本是 `2`。
+- **`findTitlesWithAtLeast(db, minPages)`**：R。回傳所有至少有 `minPages` 頁的書的書名，依 `id` 排序；沒有符合的書時回傳 `[]`。SQL 的樣子是 `SELECT title ... WHERE pages >= ? ORDER BY id`，再從每一列取出書名，列的型別是 `{ title: string }`。
+- **`updatePages(db, id, pages)`**：U。用 `UPDATE ... WHERE id = ?` 修改一本書的頁數，再看 `result.changes`。有改到一列時回傳 `true`，沒有這個 `id` 的書時回傳 `false`。
+- **`deleteBook(db, id)`**：D。用 `DELETE ... WHERE id = ?` 刪掉一本書，再看 `result.changes`。有刪到一列時回傳 `true`；同一本書再刪一次，因為已經不在了，回傳 `false`。
+
+### 練習 2：`02-row-mapping.ts`（必修）
+
+把資料庫的列轉成程式用的物件。你的函式被呼叫時，`quests` 資料表已經存在；資料表裡的 `cleared` 是 `0` 或 `1`、`level` 是文字，程式裡的 `Quest` 則要 `cleared` 是 `boolean`、`level` 是三個固定的字之一。
+
+- **`isLevel(value)`**：型別守衛。把 `value` 和三個允許的字比對，只有 `"easy"`、`"normal"`、`"hard"` 回傳 `true`。
+- **`rowToQuest(row)`**：把一列轉成 `Quest`（任務）。`cleared` 是 `1` 轉成 `true`，`0` 轉成 `false`；`level` 用 `isLevel` 檢查，不認識的難度要丟出 `Error`，例如 `level` 是 `"insane"` 時，訊息是 `"不認識的難度：insane"`。
+- **`findAllQuests(db)`**：R。用 `SELECT id, name, cleared, level FROM quests ORDER BY id` 取出每一筆任務，依 `id` 排序，並用 `rowToQuest` 轉換。資料表是空的時回傳 `[]`。
+- **`findQuestById(db, id)`**：R。用 `SELECT ... WHERE id = ?` 取出一筆任務，沒有這個 `id` 的任務時回傳 `undefined`。記得：`get()` 回傳的是 `null`，這個函式要回傳的是 `undefined`。
+- **`setCleared(db, id, cleared)`**：U。用 `UPDATE quests SET cleared = ? WHERE id = ?` 存下一筆任務過關了沒有；`boolean` 要變成 `1` 或 `0` 才放進資料庫。有改到一列時回傳 `true`，沒有這個 `id` 時回傳 `false`。
+
+### 練習 3：`03-todo-queries.ts`（加練）
+
+替 Todo App 多寫三個查詢，對象是 `SqliteTodoRepository` 建立的 `todos` 資料表（見 `examples/todo/sqlite-todo-repository.ts`）。Repository 是把每一列都讀出來，再由程式篩選；這裡改由資料庫用 `WHERE` 篩選，只讀出需要的列。`rowToTodo` 已經寫好，和 Repository 用的是同一種轉換。
+
+- **`findTodosByPriority(db, priority)`**：R。用 `SELECT id, title, done, priority FROM todos WHERE priority = ? ORDER BY id` 取出指定優先度的每一筆，依 `id` 排序，每一列用 `rowToTodo` 轉成 `Todo` 物件。沒有符合的時回傳 `[]`。
+- **`countOpenTodos(db)`**：R。回傳還沒完成的有幾筆。這裡有新的 SQL：`COUNT(*)` 數出符合條件的列有幾列，`AS` 替結果取一個欄位名稱，所以 `SELECT COUNT(*) AS total FROM todos WHERE done = ?` 剛好回傳一列 `{ total: number }`。用 `get()` 執行這一句，綁定 `0` 代表「還沒完成」。
+- **`clearDoneTodos(db)`**：D。用 `DELETE FROM todos WHERE done = ?` 刪掉每一筆已完成的待辦事項，回傳 `result.changes`，也就是刪了幾列。接著再呼叫一次會回傳 `0`。
+
 ### 延伸挑戰（加練）
 
 1. 用今天的 CLI 新增三筆、輸入 `rm 3`、再新增一筆，觀察新的 `id`。對照昨天延伸挑戰的結果，說出 `AUTOINCREMENT` 解決了什麼問題。
