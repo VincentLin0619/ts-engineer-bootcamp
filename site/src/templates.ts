@@ -94,6 +94,7 @@ export function page(options: PageOptions): string {
     <button class="icon-link" type="button" data-theme-toggle aria-label="切換深淺色">${ICON_THEME}</button>
   </nav>
 </header>
+<div class="read-progress" aria-hidden="true"></div>
 ${options.body}
 <footer class="site-footer">
   <p>課文、範例與練習都在 <a href="${SITE.repoUrl}">GitHub</a>。這個網站由 <code>bun run site:build</code> 從同一份課文產生。</p>
@@ -134,7 +135,10 @@ function sidebar(
       return `<p class="toc-week">第 ${week} 週</p><ol class="toc-days">${items}</ol>`;
     })
     .join("");
-  return `<nav class="course-nav" data-nav aria-label="課程目錄">${groups}</nav>`;
+  // Runs while the page is parsed, so the list never jumps after it shows.
+  const reveal =
+    '<script>(function(){var a=document.querySelector(".course-aside"),c=a&&a.querySelector("[aria-current]");if(c)a.scrollTop=c.offsetTop-a.clientHeight/3})()</script>';
+  return `<nav class="course-nav" data-nav aria-label="課程目錄">${groups}</nav>${reveal}`;
 }
 
 export function lessonPage(
@@ -149,8 +153,8 @@ export function lessonPage(
   const prev = days[index - 1];
   const next = days[index + 1];
   const pager = `<nav class="pager" aria-label="上一課與下一課">
-    ${prev ? `<a class="pager-prev" href="${base}${prev.slug}/"><span>上一課</span>Day ${prev.label} ${escapeHtml(prev.title)}</a>` : "<span></span>"}
-    ${next ? `<a class="pager-next" href="${base}${next.slug}/"><span>下一課</span>Day ${next.label} ${escapeHtml(next.title)}</a>` : `<a class="pager-next" href="${base}roadmap/"><span>課程結束之後</span>之後怎麼學</a>`}
+    ${prev ? `<a class="pager-prev" data-spot href="${base}${prev.slug}/"><span>上一課</span>Day ${prev.label} ${escapeHtml(prev.title)}</a>` : "<span></span>"}
+    ${next ? `<a class="pager-next" data-spot href="${base}${next.slug}/"><span>下一課</span>Day ${next.label} ${escapeHtml(next.title)}</a>` : `<a class="pager-next" data-spot href="${base}roadmap/"><span>課程結束之後</span>之後怎麼學</a>`}
   </nav>`;
   const body = `<div class="course-layout">
   <aside class="course-aside">
@@ -184,6 +188,23 @@ export function lessonPage(
 // Home
 
 export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
+  // One cell per day. The cells are a picture of the checkboxes below, so
+  // they stay out of the tab order and away from screen readers.
+  const trackCell = (day: DayInfo, weekStart: boolean): string => {
+    const index = days.indexOf(day);
+    const name = `Day ${day.label} ${escapeHtml(day.title)}`;
+    return `<a class="track-cell${weekStart ? " track-week-start" : ""}" href="${day.slug}/" tabindex="-1" data-track="${day.slug}" data-title="${name}" title="${name}" style="--i:${index}"></a>`;
+  };
+  const track = (items: DayInfo[]): string =>
+    `<span class="track" aria-hidden="true">${items
+      .map((day, index) =>
+        trackCell(day, index > 0 && items[index - 1]?.week !== day.week),
+      )
+      .join("")}</span>`;
+
+  const mostDays = Math.max(
+    ...[1, 2, 3].map((number) => days.filter((d) => d.week === number).length),
+  );
   const week = (number: 1 | 2 | 3, heading: string, note: string): string => {
     const weekDays = days.filter((day) => day.week === number);
     const items = weekDays
@@ -195,11 +216,11 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
       </li>`,
       )
       .join("");
-    return `<section class="week" aria-labelledby="week-${number}" data-week="${number}">
+    return `<section class="week" aria-labelledby="week-${number}" data-week="${number}" data-spot>
       <div class="week-head">
         <h3 id="week-${number}"><span class="week-num">第 ${number} 週<span class="visually-hidden">：</span></span>${heading}</h3>
         <p class="week-note">${note}</p>
-        <p class="week-progress" data-meter><span class="meter" aria-hidden="true"><i></i></span><span><span data-meter-count>0</span> / ${weekDays.length} 天</span></p>
+        <p class="week-progress" data-meter>${track(weekDays)}<span class="week-count"><span data-meter-count>00</span> / ${String(weekDays.length).padStart(2, "0")}</span></p>
       </div>
       <ol class="days">${items}</ol>
     </section>`;
@@ -212,22 +233,29 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
     )
     .join("");
 
-  const body = `<main id="main" class="home">
+  const body = `<main id="main" class="home" style="--last:${Math.max(1, days.length - 1)}">
   <section class="hero">
     <div class="hero-text">
       <h1 class="hero-title">看著程式<br>一步一步跑</h1>
       <p class="hero-lead">三週、每天 1–3 小時。從只會寫簡單的 todolist 開始，寫到一個有型別、有分層、有測試，還接上資料庫與 HTTP API 的 Todo App。</p>
-      <p class="hero-actions"><a class="button" href="${days[0]?.slug ?? ""}/">從 Day 01 開始</a><a class="button button-ghost" href="#syllabus">先看三週課綱</a></p>
+      <p class="hero-actions"><a class="button" href="${days[0]?.slug ?? ""}/">${ICON_MARK}<span>從 Day 01 開始</span></a><a class="button button-ghost" href="#syllabus"><span>先看三週課綱</span></a></p>
     </div>
     <figure class="player-slot hero-player" data-scene="day03-count-done" data-autoplay="true"><p class="player-loading">動畫載入中。</p></figure>
   </section>
 
-  <ul class="stats" aria-label="課程概要">
-    <li class="stat stat-progress" data-meter><strong><span data-meter-count>0</span> / ${days.length} 天</strong><span>你已完成的課，勾選下方課綱就會更新</span><span class="meter" aria-hidden="true"><i></i></span></li>
-    <li class="stat"><strong>3 週</strong><span>共 ${days.length} 天</span></li>
-    <li class="stat"><strong>1–3 小時</strong><span>每天的上課時間</span></li>
-    <li class="stat"><strong>${problems.length} 題</strong><span>LeetCode 副線加練</span></li>
-  </ul>
+  <section class="status" aria-labelledby="status-title" data-spot>
+    <div class="status-progress" data-meter>
+      <h2 id="status-title" class="status-label">你的進度</h2>
+      <p class="status-count"><strong data-meter-count>00</strong><span> / ${days.length} 天</span></p>
+      ${track(days)}
+      <p class="status-next"><span data-next-label>下一課</span><a data-next href="${days[0]?.slug ?? ""}/">Day ${days[0]?.label ?? ""} ${escapeHtml(days[0]?.title ?? "")}</a></p>
+    </div>
+    <ul class="status-facts">
+      <li><strong>3 週</strong><span>共 ${days.length} 天，一天一課</span></li>
+      <li><strong>1–3 小時</strong><span>每天的上課時間</span></li>
+      <li><strong>${problems.length} 題</strong><span>LeetCode 副線</span></li>
+    </ul>
+  </section>
 
   <section class="goals" aria-labelledby="goals-title">
     <h2 id="goals-title">三週後你會懂的三件事</h2>
@@ -241,7 +269,7 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
   <section class="syllabus" id="syllabus" aria-labelledby="syllabus-title">
     <h2 id="syllabus-title">三週課綱</h2>
     <p class="section-lead">同一個 Todo App 從 Day 05 開始，每天多學一個觀念就演進一步。完成一天就勾起來，進度只存在這個瀏覽器。</p>
-    <div class="weeks">
+    <div class="weeks" style="--rows:${mostDays};--span:${mostDays + 1}">
       ${week(1, "TypeScript 基礎與第一版 CRUD", "型別、函式、陣列，接著用函式做出記憶體版的 CRUD，再拆成模組、加上測試。")}
       ${week(2, "物件導向與資料持久化", "把 Todo 改寫成類別與分層架構，資料存進檔案與資料庫。")}
       ${week(3, "API 開發與總複習", "從 API 是什麼開始，學會呼叫別人的 API、自己做一個 REST API，並讓它可靠、有測試。")}
@@ -263,7 +291,7 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
   <section class="side-track" aria-labelledby="lc-title">
     <h2 id="lc-title">LeetCode 副線</h2>
     <p class="section-lead">十題經典的 Easy 題，每題都有可以自己改輸入的動畫。主線學到哪裡，就做對應的那一題，當作每天的加練。</p>
-    <div class="lc-card"><ol class="lc-list">${problemRows}</ol></div>
+    <div class="lc-card" data-spot><ol class="lc-list">${problemRows}</ol></div>
     <p><a class="text-link" href="leetcode/">看副線怎麼練</a></p>
   </section>
 </main>`;

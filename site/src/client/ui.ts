@@ -62,8 +62,24 @@ export function speedSelect(
   return select;
 }
 
+let measuring = false;
+
+/**
+ * Runs `work` with every animation skipped. Layout measurements use it to
+ * draw other steps for a moment without anything moving on screen.
+ */
+export function withoutMotion<T>(work: () => T): T {
+  const before = measuring;
+  measuring = true;
+  try {
+    return work();
+  } finally {
+    measuring = before;
+  }
+}
+
 export const reducedMotion = (): boolean =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  measuring || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * The site's single motion language: three durations and two curves.

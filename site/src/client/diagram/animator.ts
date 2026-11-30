@@ -98,6 +98,15 @@ class DiagramAnimator {
   #flowToken = 0;
   /** Undo actions for the running flow: stop animations, remove elements. */
   #cleanups: (() => void)[] = [];
+  #measuredWidth = -1;
+  readonly #sizeWatcher = new ResizeObserver((entries) => {
+    const width = Math.round(entries[0]?.contentRect.width ?? 0);
+    if (width === this.#measuredWidth) return;
+    this.#measuredWidth = width;
+    this.#reserveCaption();
+  });
+  /** A web font that arrives late can change where a caption wraps. */
+  readonly #onFontsLoaded = (): void => this.#reserveCaption();
 
   constructor(pre: HTMLElement, svg: SVGSVGElement, plan: DiagramPlan) {
     this.#svg = svg;
@@ -134,13 +143,49 @@ class DiagramAnimator {
     this.#play.addEventListener("click", () => this.#toggle());
 
     this.#goIdle();
+    this.#sizeWatcher.observe(this.#bar);
+    document.fonts.addEventListener("loadingdone", this.#onFontsLoaded);
   }
 
   destroy(): void {
+    this.#sizeWatcher.disconnect();
+    document.fonts.removeEventListener("loadingdone", this.#onFontsLoaded);
     this.#pause();
     this.#cancelFlow();
     this.#bar.remove();
     this.#clearClasses();
+  }
+
+  /**
+   * Keeps the bar one height: room for the longest caption, so the card
+   * does not grow and shrink while the steps play.
+   */
+  #reserveCaption(): void {
+    if (this.#bar.clientWidth === 0) return;
+    const shown = {
+      text: this.#text.textContent,
+      badge: this.#badge.textContent,
+      badgeHidden: this.#badge.hidden,
+    };
+    this.#caption.style.minHeight = "";
+    this.#badge.hidden = false;
+    this.#badge.textContent = String(this.#plan.steps.length);
+    let tallest = 0;
+    for (const caption of [
+      this.#idleText,
+      ...this.#plan.steps.map((step) => step.caption),
+    ]) {
+      this.#text.textContent = caption;
+      tallest = Math.max(tallest, this.#caption.getBoundingClientRect().height);
+    }
+    this.#text.textContent = shown.text;
+    this.#badge.textContent = shown.badge;
+    this.#badge.hidden = shown.badgeHidden;
+    this.#caption.style.minHeight = `${Math.ceil(tallest)}px`;
+  }
+
+  get #idleText(): string {
+    return `這張圖有 ${this.#total} 個步驟，按 ▶ 從頭一步一步看。`;
   }
 
   // --- caption bar ---------------------------------------------------------
@@ -205,7 +250,7 @@ class DiagramAnimator {
     this.#cancelFlow();
     this.#clearClasses();
     this.#badge.hidden = true;
-    this.#text.textContent = `這張圖有 ${this.#total} 個步驟，按 ▶ 從頭一步一步看。`;
+    this.#text.textContent = this.#idleText;
     this.#setProgress(-1);
     this.#first.disabled = true;
     this.#prev.disabled = true;

@@ -2,7 +2,13 @@
 // walkthrough with playback controls, quizzes and editable inputs.
 
 import { highlightLines } from "../../highlight.ts";
-import { iconButton, MOTION, setIcon, speedSelect } from "../ui.ts";
+import {
+  iconButton,
+  MOTION,
+  setIcon,
+  speedSelect,
+  withoutMotion,
+} from "../ui.ts";
 import {
   createPanels,
   el,
@@ -15,6 +21,7 @@ import {
 import { defaultInputs, resolveScene, toSnapshots } from "./snapshots.ts";
 import {
   type InputValues,
+  type Question,
   type Scene,
   SceneInputError,
   type Snapshot,
@@ -36,12 +43,19 @@ export class Player {
   #answers = new Map<number, QuizRecord>();
   #panels: PanelElements = new Map();
   #code: string[] = [];
+  /** The width the fixed height was last measured at; -1 means never. */
+  #measuredWidth = -1;
+  #fontTimer: number | undefined;
 
   readonly #codeList = el("ol", "code-lines");
   readonly #codeBox = el("div", "player-code");
   readonly #panelBox = el("div", "player-panels");
+  readonly #body = el("div", "player-body");
   readonly #note = el("div", "player-note");
+  // The quiz is a drawer: the outer box animates its height, the body holds
+  // the question.
   readonly #quiz = el("div", "player-quiz");
+  readonly #quizBody = el("div", "quiz-body");
   readonly #counter = el("span", "player-counter");
   readonly #range = el("input", "player-range");
   readonly #playButton = iconButton("play", "播放", "ctl-play");
@@ -64,6 +78,7 @@ export class Player {
     this.#autoplayDemo = options.autoplay === true;
     this.#build();
     this.#load(defaultInputs(scene));
+    this.#watchSize();
     if (this.#autoplayDemo) this.#watchVisibility();
   }
 
@@ -85,10 +100,13 @@ export class Player {
     }
 
     this.#codeBox.append(this.#codeList);
-    const body = el("div", "player-body");
+    const body = this.#body;
     body.append(this.#codeBox, this.#panelBox);
     this.#note.setAttribute("aria-live", "polite");
-    this.#quiz.hidden = true;
+    const quizClip = el("div", "quiz-clip");
+    quizClip.append(this.#quizBody);
+    this.#quiz.append(quizClip);
+    this.#quiz.inert = true;
 
     const controls = el("div", "player-controls");
     this.#range.type = "range";
@@ -195,6 +213,68 @@ export class Player {
     this.#range.max = String(this.#snapshots.length - 1);
     this.#index = 0;
     this.#show();
+    // The first measurement comes from #watchSize, once the size is known.
+    if (this.#measuredWidth > 0) this.#reserve();
+  }
+
+  /**
+   * Gives the player one fixed height: enough for its tallest step. Without
+   * it the card grows and shrinks from step to step and pushes the rest of
+   * the page up and down.
+   */
+  #reserve(): void {
+    const root = this.#root;
+    // Hidden (for example inside a closed <details>): measured when shown.
+    if (root.clientWidth === 0 || this.#snapshots.length === 0) return;
+    const heightOf = (node: HTMLElement): number =>
+      node.getBoundingClientRect().height;
+
+    withoutMotion(() => {
+      root.style.minHeight = "";
+      this.#note.style.minHeight = "";
+      for (const node of this.#panelBox.querySelectorAll("[data-leaving]")) {
+        node.remove();
+      }
+      let tallestNote = 0;
+      let tallestRest = 0;
+      for (const snapshot of this.#snapshots) {
+        this.#note.innerHTML = formatNote(snapshot.note);
+        renderPanels(this.#panels, snapshot);
+        let quiz = 0;
+        if (snapshot.question) {
+          // An answered question also shows its explanation.
+          this.#fillQuiz(snapshot.question, undefined);
+          quiz = heightOf(this.#quizBody);
+          this.#fillQuiz(snapshot.question, {
+            chosen: snapshot.question.answer,
+          });
+          quiz = Math.max(quiz, heightOf(this.#quizBody));
+        }
+        tallestNote = Math.max(tallestNote, heightOf(this.#note));
+        tallestRest = Math.max(tallestRest, heightOf(this.#body) + quiz);
+      }
+      this.#note.style.minHeight = `${Math.ceil(tallestNote)}px`;
+      // Everything that is neither the body nor the quiz drawer.
+      const fixedParts =
+        heightOf(root) - heightOf(this.#body) - heightOf(this.#quiz);
+      root.style.minHeight = `${Math.ceil(fixedParts + tallestRest)}px`;
+      // Draw the current step again.
+      this.#show();
+    });
+  }
+
+  /** Text wraps differently at another width or once a web font arrives. */
+  #watchSize(): void {
+    new ResizeObserver((entries) => {
+      const width = Math.round(entries[0]?.contentRect.width ?? 0);
+      if (width === this.#measuredWidth) return;
+      this.#measuredWidth = width;
+      this.#reserve();
+    }).observe(this.#root);
+    document.fonts.addEventListener("loadingdone", () => {
+      window.clearTimeout(this.#fontTimer);
+      this.#fontTimer = window.setTimeout(() => this.#reserve(), 120);
+    });
   }
 
   #renderCode(code: string): void {
@@ -307,13 +387,18 @@ export class Player {
   #renderQuiz(snapshot: Snapshot): void {
     const question = snapshot.question;
     if (!question) {
-      this.#quiz.hidden = true;
-      this.#quiz.replaceChildren();
+      // Keep the old question in place while the drawer slides shut.
+      this.#quiz.classList.remove("is-open");
+      this.#quiz.inert = true;
       return;
     }
     if (this.#playing) this.#pause();
-    this.#quiz.hidden = false;
-    const record = this.#answers.get(this.#index);
+    this.#fillQuiz(question, this.#answers.get(this.#index));
+    this.#quiz.classList.add("is-open");
+    this.#quiz.inert = false;
+  }
+
+  #fillQuiz(question: Question, record: QuizRecord | undefined): void {
     const prompt = el("p", "quiz-prompt");
     prompt.innerHTML = `先猜猜看：${formatNote(question.prompt)}`;
     const choices = el("div", "quiz-choices");
@@ -328,18 +413,18 @@ export class Player {
       }
       button.addEventListener("click", () => {
         this.#answers.set(this.#index, { chosen: index });
-        this.#renderQuiz(snapshot);
+        this.#fillQuiz(question, this.#answers.get(this.#index));
       });
       choices.append(button);
     });
-    this.#quiz.replaceChildren(prompt, choices);
+    this.#quizBody.replaceChildren(prompt, choices);
     if (record) {
       const verdict = record.chosen === question.answer ? "答對了。" : "不對。";
       const explain = el("p", "quiz-explain");
       explain.innerHTML = `${verdict}${formatNote(question.explain)}`;
-      this.#quiz.append(explain);
+      this.#quizBody.append(explain);
     } else {
-      this.#quiz.append(
+      this.#quizBody.append(
         el("p", "quiz-hint", "選一個答案，或直接按「下一步」看結果。"),
       );
     }
