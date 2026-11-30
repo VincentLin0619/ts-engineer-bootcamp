@@ -5,6 +5,8 @@
 // Which nodes an edge connects is found geometrically from the edge's end
 // points, so no Mermaid source parsing is needed.
 
+import { flowQuestion, messageQuestion } from "./quest.ts";
+
 export type Motion =
   | { kind: "path"; element: SVGPathElement }
   | { kind: "line"; element: SVGLineElement };
@@ -26,6 +28,21 @@ export type DiagramStep = {
   chip?: string;
   /** Element that pulses when the dot arrives (or when the step starts). */
   pulse?: Element;
+  /** The box the step leaves from. */
+  origin?: Element;
+  /**
+   * 闖關 mode's question for this step ("where does this go?"); the answer
+   * is `pulse`. Steps without one are shown without asking.
+   */
+  ask?: string;
+};
+
+/** A box the learner can pick as an answer in 闖關 mode. */
+export type Pickable = {
+  element: Element;
+  name: string;
+  /** Other drawings of the same thing (a participant's bottom box). */
+  also: Element[];
 };
 
 export type DiagramPlan = {
@@ -33,6 +50,8 @@ export type DiagramPlan = {
   steps: DiagramStep[];
   /** Everything the animator dims while playing. */
   dimmable: Element[];
+  /** The boxes that can be answers in 闖關 mode; empty when it has none. */
+  pickable: Pickable[];
 };
 
 type Box = { left: number; top: number; right: number; bottom: number };
@@ -289,6 +308,9 @@ function edgeSteps(
     const reveal: Element[] = [edge, ...first, ...around(to)];
     if (label) reveal.push(label);
     const chip = chipText(labelOf(label));
+    // Only a line between two boxes makes a fair question.
+    const askable =
+      kind === "flow" && from && to && !from.isCluster && !to.isCluster;
     steps.push({
       caption,
       reveal,
@@ -297,6 +319,8 @@ function edgeSteps(
       motion: { kind: "path", element: edge },
       ...(chip ? { chip } : {}),
       ...(to ? { pulse: to.element } : {}),
+      ...(from ? { origin: from.element } : {}),
+      ...(askable ? { ask: flowQuestion(fromName, labelText) } : {}),
     });
   }
   return steps;
@@ -362,6 +386,7 @@ function structureSteps(svg: SVGSVGElement, role: string): DiagramStep[] {
 function sequenceSteps(svg: SVGSVGElement): {
   steps: DiagramStep[];
   dimmable: Element[];
+  pickable: Pickable[];
 } {
   const names = new Map<string, string>();
   for (const participant of svg.querySelectorAll(
@@ -397,6 +422,11 @@ function sequenceSteps(svg: SVGSVGElement): {
             `[data-et="participant"][data-id="${CSS.escape(toId)}"]`,
           )
         : null;
+    const sender = fromId
+      ? svg.querySelector(
+          `[data-et="participant"][data-id="${CSS.escape(fromId)}"]`,
+        )
+      : null;
     const reveal = text ? [message, text] : [message];
     dimmable.push(...reveal);
     let motion: Motion | undefined;
@@ -411,9 +441,22 @@ function sequenceSteps(svg: SVGSVGElement): {
       ...(motion ? { motion } : {}),
       ...(chip ? { chip } : {}),
       ...(target ? { pulse: target } : {}),
+      ...(sender ? { origin: sender } : {}),
+      ...(target && from ? { ask: messageQuestion(from, words) } : {}),
     });
   });
-  return { steps, dimmable };
+  // A participant is drawn at the top and again at the bottom.
+  const pickable: Pickable[] = [];
+  for (const [id, name] of names) {
+    const boxes = Array.from(
+      svg.querySelectorAll(
+        `[data-et="participant"][data-id="${CSS.escape(id)}"]`,
+      ),
+    );
+    const [element, ...also] = boxes;
+    if (element) pickable.push({ element, name, also });
+  }
+  return { steps, dimmable, pickable };
 }
 
 // ---------------------------------------------------------------------------
@@ -425,11 +468,16 @@ export function planDiagram(
   const role = svg.getAttribute("aria-roledescription") ?? "";
   let plan: DiagramPlan;
   if (role === "sequence") {
-    const { steps, dimmable } = sequenceSteps(svg);
-    plan = { kind: "sequence", steps, dimmable };
+    const { steps, dimmable, pickable } = sequenceSteps(svg);
+    plan = { kind: "sequence", steps, dimmable, pickable };
   } else if (role === "classDiagram" || role === "er") {
     const steps = structureSteps(svg, role);
-    plan = { kind: "structure", steps, dimmable: dimmableOf(svg) };
+    plan = {
+      kind: "structure",
+      steps,
+      dimmable: dimmableOf(svg),
+      pickable: [],
+    };
   } else if (role.startsWith("flowchart") || role === "stateDiagram") {
     const shapes = shapesOf(svg);
     const steps = edgeSteps(svg, shapes, "flow");
@@ -444,7 +492,15 @@ export function planDiagram(
         });
       }
     }
-    plan = { kind: "flow", steps, dimmable: dimmableOf(svg) };
+    const pickable = shapes
+      .filter((shape) => !shape.isCluster)
+      .map((shape) => ({
+        element: shape.element,
+        name: shapeName(shape, "flow"),
+        also: [],
+      }))
+      .filter((item) => item.name !== "");
+    plan = { kind: "flow", steps, dimmable: dimmableOf(svg), pickable };
   } else {
     return undefined;
   }

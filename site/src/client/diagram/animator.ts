@@ -19,7 +19,13 @@ import {
   setIcon,
   speedSelect,
 } from "../ui.ts";
-import { type DiagramPlan, type DiagramStep, planDiagram } from "./steps.ts";
+import { judgePick, type QuestStep, starsFor } from "./quest.ts";
+import {
+  type DiagramPlan,
+  type DiagramStep,
+  type Pickable,
+  planDiagram,
+} from "./steps.ts";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Diagrams with more steps than this show a progress line instead of dots. */
@@ -28,6 +34,9 @@ const MAX_DOTS = 12;
 // eases (animejs v4 does not parse CSS `cubic-bezier()` strings).
 const ENTER = cubicBezier(0.2, 0.7, 0.2, 1);
 const MOVE = cubicBezier(0.65, 0, 0.35, 1);
+
+/** Shown when the learner picks a later, equally valid way out of a box. */
+const SIBLING_NOTE = "這條路也對，等一下會走到。先看這一條：";
 
 const instances = new WeakMap<HTMLElement, DiagramAnimator>();
 
@@ -88,6 +97,21 @@ class DiagramAnimator {
   readonly #prev = iconButton("prev", "上一步");
   readonly #play = iconButton("play", "播放流程", "ctl-play");
   readonly #next = iconButton("next", "下一步");
+  readonly #questButton = el("button", "diagram-quest", "闖關");
+  /** Stops the pick listeners when the animator is thrown away. */
+  readonly #listeners = new AbortController();
+  /**
+   * 闖關 mode, while it runs: the learner is asked where each step goes
+   * and answers by picking a box on the diagram.
+   */
+  #quest:
+    | {
+        asked: number;
+        firstTry: number;
+        misses: number;
+        waiting: "pick" | "next" | "done";
+      }
+    | undefined;
 
   /** -1 means idle: the whole diagram is shown and nothing is dimmed. */
   #index = -1;
@@ -127,10 +151,24 @@ class DiagramAnimator {
       this.#progress,
       speed,
     );
+    if (this.#canQuest) {
+      this.#questButton.type = "button";
+      this.#questButton.title = "自己走一遍：點出每一步會到哪裡";
+      this.#questButton.setAttribute("aria-pressed", "false");
+      this.#next.after(this.#questButton);
+      this.#questButton.addEventListener("click", () => {
+        if (this.#quest) this.#endQuest();
+        else this.#startQuest();
+      });
+      this.#watchPicks();
+    }
     const container = pre.closest(".diagram") ?? pre.parentElement;
     container?.append(this.#bar);
 
-    this.#first.addEventListener("click", () => this.#goIdle());
+    this.#first.addEventListener("click", () => {
+      if (this.#quest) this.#startQuest();
+      else this.#goIdle();
+    });
     this.#prev.addEventListener("click", () => {
       this.#pause();
       if (this.#index <= 0) this.#goIdle();
@@ -140,7 +178,12 @@ class DiagramAnimator {
       this.#pause();
       this.#show(Math.min(this.#index + 1, this.#plan.steps.length - 1), true);
     });
-    this.#play.addEventListener("click", () => this.#toggle());
+    this.#play.addEventListener("click", () => {
+      const quest = this.#quest;
+      if (!quest) this.#toggle();
+      else if (quest.waiting === "next") this.#ask(this.#index + 1);
+      else if (quest.waiting === "done") this.#startQuest();
+    });
 
     this.#goIdle();
     this.#sizeWatcher.observe(this.#bar);
@@ -148,6 +191,8 @@ class DiagramAnimator {
   }
 
   destroy(): void {
+    if (this.#quest) this.#endQuest();
+    this.#listeners.abort();
     this.#sizeWatcher.disconnect();
     document.fonts.removeEventListener("loadingdone", this.#onFontsLoaded);
     this.#pause();
@@ -174,6 +219,7 @@ class DiagramAnimator {
     for (const caption of [
       this.#idleText,
       ...this.#plan.steps.map((step) => step.caption),
+      ...this.#questTexts(),
     ]) {
       this.#text.textContent = caption;
       tallest = Math.max(tallest, this.#caption.getBoundingClientRect().height);
@@ -185,7 +231,268 @@ class DiagramAnimator {
   }
 
   get #idleText(): string {
-    return `這張圖有 ${this.#total} 個步驟，按 ▶ 從頭一步一步看。`;
+    return this.#canQuest
+      ? `這張圖有 ${this.#total} 個步驟。按 ▶ 一步一步看，或按「闖關」自己走一遍。`
+      : `這張圖有 ${this.#total} 個步驟，按 ▶ 從頭一步一步看。`;
+  }
+
+  // --- 闖關 ----------------------------------------------------------------
+
+  /** Worth offering when there is something to choose between. */
+  get #canQuest(): boolean {
+    const questions = this.#plan.steps.filter((step) => step.ask && step.pulse);
+    return this.#plan.pickable.length >= 3 && questions.length >= 2;
+  }
+
+  /** Every text 闖關 mode can show, so the bar can keep one height. */
+  #questTexts(): string[] {
+    if (!this.#canQuest) return [];
+    const longestName = this.#plan.pickable
+      .map((item) => item.name)
+      .reduce((a, b) => (b.length > a.length ? b : a), "");
+    const texts = [this.#doneText(this.#total, this.#total)];
+    for (const step of this.#plan.steps) {
+      if (!step.ask) continue;
+      texts.push(
+        this.#askText(step.ask),
+        this.#missText(longestName, step.ask),
+        `${SIBLING_NOTE}${step.caption}`,
+      );
+    }
+    return texts;
+  }
+
+  #askText(ask: string): string {
+    return `${ask}在圖上點出來。`;
+  }
+
+  #missText(name: string, ask: string): string {
+    return `不是「${name}」。${ask}`;
+  }
+
+  #doneText(asked: number, firstTry: number): string {
+    const stars = starsFor(firstTry, asked);
+    return `${"★".repeat(stars)}${"☆".repeat(3 - stars)} 走完了！${asked} 關裡，有 ${firstTry} 關第一次就答對。`;
+  }
+
+  #pickableOf(target: EventTarget | null): Pickable | undefined {
+    if (!(target instanceof Element)) return undefined;
+    return this.#plan.pickable.find((item) =>
+      [item.element, ...item.also].some((box) => box.contains(target)),
+    );
+  }
+
+  #watchPicks(): void {
+    const signal = this.#listeners.signal;
+    this.#svg.addEventListener(
+      "click",
+      (event) => {
+        const picked = this.#pickableOf(event.target);
+        if (picked) this.#pick(picked);
+      },
+      { signal },
+    );
+    this.#svg.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const picked = this.#pickableOf(event.target);
+        if (!picked || !this.#quest) return;
+        event.preventDefault();
+        this.#pick(picked);
+      },
+      { signal },
+    );
+  }
+
+  #startQuest(): void {
+    this.#pause();
+    this.#cancelFlow();
+    this.#clearClasses();
+    this.#quest = { asked: 0, firstTry: 0, misses: 0, waiting: "pick" };
+    this.#svg.classList.add("is-animating", "is-quest");
+    this.#questButton.textContent = "結束闖關";
+    this.#questButton.setAttribute("aria-pressed", "true");
+    for (const item of this.#plan.pickable) {
+      for (const box of [item.element, ...item.also]) {
+        box.classList.add("quest-pick");
+        box.setAttribute("tabindex", "0");
+        box.setAttribute("role", "button");
+        box.setAttribute("aria-label", item.name);
+      }
+    }
+    this.#ask(0);
+  }
+
+  #endQuest(): void {
+    this.#quest = undefined;
+    this.#svg.classList.remove("is-quest");
+    this.#questButton.textContent = "闖關";
+    this.#questButton.setAttribute("aria-pressed", "false");
+    for (const item of this.#plan.pickable) {
+      for (const box of [item.element, ...item.also]) {
+        box.classList.remove("quest-pick", "quest-hint", "quest-right");
+        box.removeAttribute("tabindex");
+        box.removeAttribute("role");
+        box.removeAttribute("aria-label");
+      }
+    }
+    this.#play.disabled = false;
+    this.#goIdle();
+  }
+
+  /** Asks where step `index` goes, or ends the round after the last one. */
+  #ask(index: number): void {
+    const quest = this.#quest;
+    if (!quest) return;
+    const step = this.#plan.steps[index];
+    const last = this.#plan.steps.length - 1;
+    if (!step || index >= last) {
+      this.#finishQuest();
+      return;
+    }
+    quest.misses = 0;
+    // Nothing to choose (a call to itself, a line into a group): show it.
+    if (!step.ask || !step.pulse) {
+      this.#show(index, true);
+      quest.waiting = "next";
+      this.#setQuestControls();
+      return;
+    }
+    this.#cancelFlow();
+    this.#index = index;
+    this.#svg.classList.add("is-animating");
+    const lit = this.#litUpTo(index - 1);
+    for (const element of step.revealFirst ?? []) lit.add(element);
+    if (step.origin) lit.add(step.origin);
+    this.#applyLit(lit, step.origin ? [step.origin] : []);
+    this.#badge.hidden = false;
+    this.#badge.textContent = String(index + 1);
+    this.#text.textContent = this.#askText(step.ask);
+    this.#setProgress(index - 1);
+    quest.waiting = "pick";
+    this.#setQuestControls();
+    this.#bringIntoView(step.origin);
+  }
+
+  #pick(picked: Pickable): void {
+    const quest = this.#quest;
+    const step = this.#plan.steps[this.#index];
+    if (quest?.waiting !== "pick" || !step?.ask) return;
+    const asQuestStep = (item: DiagramStep): QuestStep<Element> => ({
+      ...(item.origin ? { origin: item.origin } : {}),
+      ...(item.ask ? { ask: item.ask } : {}),
+      ...(item.pulse ? { target: item.pulse } : {}),
+    });
+    const verdict = judgePick(
+      picked.element,
+      asQuestStep(step),
+      this.#plan.steps.slice(this.#index + 1).map(asQuestStep),
+    );
+    if (verdict === "wrong") {
+      quest.misses += 1;
+      this.#shake(picked.element);
+      this.#text.textContent = this.#missText(picked.name, step.ask);
+      // After two misses the answer is outlined.
+      if (quest.misses >= 2) step.pulse?.classList.add("quest-hint");
+      return;
+    }
+    quest.asked += 1;
+    if (quest.misses === 0) quest.firstTry += 1;
+    step.pulse?.classList.remove("quest-hint");
+    this.#celebrate(step.pulse);
+    this.#show(this.#index, true);
+    this.#text.textContent =
+      verdict === "sibling"
+        ? `${SIBLING_NOTE}${step.caption}`
+        : `答對了。${step.caption}`;
+    quest.waiting = "next";
+    this.#setQuestControls();
+    this.#play.focus();
+  }
+
+  #finishQuest(): void {
+    const quest = this.#quest;
+    if (!quest) return;
+    const last = this.#plan.steps.length - 1;
+    this.#cancelFlow();
+    this.#index = last;
+    this.#applyLit(this.#litUpTo(last), []);
+    this.#badge.hidden = true;
+    this.#text.textContent = this.#doneText(quest.asked, quest.firstTry);
+    this.#setProgress(last);
+    quest.waiting = "done";
+    this.#setQuestControls();
+  }
+
+  /** In 闖關 mode the round button means "next question" or "again". */
+  #setQuestControls(): void {
+    const quest = this.#quest;
+    if (!quest) return;
+    this.#first.disabled = false;
+    this.#prev.disabled = true;
+    this.#next.disabled = true;
+    this.#play.disabled = quest.waiting === "pick";
+    if (quest.waiting === "done") setIcon(this.#play, "play", "再闖一次");
+    else setIcon(this.#play, "next", "下一關");
+  }
+
+  /** The picked box's outline flashes green for a right answer. */
+  #celebrate(target: Element | undefined): void {
+    if (!target || reducedMotion()) return;
+    target.classList.remove("quest-right");
+    // Reading a layout value restarts the CSS animation on a second win.
+    void target.getBoundingClientRect();
+    target.classList.add("quest-right");
+    window.setTimeout(() => target.classList.remove("quest-right"), 900);
+  }
+
+  /** A short sideways shake for a wrong pick. */
+  #shake(target: Element): void {
+    if (reducedMotion()) return;
+    const base = target.getAttribute("transform");
+    if (base && !base.startsWith("translate")) return;
+    const state = { time: 0 };
+    const offset = (): number =>
+      Math.sin(state.time * Math.PI * 4) * (1 - state.time) * 6;
+    if (!(target instanceof SVGGraphicsElement)) return;
+    const restore = (): void => {
+      if (base) target.setAttribute("transform", base);
+      else target.style.translate = "";
+    };
+    const shake = animate(state, {
+      time: 1,
+      duration: 380,
+      ease: (time: number) => time,
+      onUpdate: () => {
+        // Mermaid positions nodes with the attribute, so the offset is
+        // appended to it; other boxes take a CSS translate.
+        if (base) {
+          target.setAttribute("transform", `${base} translate(${offset()} 0)`);
+        } else {
+          target.style.translate = `${offset()}px 0`;
+        }
+      },
+      onComplete: restore,
+    });
+    this.#cleanups.push(() => {
+      shake.cancel();
+      restore();
+    });
+  }
+
+  /** Wide diagrams scroll sideways; keep the box in question on screen. */
+  #bringIntoView(target: Element | undefined): void {
+    const scroller = this.#svg.closest<HTMLElement>(".diagram-scroll");
+    if (!target || !scroller) return;
+    if (scroller.scrollWidth <= scroller.clientWidth) return;
+    const box = target.getBoundingClientRect();
+    const frame = scroller.getBoundingClientRect();
+    const centre = box.left + box.width / 2 - (frame.left + frame.width / 2);
+    scroller.scrollTo({
+      left: scroller.scrollLeft + centre,
+      behavior: reducedMotion() ? "auto" : "smooth",
+    });
   }
 
   // --- caption bar ---------------------------------------------------------
@@ -302,6 +609,7 @@ class DiagramAnimator {
     this.#first.disabled = false;
     this.#prev.disabled = false;
     this.#next.disabled = index === last;
+    this.#bringIntoView(step.pulse);
   }
 
   // --- playback ------------------------------------------------------------
