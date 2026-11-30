@@ -346,7 +346,7 @@ bun test day-17-ts-conventions-2-capstone/examples/todo
 
 這份清單同時是三週的成果驗收，依課程的三個目標分組。每一項都試著不看筆記說出來或寫出來。
 
-### 目標一：CRUD
+### 目標一：CRUD 與 API
 
 - [ ] 我能說出 CRUD 四個字母的意思，並各舉一個 Todo App 的例子。
 - [ ] 我能用四種方式寫出同一組 CRUD：操作陣列的函式（Day 05）、Repository 的方法（Day 09）、SQL（Day 12）、HTTP 端點（Day 15）。
@@ -354,6 +354,9 @@ bun test day-17-ts-conventions-2-capstone/examples/todo
 - [ ] 我能說出資料放在記憶體、JSON 檔案、SQLite 各有什麼差別。
 - [ ] 我能寫出 `INSERT`、`SELECT`、`UPDATE`、`DELETE`，並說出為什麼一定要用參數綁定。
 - [ ] 我能為一種資源設計 REST 端點，並為成功與失敗選出狀態碼。
+- [ ] 我能用一句話說出 API 是什麼，並說出 API 能做的三類事情（Day 13）。
+- [ ] 我能用 `fetch` 呼叫別人的 API，檢查狀態碼、設定逾時，並把 API key 放在 `.env` 而不是程式碼裡（Day 14）。
+- [ ] 我能說出 Todo API 的每一種錯誤會變成哪個狀態碼，以及這件事寫在哪裡（Day 16）。
 
 ### 目標二：物件導向
 
