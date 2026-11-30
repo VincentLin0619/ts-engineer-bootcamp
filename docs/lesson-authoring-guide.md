@@ -200,7 +200,7 @@ examples/todo/
   cli.ts                          互動式 CLI                          Day 10 起
   json-file-todo-repository.ts    JsonFileTodoRepository              Day 11 起
   sqlite-todo-repository.ts       SqliteTodoRepository                Day 12 起
-  http-api.ts                     HTTP 路由                           Day 13 起
+  http-api.ts                     HTTP 路由                           Day 15 起
 ```
 
 - 第 1 週的純資料型別 `Todo` 從這天起改名為 `TodoData`，`Todo` 這個名字留給類別。
@@ -274,7 +274,10 @@ CREATE TABLE IF NOT EXISTS todos (
 - 資料表的 `done` 是 0 或 1，讀出來要轉成 `boolean`；`priority` 是文字，讀出來要用型別守衛確認是 `Priority`。
 - `TodoService` 一行都不用改，這是這一天要讓學員看到的重點。
 
-### Day 13：HTTP API
+### Day 13：API 是什麼與 HTTP 基礎
+
+- `examples/todo/` 與 Day 12 相同，不加程式。
+- 課文寫出 Todo API 的端點表，Day 15、16 照這張表實作，不可更改：
 
 | 方法與路徑          | CRUD | 成功狀態碼 | 說明                                               |
 | ------------------- | ---- | ---------- | -------------------------------------------------- |
@@ -284,12 +287,31 @@ CREATE TABLE IF NOT EXISTS todos (
 | `PATCH /todos/:id`  | U    | 200        | body：`{ "title"?: string, "done"?: boolean }`     |
 | `DELETE /todos/:id` | D    | 204        |                                                    |
 
-- 用 `Bun.serve` 的 `routes`。回應一律是 JSON，內容是 `TodoData`。
-- 錯誤回應格式 `{ "error": string }`：`ValidationError` 與格式錯誤的 body 回 400，`TodoNotFoundError` 回 404。
+### Day 14：呼叫 API
+
+- `examples/todo/` 與 Day 12 相同，不加程式。
+- 練習對象是本機的假天氣 API `examples/weather-api/server.ts`，匯出 `startWeatherApi(options: WeatherApiOptions): Bun.Server<undefined>`。
+  - 驗證：`Authorization: Bearer <key>`，方案 `"free" | "pro"`。
+  - 端點：`GET /weather?city=`、`GET /forecast?city=`（只限 `pro`）、`GET /cities?page=`（一頁 3 個，`nextPage` 為 `null` 表示最後一頁）。
+  - 錯誤：400、401、403、404、429（每把 key 每 60 秒 `rateLimit` 次，附 `Retry-After`），格式 `{ "error": string }`。
+  - 選項 `rateLimit`、`delayMs`、`now` 讓測試能控制速率限制、延遲與時間。
+- 範例與測試不連網，也不需要 `.env`。根目錄的 `.env.example` 只有 `WEATHER_API_KEY=`。
+
+### Day 15：HTTP API（正常流程）
+
+- 新增 `http-api.ts`，用 `Bun.serve` 的 `routes` 實作 Day 13 的端點表。回應一律是 JSON，內容是 `TodoData`。
+- `TodoService` 新增 `get(id): Promise<Todo>` 與 `reopen(id): Promise<Todo>`。
+- `http-api.ts` 匯出以下名稱，Day 16 起沿用：`NewTodoBody`、`TodoChangesBody`、`parseNewTodoBody`、`parseTodoChangesBody`、`parseId`、`parseFilter`、`startTodoApi(service, port)`。
 - request body 的型別是 `unknown`，要先檢查再使用。
+- 這一天沒有錯誤對應：`Bun.serve` 的 `error` 選項是安全網，任何錯誤都回 `500`、body 是文字「伺服器發生錯誤」，並用 `console.error` 記下原因。
+
+### Day 16：錯誤對應與測試
+
+- `http-api.ts` 新增 `errorResponse(status, message)` 與 `toErrorResponse(error)`，`error` 選項改為交給 `toErrorResponse`。
+- 錯誤回應格式 `{ "error": string }`：`ValidationError` 與格式錯誤的 body 回 400，`TodoNotFoundError` 與不存在的路徑回 404，其他錯誤回 500，訊息固定為「伺服器發生未預期的錯誤」。
 - 測試用 `port: 0` 啟動伺服器，測完關閉。
 
-### Day 14：泛型、discriminated union、總複習
+### Day 17：泛型、discriminated union、總複習
 
 ```ts
 interface Repository<TEntity, TNew> {
@@ -327,8 +349,11 @@ type Result<TValue, TError> =
 | 10  | `extends`、`super`、繼承與組合的取捨、分層架構、相依注入、自訂錯誤類別                                                                                 |
 | 11  | 同步與非同步、Promise、`async`／`await`、event loop、`Promise.all`、檔案讀寫                                                                           |
 | 12  | 資料表、`CREATE TABLE`、`INSERT`／`SELECT`／`UPDATE`／`DELETE`、參數綁定、`bun:sqlite`                                                                 |
-| 13  | HTTP 方法與狀態碼、REST、`Bun.serve`、`fetch`、驗證 `unknown` 輸入                                                                                     |
-| 14  | 泛型、discriminated union、工具型別、`never` 窮盡檢查                                                                                                  |
+| 13  | API 的定義、Web API 的三類用途與 webhook、client／server、request／response 的結構、HTTP 方法、REST、狀態碼（含 401、403、429）、`curl -v`、無狀態     |
+| 14  | 讀 API 文件、`URL`／`URLSearchParams`、`fetch`、`Response`、`Headers`、兩種失敗、`AbortSignal.timeout`、API key 與 `.env`、`Bun.env`、分頁與重試       |
+| 15  | `Bun.serve`、`routes`、路由參數、query string、驗證 `unknown` 的 body、`error` 選項當安全網、冪等性、`PUT` 與 `PATCH`                                  |
+| 16  | 錯誤對應狀態碼、統一的錯誤格式、500 不洩漏細節、用 `port: 0` 與 `fetch` 測試 API、用壞掉的 server 驗證測試、`curl -i`                                  |
+| 17  | 泛型、discriminated union、工具型別、`never` 窮盡檢查                                                                                                  |
 
 ## 10. 驗證
 
