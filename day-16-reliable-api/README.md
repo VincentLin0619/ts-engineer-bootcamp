@@ -161,7 +161,7 @@ bun run day-16-reliable-api/examples/01-error-mapping.ts
 1. 先新增一筆「買牛奶」，後面的錯誤情況要用到它。
 2. 「400」這一段的六個 request，昨天全都是 500。今天每一個都回 400，`error` 訊息指出是哪一條規則沒過：標題空白是 `Todo` 的規則，沒有 `title` 是 `parseNewTodoBody`，重複的標題是 `TodoService` 的規則，`{ title: 買牛奶` 是 `readJsonBody`，`done` 是 `"yes"` 是 `parseTodoChangesBody`，`/todos/abc` 是 `parseId`。
 3. 「404」這一段：`/todos/99` 是 `TodoService` 丟的 `TodoNotFoundError`，`/nothing-here` 沒有對應的路徑，落到 `fetch()`。
-4. 打開 `http-api.ts`，找到 `toErrorResponse` 與 `Bun.serve` 的 `error` 選項。和 Day 15 比較，handler 一行都沒改，改的只有這兩個地方與 `readJsonBody`。
+4. 打開 `http-api.ts`，找到 `toErrorResponse` 與 `Bun.serve` 的 `error` 選項。和 Day 15 比較，handler 一行都沒改。新增的是 `errorResponse`、`toErrorResponse` 與沒有路徑符合時的 `fetch()`，改的是 `error` 選項與 `readJsonBody`。
 
 ### 步驟 2：啟動真的 server，用 `curl` 操作
 

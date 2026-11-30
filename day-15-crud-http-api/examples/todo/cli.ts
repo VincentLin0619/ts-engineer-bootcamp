@@ -14,8 +14,7 @@ import type { TodoFilter } from "./todo-service.ts";
 import { TodoService } from "./todo-service.ts";
 
 // import.meta.dir is the folder of this file. The database file lives in the
-// lesson's .data/ folder, which git ignores. The HTTP server in
-// examples/05-todo-server.ts opens the same file.
+// lesson's .data/ folder, which git ignores.
 const dataFolder = join(import.meta.dir, "..", "..", ".data");
 
 // SQLite creates the database file, but not the folder around it.

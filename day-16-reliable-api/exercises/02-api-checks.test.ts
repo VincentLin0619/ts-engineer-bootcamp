@@ -24,7 +24,9 @@ function good(): URL {
 }
 
 // A small notes API with one deliberate bug, chosen by `bug`.
-function broken(bug: "create-200" | "missing-500" | "bad-body-201"): URL {
+function broken(
+  bug: "create-200" | "missing-500" | "missing-no-error" | "bad-body-201",
+): URL {
   const server = Bun.serve({
     port: 0,
     // biome-ignore-start lint/style/useNamingConvention: HTTP methods are upper case
@@ -48,6 +50,10 @@ function broken(bug: "create-200" | "missing-500" | "bad-body-201"): URL {
       "/notes/:id": {
         GET: () => {
           const status = bug === "missing-500" ? 500 : 404;
+          // The right status with the wrong body shape.
+          if (bug === "missing-no-error") {
+            return Response.json({ message: "找不到筆記" }, { status });
+          }
           return Response.json({ error: "找不到筆記" }, { status });
         },
       },
@@ -68,6 +74,12 @@ describe("練習 02：寫出抓得到錯的檢查", () => {
     await checkMissingNoteIs404(good());
     await expect(
       checkMissingNoteIs404(broken("missing-500")),
+    ).rejects.toThrow();
+  });
+
+  test("checkMissingNoteIs404：狀態碼對了但 body 沒有 error 的也要被抓到", async () => {
+    await expect(
+      checkMissingNoteIs404(broken("missing-no-error")),
     ).rejects.toThrow();
   });
 

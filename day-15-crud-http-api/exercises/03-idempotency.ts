@@ -8,7 +8,7 @@
 // Replace each `throw new Error("TODO...")` line, then run: bun test day-15
 
 // Is the HTTP method idempotent?
-// GET, HEAD, PUT, DELETE and OPTIONS are.
+// GET, PUT and DELETE are (see the table in the README).
 // POST and PATCH are not guaranteed to be, and an unknown method is not.
 // isIdempotent("PUT")   -> true
 // isIdempotent("POST")  -> false

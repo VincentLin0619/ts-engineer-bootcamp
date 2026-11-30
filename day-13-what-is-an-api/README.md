@@ -64,6 +64,7 @@ flowchart TD
 
 重點：
 
+- 最基本的是函式簽名：Day 03 的 `formatTodo(todo: Todo): string` 寫明了給一筆 `Todo`、回一行文字。呼叫它的人不必知道它怎麼排版。
 - `Todo` 類別的 `#` 私有欄位是內部做法，`complete()`、`toData()` 這些公開方法是約定。內部改了，約定不變，使用 `Todo` 的程式就不用改。
 - `TodoRepository` 是最明顯的約定：`TodoService` 只認得這個介面，所以換成 JSON 檔、SQLite 都不用改它。
 - Bun 讀檔的 API 是 `Bun.file(...).text()`。Bun 怎麼和作業系統溝通，你不需要知道。

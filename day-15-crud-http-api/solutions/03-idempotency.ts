@@ -1,6 +1,6 @@
 // Reference solution for exercise 03.
 
-const IDEMPOTENT_METHODS = ["GET", "HEAD", "PUT", "DELETE", "OPTIONS"];
+const IDEMPOTENT_METHODS = ["GET", "PUT", "DELETE"];
 
 export function isIdempotent(method: string): boolean {
   return IDEMPOTENT_METHODS.includes(method);

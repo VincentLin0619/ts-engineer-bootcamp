@@ -206,6 +206,8 @@ WEATHER_API_KEY=這裡放你的 key
 - **這個錯誤重試有用嗎？** 401、404 這類 client 的錯，重送一百次結果都一樣，不要重試。
 - **重送安全嗎？** `GET` 只是讀資料，重送不會多做什麼。新增資料的 request 重送，可能會新增兩筆。Day 15 會說明怎麼判斷。
 
+逾時與連不上 server 也常常是暫時的，對 `GET` 來說同樣值得重試，Day 15 會一起整理。練習 03 的 `withRetry` 為了簡單，只重試 429 與 5xx，而且失敗後立刻重試，沒有等待；延伸挑戰 3 會加上等待。
+
 ## 逐步解說
 
 以下每一步對應 `examples/` 裡的一個檔案。請在專案根目錄執行指令。
@@ -284,16 +286,16 @@ bun run day-14-calling-apis/examples/03-when-things-fail.ts
 
 ## 常見錯誤
 
-| 錯誤訊息或現象                                | 原因                                             | 修法                                                       |
-| --------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
-| 404 的錯誤訊息被當成天氣資料使用              | 以為 `fetch` 遇到 4xx 會 throw，沒有檢查 `ok`    | 先 `if (!response.ok)`，再讀資料                           |
-| `401`，body 說缺少 API key                    | 沒帶標頭，或少了 `Bearer ` 前綴                  | 標頭是 `Authorization: Bearer <key>`，中間有一個空格       |
-| `TypeError: ECONNREFUSED: Unable to connect…` | 那個 port 沒有 server 在等                       | 確認 server 已啟動，網址與 port 正確                       |
-| `TimeoutError: The operation timed out.`      | 超過 `AbortSignal.timeout` 設定的時間            | 檢查 server 是否太慢，或把上限調高                         |
-| `TypeError: Body already used`                | 同一個 response 的 body 讀了兩次                 | 只讀一次，把結果存進變數                                   |
-| `SyntaxError: Unexpected end of JSON input`   | 對沒有 body 的 response（例如 204）呼叫 `json()` | 先看狀態碼，沒有 body 就不要讀                             |
-| `Bun.env.WEATHER_API_KEY` 是 `undefined`      | 沒有 `.env`，或不是在專案根目錄執行指令          | 在專案根目錄建立 `.env`，並在那裡執行                      |
-| API key 被 commit 進 git                      | 寫在程式碼裡，或 `.env` 沒有被 `.gitignore` 排除 | 立刻到服務商撤銷那把 key、換一把新的，再把 key 移到 `.env` |
+| 錯誤訊息或現象                                | 原因                                             | 修法                                                                                                                                                                                  |
+| --------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 404 的錯誤訊息被當成天氣資料使用              | 以為 `fetch` 遇到 4xx 會 throw，沒有檢查 `ok`    | 先 `if (!response.ok)`，再讀資料                                                                                                                                                      |
+| `401`，body 說缺少 API key                    | 沒帶標頭，或少了 `Bearer ` 前綴                  | 標頭是 `Authorization: Bearer <key>`，中間有一個空格                                                                                                                                  |
+| `TypeError: ECONNREFUSED: Unable to connect…` | 那個 port 沒有 server 在等                       | 確認 server 已啟動，網址與 port 正確                                                                                                                                                  |
+| `TimeoutError: The operation timed out.`      | 超過 `AbortSignal.timeout` 設定的時間            | 檢查 server 是否太慢，或把上限調高                                                                                                                                                    |
+| `TypeError: Body already used`                | 同一個 response 的 body 讀了兩次                 | 只讀一次，把結果存進變數                                                                                                                                                              |
+| `SyntaxError: Unexpected end of JSON input`   | 對沒有 body 的 response（例如 204）呼叫 `json()` | 先看狀態碼，沒有 body 就不要讀                                                                                                                                                        |
+| `Bun.env.WEATHER_API_KEY` 是 `undefined`      | 沒有 `.env`，或不是在專案根目錄執行指令          | 在專案根目錄建立 `.env`，並在那裡執行                                                                                                                                                 |
+| API key 被 commit 進 git                      | 寫在程式碼裡，或 `.env` 沒有被 `.gitignore` 排除 | 立刻到服務商撤銷那把 key、換一把新的。把 key 移到 `.env`；如果 `.env` 本身被 commit 了，執行 `git rm --cached .env` 讓 git 不再追蹤它。舊的 commit 裡還是有那把 key，所以撤銷一定要做 |
 
 ## 練習
 

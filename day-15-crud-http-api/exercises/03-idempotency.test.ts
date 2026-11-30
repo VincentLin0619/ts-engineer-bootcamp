@@ -8,10 +8,8 @@ const { canRetrySafely, isIdempotent } = await loadExercise<
 describe("練習 03（加練）：冪等性與安全重試", () => {
   test("isIdempotent：送幾次結果都一樣的方法", () => {
     expect(isIdempotent("GET")).toBe(true);
-    expect(isIdempotent("HEAD")).toBe(true);
     expect(isIdempotent("PUT")).toBe(true);
     expect(isIdempotent("DELETE")).toBe(true);
-    expect(isIdempotent("OPTIONS")).toBe(true);
   });
 
   test("isIdempotent：重送可能多做一次的方法", () => {

@@ -85,6 +85,26 @@ describe("練習 02：getWeather 呼叫 API", () => {
     const url = closed.url;
     await closed.stop(true);
 
-    await expect(getWeather(url, "free-key", "高雄")).rejects.toThrow();
+    // Bun reports "nobody answered" as a TypeError.
+    await expect(getWeather(url, "free-key", "高雄")).rejects.toBeInstanceOf(
+      TypeError,
+    );
+  });
+
+  test("錯誤的 body 不是 JSON 時，照樣丟出 ApiError", async () => {
+    // Some servers answer errors with plain text, like Day 15's safety net.
+    const plain = Bun.serve({
+      port: 0,
+      fetch: () => new Response("伺服器發生錯誤", { status: 500 }),
+    });
+    try {
+      const error = await getWeather(plain.url, "free-key", "高雄").catch(
+        (caught: unknown) => caught,
+      );
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ status: 500, message: "未知的錯誤" });
+    } finally {
+      await plain.stop(true);
+    }
   });
 });
