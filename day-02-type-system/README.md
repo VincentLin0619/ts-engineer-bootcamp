@@ -363,6 +363,41 @@ bun check day-02-type-system
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-objects-arrays.ts`（必修）
+
+分三段：補完一個物件型別並建立物件、建立一個陣列、完成三個讀取屬性與索引的函式。函式只要把 `throw new Error(...)` 那一行換成一行以 `return` 開頭的程式。`export` 要留著，測試檔靠它讀到你寫的東西。
+
+- **`Pet`**：幫這個型別加上第三個屬性 `vaccinated`，型別是 `boolean`。
+- **`myPet`**：描述一隻名叫 `"麻糬"`、3 歲、打過疫苗的寵物。先填好 `name` 與 `age`，再加上 `vaccinated` 屬性。
+- **`readingList`**：把三個書名依這個順序放進陣列：`"原子習慣"`、`"小王子"`、`"被討厭的勇氣"`。
+- **`describeBook(book)`**：用樣板字串和 `book` 的屬性組出一段文字，例如 `《小王子》共 96 頁`。
+- **`countTitles(titles)`**：回傳陣列裡有幾個書名。
+- **`lastTitle(titles)`**：回傳最後一個索引上的書名。空陣列沒有最後一個，所以回傳型別多了 `undefined`：`lastTitle([])` 是 `undefined`。
+
+### 練習 2：`02-unions-narrowing.ts`（必修）
+
+先補完一個 union，再完成四個函式。每個函式收到的值可能沒有，或可能是兩種型別之一，所以都要先用 `if` 檢查再 `return`。
+
+- **`Size`**：這個 union 少了一個尺寸。加上 `"L"`，讓它允許三種尺寸。
+- **`largestSize`**：改好上面的型別之後，把這個值換成 `"L"`。
+- **`noteOrDefault(drink)`**：用 `if` 檢查 `drink.note`。有備註就回傳備註，沒有備註就回傳 `"無備註"`。
+- **`formatId(id)`**：`id` 可能是數字，也可能是文字。用 `if` 檢查 `typeof id`：數字就在前面加上 `#` 再回傳，例如 `formatId(7)` 是 `"#7"`；文字就原樣回傳。
+- **`displayName(member)`**：用 `if` 檢查 `member.nickname`。有暱稱就回傳暱稱，暱稱是 `null` 就回傳 `name`。
+- **`firstOrFallback(titles, fallback)`**：先把索引 `0` 的值讀進一個 `const`，用 `if` 檢查之後再回傳。有第一個標題就回傳它，陣列是空的就回傳 `fallback`。
+
+### 練習 3：`03-todo-data.ts`（加練）
+
+自己建立 Todo 主線的資料。先把 `examples/05-todo.ts` 關掉，試著憑記憶寫出兩個型別，再建立資料、完成兩個函式。
+
+- **`Priority`**：優先度只能是 `"low"`、`"medium"`、`"high"` 三個值，補上缺的兩個。
+- **`Todo`**：補上缺的兩個屬性：`done`（`boolean`）與 `priority`（`Priority`）。
+- **`firstTodo`**：描述這筆待辦事項：`id` 是 `1`，標題是 `"買牛奶"`，還沒完成，優先度是 `"high"`。
+- **`todos`**：依序放進三筆待辦事項。第一筆用上面的 `firstTodo`；第二筆 `id` 是 `2`、標題 `"寫作業"`、已完成、優先度 `"medium"`；第三筆 `id` 是 `3`、標題 `"運動"`、還沒完成、優先度 `"low"`。
+- **`titleAt(list, index)`**：回傳指定索引上那一筆的標題。和練習 2 一樣，先把 `list[index]` 讀進一個 `const`，用 `if` 檢查之後再回傳；那個位置是空的就回傳 `"（沒有這一筆）"`。
+- **`describeTodo(todo)`**：用樣板字串把一筆待辦事項組成一行，例如 `#1 買牛奶（優先度：high，完成：false）`。
+
 ### 延伸挑戰（加練）
 
 1. 在 `examples/` 新增一個自己的檔案，定義 `Contact` 型別：姓名、電話、選用的 email。建立三筆資料放進 `Contact[]`，用索引一筆一筆印出姓名。

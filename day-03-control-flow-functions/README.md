@@ -374,6 +374,38 @@ bun test day-03
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-conditions.ts`（必修）
+
+五個函式，各練一種判斷條件的寫法。
+
+- **`passLabel(score)`**：用三元運算子。分數 60 以上回傳 `"及格"`，否則回傳 `"不及格"`。
+- **`ticketPrice(age)`**：用 `if`／`else if`／`else`，依年齡回傳票價：未滿 6 歲是 `0`，6 到 17 歲是 `150`，18 歲以上是 `300`。
+- **`isValidTitle(title)`**：用 `&&`。標題至少 1 個字、最多 20 個字才回傳 `true`。`title.length` 是字數。
+- **`canRide(heightCm, withAdult)`**：用 `||`。身高至少 120 公分，或是有大人陪，就回傳 `true`。
+- **`sizeToMl(size)`**：用 `switch`。`"S"` 回傳 `350`，`"M"` 回傳 `500`，`"L"` 回傳 `700`。
+
+### 練習 2：`02-loops-functions.ts`（必修）
+
+三種迴圈各寫一次，再寫一個箭頭函式，最後改一個預設參數。
+
+- **`sumTo(limit)`**：用有計數器的 `for`，把 1 到 `limit` 的整數全部加起來。`sumTo(4)` 是 `10`，`sumTo(0)` 是 `0`。
+- **`keepPassing(scores)`**：用 `for...of`、`if` 和 `push`。把 60 分以上的分數依原本的順序放進一個新陣列，回傳新陣列。
+- **`daysToSave(target, perDay)`**：用 `while`。每天存 `perDay` 元，回傳存到 `target` 元要幾天。目標是 0 元時回傳 `0`。
+- **`isLongTitle(title, minLength)`**：這是箭頭函式。標題至少有 `minLength` 個字就回傳 `true`。
+- **`countLongTitles(titles, minLength)`**：數出有幾個標題至少 `minLength` 個字。比較的工作交給 `isLongTitle`，不要在這裡再寫一次。另外把 `minLength` 的預設值從 `0` 改成 `4`。
+
+### 練習 3：`03-todo-helpers.ts`（加練）
+
+先把 `examples/05-todo.ts` 關掉，憑記憶寫出前三個函式；後兩個是新的。
+
+- **`priorityLabel(priority)`**：用 `switch`。`"low"` 回傳 `"低"`，`"medium"` 回傳 `"中"`，`"high"` 回傳 `"高"`。
+- **`formatTodo(todo)`**：把一筆待辦事項排成一行，例如 `[x] #2 寫作業（優先度：中）`。完成的事項標 `x`，還沒完成的放一個空格。優先度的文字用 `priorityLabel` 取得。
+- **`countDone(todos)`**：用迴圈數出已完成的有幾筆。
+- **`countByPriority(todos, priority)`**：用迴圈數出指定優先度的有幾筆。
+- **`formatSummary(todos)`**：回傳統計的那一行，例如 `共 3 筆，已完成 1 筆，未完成 2 筆`。已完成的筆數用 `countDone` 取得。
+
 ### 延伸挑戰（加練）
 
 1. 把 `examples/05-todo.ts` 複製成一個新檔案，新增函式 `printOpenTodos(todos: Todo[]): void`，只印出還沒完成的事項。

@@ -338,6 +338,48 @@ bun test day-06
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1（第一步）：`01-cart-pricing.ts`（必修）
+
+練習 1 有兩個檔案，照順序做。這個檔案是給別的檔案匯入用的模組，現在它只匯出了型別。
+
+- **`export`**：在常數 `FREE_SHIPPING_THRESHOLD` 與兩個函式 `formatPrice`、`lineTotal` 前面加上 `export`。這個檔案的其他地方不要改。
+
+兩個檔案用的是同一組測試，要等第二步做完才會通過。
+
+### 練習 1（第二步）：`01-cart.ts`（必修）
+
+匯入上一步的常數與函式，完成購物車的計算。計算時要用匯入的常數與函式，不要在這個檔案裡再寫一次。
+
+- **`import`**：型別的 `import type` 已經寫好。在標著 `TODO` 的地方，從 `"./01-cart-pricing.ts"` 匯入 `FREE_SHIPPING_THRESHOLD`、`formatPrice` 與 `lineTotal`。
+- **`cartTotal(items)`**：把購物車裡每一項的 `lineTotal(item)` 加起來，回傳總和。空的購物車回傳 `0`。
+- **`shippingFee(items)`**：購物車的總額達到 `FREE_SHIPPING_THRESHOLD` 或更高時回傳 `0`，否則回傳 `SHIPPING_FEE`。
+- **`cartSummary(items)`**：回傳一行購物車的摘要，每個金額都用 `formatPrice` 排好，例如 `共 2 項，小計 NT$170，運費 NT$60，總計 NT$230`。
+
+### 練習 2：`02-score.ts`（必修）
+
+四個函式，練 `throw`、`try`／`catch`，以及型別是 `unknown` 的錯誤。
+
+- **`parseScore(text)`**：把使用者輸入的文字轉成 0 到 100 的考試分數。依這個順序檢查：
+  1. 去掉文字前後的空白。
+  2. 什麼都不剩：`throw new Error("分數不可以是空白")`。
+  3. 不是整數：`throw new Error("分數必須是整數：<text>")`，`<text>` 是第 1 步處理後的文字。
+  4. 小於 0 或大於 100：`throw new Error("分數必須介於 0 到 100：<number>")`，`<number>` 是那個數字。
+  5. 其他情況回傳這個數字。
+- **`errorMessage(error)`**：回傳 `catch` 接住的值所帶的訊息。先用 `instanceof Error` 檢查再讀 `.message`：是 `Error` 物件就回傳它的 `message`，其他的值一律回傳 `"未知的錯誤"`。
+- **`describeScore(text)`**：描述一個分數，而且這個函式絕對不可以丟出錯誤。在 `try`／`catch` 裡呼叫 `parseScore`：成功時回傳 `分數：85` 這樣的文字，失敗時用 `errorMessage` 把錯誤變成一句話，例如 `輸入錯誤：分數必須是整數：abc`。
+- **`averageScore(texts)`**：`texts` 是幾個用文字表示的分數。把每一個交給 `parseScore`，回傳平均，也就是總分除以個數。空陣列時 `throw new Error("至少需要一個分數")`。這裡不要 `catch`：有一段文字不合格時，`parseScore` 丟出的錯誤要穿過這個函式，傳到呼叫的人那裡。
+
+### 練習 3：`03-todo-safe.ts`（加練）
+
+昨天每個檔案都要自己抄一份 CRUD 函式；今天這個檔案從 `examples/todo/` 匯入它們，再往上加三個函式。`CommandResult` 已經寫好，它是「不會失敗的指令」的結果：執行之後的陣列 `todos`，加上要給使用者看的訊息 `message`。
+
+- **`import`**：型別的 `import type` 已經寫好。在標著 `TODO` 的地方，從 `"../examples/todo/store.ts"` 與 `"../examples/todo/validation.ts"` 匯入你需要的函式。
+- **`completeTodo(todos, id)`**：把一筆待辦事項標成已完成，回傳新陣列。先找出那一筆並處理兩種失敗，再呼叫 `updateTodo`。這個 `id` 不存在時 `throw new Error("找不到 id 為 <id> 的待辦事項")`；那一筆已經完成時 `throw new Error("id 為 <id> 的待辦事項已經完成")`。
+- **`addTodoSafely(todos, title)`**：新增一筆優先度是 `"medium"` 的待辦事項，而且這個函式絕對不可以丟出錯誤：用 `try`／`catch`，並用 `instanceof Error` 讀出錯誤訊息。成功時 `todos` 是新的陣列，`message` 是 `"已新增：<title>"`，`<title>` 是 `validateTitle` 整理過的標題。失敗時 `todos` 是內容相同的陣列，`message` 是 `"錯誤：<錯誤訊息>"`。
+- **`completeTodoSafely(todos, id)`**：用 `completeTodo` 把一筆待辦事項標成已完成，而且這個函式絕對不可以丟出錯誤：把 `completeTodo` 包在 `try`／`catch` 裡。成功時 `todos` 是新的陣列，`message` 是 `"已完成 id 為 <id> 的待辦事項"`。失敗時 `todos` 是內容相同的陣列，`message` 是 `"錯誤：<錯誤訊息>"`。
+
 ### 延伸挑戰（加練）
 
 1. 在 `examples/todo/store.test.ts` 的 `updateTodo` 那一組加一個測試：一次修改 `title` 與 `priority`。照 Arrange-Act-Assert 分成三段。

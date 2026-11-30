@@ -356,6 +356,43 @@ bun test day-07
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-naming-readonly.ts`（必修）
+
+這份賣電影票的程式有六個違反命名規範與「不修改資料」規範的地方，一次修一個。壓住錯誤的註解刪掉之後不要加回去；前面有 `export` 的名稱不要改，測試會用到。
+
+- **`PROBLEM 1`**：型別的名稱要用 PascalCase。刪掉 `biome-ignore` 註解，替型別 `ticket_kind` 改名。
+- **`PROBLEM 2`**：`ticket_prices` 是一張固定的價格表。刪掉 `biome-ignore` 註解，把名稱改成 CONSTANT_CASE，再加上能阻止任何人修改它的那兩個英文單字。
+- **`PROBLEM 3`**：`tuesdayPrice(kind)` 應該只「計算」星期二的票價，也就是比平常少 50。現在它卻改了大家共用的價格表，每呼叫一次票就更便宜。修好 `PROBLEM 2` 之後，`bun check` 會指出那一行。改成不修改價格表也能算出結果：`tuesdayPrice("student")` 不管呼叫幾次都是 `200`。
+- **`PROBLEM 4`**：參數的名稱要用 camelCase。刪掉 `biome-ignore` 註解，替 `totalPrice` 裡不合規範的參數改名。
+- **`PROBLEM 5`**：匯出的函式要寫出回傳型別。刪掉 `@ts-expect-error` 註解，替 `kindLabel(kind)` 加上 `: string`，檢查工具就會指出漏了哪一種票：`"senior"` 要回傳 `"敬老票"`。
+- **`PROBLEM 6`**：`withBookingFee(prices)` 修改了傳進來的陣列。先在參數型別裡承諾不會修改它，再改成回傳新的陣列：`withBookingFee([300, 250])` 回傳 `[300, 250, 20]`，傳進去的陣列事後仍然是 `[300, 250]`。
+
+### 練習 2：`02-any-unknown.ts`（必修）
+
+這份處理外送訂單的程式有五個問題，要把 `any`、`!` 和 `as` 換成真正的檢查。做法和練習 1 一樣：一次修一個，壓住錯誤的註解刪掉之後不要加回去。
+
+- **`PROBLEM 1`**：`orderSummary(order)` 的 `any` 關掉了檢查，所以有兩個錯字沒被發現。刪掉 `biome-ignore` 註解，把 `any` 換成精確的型別，再讓 `bun check` 找出錯字。
+- **`PROBLEM 2`**：`countPaid(orders)` 的參數沒寫型別，被悄悄當成 `any`，後面還藏著一個錯字。刪掉 `@ts-expect-error` 註解，補上型別。這個函式要回傳 `paid` 是 `true` 的訂單有幾筆。
+- **`PROBLEM 3`**：`largestTotal(orders)` 用 `!` 宣稱「這個值一定不是 `undefined`」，遇到空陣列時這個宣稱是錯的，程式會當掉。刪掉 `biome-ignore` 註解，處理空陣列的情況：函式回傳陣列裡最大的 `total`，空陣列回傳 `0`。
+- **`PROBLEM 4`**：`paymentLabel(method)` 的 `as` 什麼都沒檢查：任何文字都會通過，不是 `"cash"` 的就全部被當成刷卡。改成和允許的值比對，`"cash"` 回傳 `"現金"`，`"card"` 回傳 `"刷卡"`，其他的值就 `throw`，例如 `paymentLabel("bitcoin")` 丟出 `new Error("不支援的付款方式：bitcoin")`。
+- **`PROBLEM 5`**：被 `throw` 出來的值可能是任何東西，所以它誠實的型別是 `unknown`。刪掉 `biome-ignore` 註解，把 `describeFailure(error)` 的 `any` 換成 `unknown`，使用之前先檢查它是什麼。傳入 `new Error("餘額不足")` 回傳 `"失敗：餘額不足"`，傳入 `"網路斷線"` 回傳 `"失敗：網路斷線"`，傳入 `404` 回傳 `"失敗：404"`。
+
+### 練習 3：`03-todo-store.ts`（加練）
+
+這是 Day 06 的 Todo store 再加兩個函式，像是一位趕時間的隊友寫出來的；函式名稱和該做的事都和 Day 06 一樣，做法和練習 1、2 相同。修好一個問題之後，檢查工具可能會指出更下面的某一行：那個錯本來就在，只是被蓋住了。
+
+- **`PROBLEM 1`**：模組最上層的固定值要用 CONSTANT_CASE 命名。刪掉 `biome-ignore` 註解，替 `max_title_length` 改名。
+- **`PROBLEM 2`**：`validateTitle(title)` 的 `any` 藏住了一個錯字，所以太長的標題也被接受。刪掉 `biome-ignore` 註解，把 `any` 換掉。修好之後，`validateTitle("  買牛奶 ")` 回傳 `"買牛奶"`，全是空白的標題丟出 `new Error("標題不可以是空白")`，101 個字的標題丟出 `new Error("標題不可以超過 100 個字")`。
+- **`PROBLEM 3`**：`nextId(todos)` 的 `!` 遇到空陣列會當掉。它的想法也錯了：最後一筆待辦事項的 `id` 不一定是最大的。刪掉 `biome-ignore` 註解，用安全的方式找出最大的 `id`：`nextId([])` 是 `1`，`id` 是 5 和 2 的兩筆會得到 `6`。
+- **`PROBLEM 4`**：`createTodo(todos, input)` 修改了傳進來的陣列。先在參數型別裡承諾不會修改它，再改成回傳新的陣列。
+- **`PROBLEM 5`**：`findTodoById(todos, id)` 的 `as Todo` 宣稱這筆待辦事項一定存在。拿掉 `as`，寫出誠實的回傳型別。接著 `bun check` 會指出每一個相信了這個宣稱、呼叫它的地方。
+- **`PROBLEM 6`**：`priorityLabel(priority)` 的參數沒寫型別，後面還藏著一個被忘掉的情況。刪掉 `@ts-expect-error` 註解，補上參數型別與回傳型別。`"high"` 回傳 `"高"`，`"medium"` 回傳 `"中"`，`"low"` 回傳 `"低"`。
+- **`describeTodo(todos, id)`**：這裡沒有標記，`PROBLEM 5` 會帶你找到它。它回傳描述一筆待辦事項的一行文字，例如 `"買牛奶（高）"`；找不到時，例如 `describeTodo(todos, 99)`，回傳 `"找不到 id 為 99 的待辦事項"`。
+- **`PROBLEM 7`**：`updateTodo(todos, id, changes)` 又用了 `any`。刪掉 `biome-ignore` 註解，把 `changes` 的型別換成描述「允許哪些修改」的那個型別。`id` 不存在時，`updateTodo` 丟出 `new Error("找不到 id 為 <id> 的待辦事項")`。
+- **`completeTodo(todos, id)`**：這裡也沒有標記，`PROBLEM 7` 會帶你找到它。它把一筆待辦事項標成已完成。
+
 ### 延伸挑戰（加練）
 
 1. 在 `examples/01-strict-options.ts` 加上第 6 段，示範 `noFallthroughCasesInSwitch`：寫一個忘了 `break` 的 `switch`。你會需要同時壓住 TypeScript 的 `TS7029` 與 Biome 的 `noFallthroughSwitchClause`：`biome-ignore` 緊貼在 `case` 的上一行，`@ts-expect-error` 放在它的上面。

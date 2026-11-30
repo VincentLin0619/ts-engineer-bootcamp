@@ -313,6 +313,49 @@ bun test day-17
 
 練習 01 有兩個型別要改寫，測試看不到型別，請用 `bun check` 確認沒有錯誤，再對照解答。卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-generics.ts`（必修）
+
+先寫三個泛型函式，再用工具型別改寫兩個手抄的型別，最後完成兩個用到這兩個型別的函式。
+
+- **`lastItem(items)`**：回傳陣列的最後一個元素，陣列是空的時回傳 `undefined`。回傳型別跟著元素的型別走：`TItem` 在每次呼叫時才填進去。
+- **`findById(entities, id)`**：找出 `id` 相符的那一筆並回傳，沒有這一筆時回傳 `undefined`。限制 `extends { id: number }` 讓你可以讀 `.id`。
+- **`replaceById(entities, replacement)`**：回傳一個新陣列，裡面 `id` 和 `replacement` 相同的那一筆換成 `replacement`。順序不變，原本的陣列不可以被改動；沒有任何 `id` 相符時，新陣列的內容和原本的一樣。
+- **`TodoSummary`**：這個型別目前是手抄的，重複了 `TodoData` 已經說過的事，`TodoData` 一改它就過時。用 `Pick` 改寫，讓它讀起來是「`TodoData` 的 `id` 與 `title`」。
+- **`TodoPatch`**：同樣是手抄的型別。用 `Partial` 與 `Omit` 改寫，讓它讀起來是「`TodoData` 除了 `id` 以外的任何部分，全部都是選用的」。測試看不到型別，兩個型別改完後執行 `bun check`，確認它們仍然配得上下面兩個函式，再對照解答。
+- **`toSummary(todo)`**：只回傳待辦事項的 `id` 與 `title`。
+- **`applyPatch(todo, patch)`**：回傳一筆新的待辦事項，內容是 `todo` 再蓋上 `patch` 裡的屬性。參數是 `Readonly`，不可以改動它。
+
+### 練習 2：`02-result-and-unions.ts`（必修）
+
+練 `Result`、discriminated union 與 `never` 檢查。`Result`、`TodoEvent` 兩個型別與 `assertNever` 已經寫好。
+
+- **`parsePercent(text)`**：把文字轉成 0 到 100 的整數，成功時回傳 `{ ok: true, value: 42 }` 這種形狀。其他情況都算失敗，`error` 是訊息 `「<text>」不是 0 到 100 的整數`，例如 `parsePercent("101")` 回傳 `{ ok: false, error: "「101」不是 0 到 100 的整數" }`。
+- **`describeResult(result)`**：用一行文字描述結果，成功是 `"成功：42"`，失敗是 `"失敗：沒有資料"` 這種格式。要先檢查 `ok`，TypeScript 才讓你讀 `value` 或 `error`。
+- **`valueOr(result, fallback)`**：成功時回傳它的 `value`，失敗時回傳 `fallback`。這個函式是泛型的，裝什麼內容的 `Result` 都能用。
+- **`describeEvent(event)`**：用一行文字描述事件。用 `switch (event.kind)`，每一種 `kind` 一個 `case`，最後加上 `default: return assertNever(event);`。四種事件的文字像這樣：`added` 是 `"新增了「買牛奶」"`，`completed` 是 `"完成了 3 號"`，`renamed` 是 `"3 號改名為「買豆漿」"`，`removed` 是 `"刪除了 3 號"`。
+
+### 練習 3：`03-todo-commands.ts`（加練）
+
+用今天的工具重寫 Todo CLI 的核心。`examples/todo/cli.ts` 讀到一行就直接執行，這裡把工作拆成兩步：`parseCommand` 把文字變成 `Result<Command, string>`，不碰 Service；`runCommand` 用真的 `TodoService` 執行 `Command`，產生給使用者看的文字。`Result`、`Command` 兩個型別與 `assertNever` 已經寫好。
+
+- **`parseCommand(line)`**：把一行文字變成 `Command`，成功回傳 `{ ok: true, value: ... }`，失敗回傳 `{ ok: false, error: ... }`，`error` 是下面列的訊息。整行前後與各段之間有多少空格都沒關係。第一段決定是哪個指令：
+  - `add <title>`：變成 `{ kind: "add", title }`。沒有標題時，訊息是 `"add 需要標題"`。
+  - `list`：變成 `{ kind: "list", filter: "all" }`。
+  - `list open`、`list done`、`list all`：變成 `{ kind: "list", filter }`。後面是其他文字時，訊息是 `"看不懂的篩選條件：<word>"`，`<word>` 換成那段文字。
+  - `done <id>`：變成 `{ kind: "done", id }`。
+  - `rename <id> <title>`：變成 `{ kind: "rename", id, title }`。沒有標題時，訊息是 `"rename 需要新的標題"`。
+  - `rm <id>`：變成 `{ kind: "remove", id }`。
+  - 其他：訊息是 `"看不懂的指令：<first word>"`，`<first word>` 換成第一段文字，例如 `"看不懂的指令：dance"`。
+  - `<id>` 必須是 1 以上的整數，否則訊息是 `"id 必須是正整數"`。
+- **`runCommand(service, command)`**：用 Service 執行指令，回傳給使用者看的文字。用 `switch (command.kind)`，最後加上 `assertNever` 檢查；Service 丟出的錯誤不要在這裡接住。每種指令的文字像這樣：
+  - `add`：`"已新增 1 號：買牛奶"`。
+  - `list`：每筆待辦事項一行，用 `"\n"` 接起來。未完成的是 `"[ ] #1 買牛奶（優先度：中）"`，已完成的是 `"[x] #2 寫作業（優先度：中）"`，這是 Day 03 以來的單行格式，`low`、`medium`、`high` 寫成低、中、高。一筆待辦事項都沒有時是 `"（沒有待辦事項）"`。
+  - `done`：`"已完成 1 號"`。
+  - `rename`：`"1 號改名為：買豆漿"`。
+  - `remove`：`"已刪除 1 號"`。
+
 ### 延伸挑戰（加練）
 
 1. `examples/todo/cli.ts` 的 `priorityLabel` 用兩個 `if` 加一個預設值。把它改成 `switch` 加 `assertNever`，然後在 `Priority` 暫時加上 `"urgent"`，看 `bun check` 指出哪些地方要改。

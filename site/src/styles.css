@@ -2878,13 +2878,59 @@ pre.mermaid g.node.shapeStore > path {
 
 /* ------------------------------------------------- local study mode */
 
-.study-hint {
-  margin: 0 0 1.25rem;
-  padding: 0.6rem 0.9rem;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-s);
+/* On the public site: how to open the editor on your own computer. */
+.study-invite {
+  max-width: var(--measure);
+  margin: 0 0 1.75rem;
+  padding: 1.1rem 1.3rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--edge), var(--lift);
+  font-size: 0.95rem;
+}
+
+.study-invite p {
+  margin: 0 0 0.6rem;
   color: var(--muted);
+}
+
+.study-invite .study-invite-title {
+  color: var(--text);
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+.study-invite .study-invite-command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0;
+}
+
+.study-invite-command > code {
+  padding: 0.4rem 0.9rem;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--card-line);
+  color: var(--text);
   font-size: 0.92rem;
+}
+
+/* Shown in study mode once the required exercises pass. */
+.study-done {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--pine) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pine) 40%, transparent);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.study-done[hidden] {
+  display: none;
 }
 
 .study-panel {

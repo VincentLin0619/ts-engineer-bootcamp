@@ -312,6 +312,37 @@ bun test day-15
 
 還沒作答時，`examples/todo/` 的主線測試會通過，三個練習的測試會失敗，這是正常的。卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-parse-input.ts`（必修）
+
+request 的 body 與路徑裡的 `:id` 都是 client 寫的，TypeScript 檢查不到，要由你的程式來檢查。`InvalidBodyError` 已經寫好，不要改。
+
+- **`parseNewNote(body)`**：檢查型別是 `unknown` 的 body，回傳有 `text` 與 `pinned` 的 `NewNote`。依下面的順序檢查：
+  1. `body` 必須是物件，而且不是 `null`，否則丟出 `new InvalidBodyError("body 必須是 JSON 物件")`。
+  2. `body.text` 必須是文字，否則丟出 `new InvalidBodyError("text 必須是文字")`。
+  3. `body.pinned` 可以不給，沒給時用 `false`。有給時必須是 `boolean`，否則丟出 `new InvalidBodyError("pinned 必須是 true 或 false")`。
+- **`parseNoteId(text)`**：把路徑裡的 `:id` 轉成數字並回傳，它送進來時一定是文字。只有 1 以上的整數才是合法的 id，其他情況丟出 `new InvalidBodyError("id 必須是正整數")`。檔案提示先用 `Number()` 轉換，再用 `Number.isInteger` 檢查。
+
+### 練習 2：`02-notes-api.ts`（必修）
+
+用 `Bun.serve` 與它的 `routes` 寫一個小型的筆記 API，筆記放在記憶體的陣列裡。今天只測成功的 request。
+
+- **`startNotesApi(port)`**：在指定的 port 啟動 server 並回傳它，也就是回傳 `Bun.serve({ port, routes: { ... }, error() { ... } })`。測試會傳 port `0`，測完自己把 server 停掉。`notes` 與 `nextId` 已經宣告在函式裡，所以每次呼叫 `startNotesApi` 都從空的資料開始。
+- **`POST /notes`**：body 是 `{ "text": string }`，成功回 201 與新增的那筆筆記，例如 `{ "id": 1, "text": "記得帶傘" }`。第一筆筆記的 `id` 是 1，下一筆是 2，依此類推。
+- **`GET /notes`**：成功回 200，內容是所有筆記組成的陣列。
+- **`GET /notes/:id`**：成功回 200 與那一筆筆記。
+- **`DELETE /notes/:id`**：刪掉那一筆筆記，成功回 204，沒有 body。
+- **`error` 選項**：body 或 id 不對時，直接丟出 `Error` 就好。加上和 `examples/todo/http-api.ts` 一樣的安全網，也就是回 500 的 `error` 選項，丟出的錯誤才不會讓 server 當掉；Day 16 會把這些錯誤改成 400 與 404。
+- **`biome-ignore` 註解**：Biome 要求屬性名稱用 camelCase，但 HTTP 方法是大寫。把你的 `routes` 夾在檔案開頭註解裡列出的 `// biome-ignore-start ...` 與 `// biome-ignore-end ...` 這兩行中間，整行照抄。
+
+### 練習 3：`03-idempotency.ts`（加練）
+
+練冪等的方法與安全的重送。同一個 request 送兩次和送一次，server 最後的狀態一樣，這個方法就是冪等的；網路斷掉時 client 無法知道 request 有沒有送到，所以只有冪等的 request 可以自動重送。
+
+- **`isIdempotent(method)`**：回傳這個 HTTP 方法是不是冪等的。`GET`、`PUT`、`DELETE` 是，見課文的表格；`POST` 與 `PATCH` 不保證是，沒看過的方法也不是，都回傳 `false`。
+- **`canRetrySafely(method, outcome)`**：回傳 client 可不可以自己把同一個 request 再送一次。兩個條件都成立才回傳 `true`：方法是冪等的（用 `isIdempotent`），而且這次的失敗有可能自己好起來，也就是 `outcome` 是 `"network-error"`、429 或任何 5xx。429 以外的 4xx 是 client 自己的錯，再送一次答案也一樣；成功則不需要重送。
+
 ### 延伸挑戰（加練）
 
 1. 幫 Todo API 加上 `PUT /todos/:id`：body 必須同時有 `title`、`done`、`priority`，把那一筆整筆換掉。在 `examples/todo/http-api.test.ts` 加一個測試：用 `fetch` 送兩次一樣的 `PUT`，確認結果和送一次相同。
