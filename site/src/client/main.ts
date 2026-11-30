@@ -152,10 +152,52 @@ function mermaidTheme(): Record<string, unknown> {
       actorTextColor: read("--text"),
       signalColor: read("--text"),
       signalTextColor: read("--text"),
-      fontSize: "15px",
+      fontSize: "16px",
     },
+    // Roomier boxes, closer together: the words get the space, not the gaps.
+    flowchart: { nodeSpacing: 38, rankSpacing: 46, padding: 16 },
+    sequence: { actorFontSize: 16, messageFontSize: 15, noteFontSize: 15 },
   };
 }
+
+/** The smallest a diagram is drawn, as a share of its natural size. */
+const SMALLEST_SCALE = { wide: 0.78, phone: 0.72 };
+/** A small diagram may be drawn a little larger than its natural size. */
+const LARGEST_SCALE = 1.15;
+
+/**
+ * Sets how large a rendered diagram is drawn. Mermaid would squeeze a wide
+ * diagram into the card until its words are too small to read; instead the
+ * drawing keeps a readable size and its box scrolls sideways.
+ */
+function fitDiagram(pre: HTMLElement): void {
+  const svg = pre.querySelector("svg");
+  const box = pre.closest<HTMLElement>(".diagram-scroll");
+  if (!svg || !box) return;
+  const natural = svg.viewBox.baseVal.width;
+  if (!natural) return;
+  const style = getComputedStyle(box);
+  const room =
+    box.clientWidth -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight);
+  if (room <= 0) return;
+  const smallest = window.matchMedia("(max-width: 40rem)").matches
+    ? SMALLEST_SCALE.phone
+    : SMALLEST_SCALE.wide;
+  const scale = Math.min(LARGEST_SCALE, Math.max(smallest, room / natural));
+  svg.style.maxWidth = "none";
+  svg.style.width = `${Math.round(natural * scale)}px`;
+  svg.style.height = "auto";
+}
+
+/** Refits a diagram when its card changes width. */
+const diagramSizes = new ResizeObserver((entries) => {
+  for (const entry of entries) {
+    const pre = entry.target.querySelector<HTMLElement>("pre.mermaid");
+    if (pre) fitDiagram(pre);
+  }
+});
 
 async function renderDiagrams(): Promise<void> {
   const nodes = Array.from(
@@ -186,6 +228,9 @@ async function renderDiagrams(): Promise<void> {
       await mermaid.run({ nodes: [node] });
       const svg = node.querySelector("svg");
       if (svg) decorate(svg, ready);
+      fitDiagram(node);
+      const box = node.closest(".diagram-scroll");
+      if (box) diagramSizes.observe(box);
     } catch {
       // Show the source as written, not Mermaid's error picture.
       node.textContent = source;
