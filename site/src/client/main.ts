@@ -62,10 +62,13 @@ function setupThemeToggle(onChange: () => void): void {
   label();
   button.addEventListener("click", () => {
     const next: Theme = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    writeStore("theme", next);
-    label();
-    onChange();
+    const apply = (): void => {
+      document.documentElement.dataset.theme = next;
+      writeStore("theme", next);
+      label();
+      onChange();
+    };
+    revealTheme(button, apply);
   });
   window
     .matchMedia("(prefers-color-scheme: dark)")
@@ -73,6 +76,52 @@ function setupThemeToggle(onChange: () => void): void {
       label();
       onChange();
     });
+}
+
+/**
+ * Changes the theme with the new colours spreading out from the button.
+ * Browsers without view transitions, and viewers who asked for less
+ * motion, get the plain switch.
+ */
+function revealTheme(button: HTMLElement, apply: () => void): void {
+  const root = document.documentElement;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (typeof document.startViewTransition !== "function" || still) {
+    apply();
+    return;
+  }
+  const box = button.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const radius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y),
+  );
+  // The class turns off the page-to-page transition parts for this one.
+  root.classList.add("theme-switching");
+  const transition = document.startViewTransition(apply);
+  void transition.ready
+    .then(() => {
+      root.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 560,
+          easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      );
+    })
+    .catch(() => {
+      // The transition was skipped; the theme has changed all the same.
+    });
+  void transition.finished.finally(() =>
+    root.classList.remove("theme-switching"),
+  );
 }
 
 // --- mermaid ---------------------------------------------------------------
@@ -197,31 +246,70 @@ function setupChecklists(): void {
       updateMeters();
     });
   }
-  // Wait one frame so the bars grow from zero instead of appearing full.
-  requestAnimationFrame(() => updateMeters());
+  updateMeters();
 }
 
 // Each [data-meter] counts the finished days inside its week card, or on
-// the whole page when it is not inside one.
+// the whole page when it is not inside one. The track cells are a picture
+// of the same checkboxes: one cell per day.
 function updateMeters(): void {
+  const done = new Set<string>();
+  for (const box of document.querySelectorAll<HTMLInputElement>(
+    "input[data-progress]:checked",
+  )) {
+    done.add(box.dataset.progress ?? "");
+  }
+
   for (const meter of document.querySelectorAll<HTMLElement>("[data-meter]")) {
     const scope: ParentNode = meter.closest("[data-week]") ?? document;
     const boxes = scope.querySelectorAll<HTMLInputElement>(
       "input[data-progress]",
     );
-    let done = 0;
-    for (const box of boxes) {
-      if (box.checked) {
-        done += 1;
-      }
-    }
+    const finished = Array.from(boxes).filter((box) => box.checked).length;
     const count = meter.querySelector("[data-meter-count]");
-    if (count) {
-      count.textContent = String(done);
-    }
-    const share = boxes.length === 0 ? 0 : done / boxes.length;
-    meter.style.setProperty("--done", String(share));
+    // Two digits, so the number keeps its width from 9 to 10.
+    if (count) count.textContent = String(finished).padStart(2, "0");
   }
+
+  // The whole-course track lists every day in order; the first one that is
+  // not finished is the next lesson, and it gets the ring everywhere.
+  const course = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>(".status [data-track]"),
+  );
+  const next = course.find((cell) => !done.has(cell.dataset.track ?? ""));
+  for (const cell of document.querySelectorAll<HTMLElement>("[data-track]")) {
+    const slug = cell.dataset.track ?? "";
+    cell.classList.toggle("is-done", done.has(slug));
+    cell.classList.toggle("is-next", slug === next?.dataset.track);
+  }
+
+  const link = document.querySelector<HTMLAnchorElement>("[data-next]");
+  const label = document.querySelector<HTMLElement>("[data-next-label]");
+  const target = next ?? course[0];
+  if (!link || !label || !target) return;
+  label.textContent = next ? "下一課" : "全部完成，再看一次";
+  link.href = target.href;
+  link.textContent = target.dataset.title ?? "";
+}
+
+// --- pointer light ---------------------------------------------------------
+
+// Cards marked data-spot light their border where the pointer is. The
+// drawing is CSS; this only reports the pointer position to the card.
+function setupSpotlight(): void {
+  if (!window.matchMedia("(hover: hover)").matches) return;
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (!(event.target instanceof Element)) return;
+      const card = event.target.closest<HTMLElement>("[data-spot]");
+      if (!card) return;
+      const box = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - box.left}px`);
+      card.style.setProperty("--my", `${event.clientY - box.top}px`);
+    },
+    { passive: true },
+  );
 }
 
 // --- players ---------------------------------------------------------------
@@ -291,6 +379,7 @@ function setupStudyMode(): void {
 
 setupThemeToggle(() => void renderDiagrams());
 setupNavigation();
+setupSpotlight();
 setupChecklists();
 setupStudyMode();
 void renderDiagrams();

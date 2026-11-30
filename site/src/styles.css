@@ -27,6 +27,8 @@
   --glow: color-mix(in srgb, #907aa9 16%, transparent);
   --glow-2: color-mix(in srgb, #56949f 12%, transparent);
   --card-line: color-mix(in srgb, #575279 12%, transparent);
+  --shine: #ffffff;
+  --shade: color-mix(in srgb, #575279 30%, transparent);
 
   --font-text:
     "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -45,6 +47,12 @@
   --dur-slow: 480ms;
   --ease-enter: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Larger arrivals: fast off the mark, a long soft landing. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Derived from the theme colours above, so they follow the theme. */
+  --dot: color-mix(in srgb, var(--text) 13%, transparent);
+  --edge: inset 0 1px 0 var(--shine);
+  --lift: 0 1px 2px -1px var(--shade), 0 24px 48px -34px var(--shade);
   --gutter: clamp(1rem, 4vw, 2.5rem);
   color-scheme: light;
 }
@@ -75,6 +83,8 @@
     --glow: color-mix(in srgb, #c4a7e7 20%, transparent);
     --glow-2: color-mix(in srgb, #9ccfd8 10%, transparent);
     --card-line: color-mix(in srgb, #e0def4 10%, transparent);
+    --shine: color-mix(in srgb, #e0def4 7%, transparent);
+    --shade: rgb(0 0 0 / 0.55);
     color-scheme: dark;
   }
 }
@@ -104,6 +114,8 @@
   --glow: color-mix(in srgb, #c4a7e7 20%, transparent);
   --glow-2: color-mix(in srgb, #9ccfd8 10%, transparent);
   --card-line: color-mix(in srgb, #e0def4 10%, transparent);
+  --shine: color-mix(in srgb, #e0def4 7%, transparent);
+  --shade: rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
 
@@ -119,6 +131,7 @@ html {
   font-size: 106.25%;
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 1.25rem);
+  scroll-behavior: smooth;
 }
 
 body {
@@ -137,10 +150,38 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Graph-paper dots and a fine grain over the lights at the top of the
+   page. The grain also hides the banding of the soft gradients. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.5px) 0 0 /
+      26px 26px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 75% at 50% 0%,
+    #000 15%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    ellipse 80% 75% at 50% 0%,
+    #000 15%,
+    transparent 72%
+  );
+}
+
 a {
   color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+  transition:
+    color var(--dur-fast) var(--ease-enter),
+    text-decoration-color var(--dur-fast) var(--ease-enter);
 }
 
 a:hover {
@@ -213,6 +254,41 @@ svg {
   background: color-mix(in srgb, var(--bg) 78%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
+  view-transition-name: site-header;
+}
+
+/* How far down the page the reader is, on lessons and documents. Drawn by
+   the scroll position itself, where the browser can do that. */
+.read-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block;
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    z-index: 21;
+    height: 2px;
+    background: linear-gradient(90deg, var(--grad-from), var(--grad-to));
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: read-progress linear both;
+    animation-timeline: scroll(root block);
+    pointer-events: none;
+  }
+
+  body[data-page="home"] .read-progress {
+    display: none;
+  }
+}
+
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .brand {
@@ -341,35 +417,37 @@ svg {
 .hero {
   display: grid;
   gap: 2.5rem;
-  padding: clamp(2.5rem, 7vw, 5rem) 0 2.5rem;
+  padding: clamp(2.5rem, 7vw, 5.5rem) 0 clamp(2rem, 5vw, 3.5rem);
   align-items: center;
 }
 
 @media (min-width: 70rem) {
   .hero {
     grid-template-columns: minmax(18rem, 0.8fr) minmax(0, 1.4fr);
+    gap: 3.5rem;
   }
 }
 
 /* The one loud element on the page: the headline in the gradient. */
 .hero-title {
-  font-size: clamp(2.8rem, 7vw, 5rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  margin: 0 0 1.25rem;
+  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.5rem;
   font-weight: 900;
   background: linear-gradient(100deg, var(--grad-from), var(--grad-to));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding-bottom: 0.06em;
+  padding-bottom: 0.08em;
 }
 
 .hero-lead {
   font-size: 1.12rem;
+  line-height: 1.85;
   color: var(--muted);
   max-width: 30rem;
-  margin: 0 0 1.75rem;
+  margin: 0 0 2rem;
 }
 
 .hero-actions {
@@ -380,179 +458,353 @@ svg {
   margin: 0;
 }
 
+/* The demo player: a gradient hairline and a coloured shadow under it. */
 .hero-player .player {
-  box-shadow: 0 30px 80px -40px
-    color-mix(in srgb, var(--grad-from) 70%, transparent);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(
+        140deg,
+        var(--grad-from),
+        var(--card-line) 30%,
+        var(--card-line) 70%,
+        var(--grad-to)
+      )
+      border-box;
+  box-shadow:
+    var(--edge),
+    0 40px 90px -50px color-mix(in srgb, var(--grad-from) 80%, transparent);
 }
 
+/* Buttons. The text is tracked out a little, which suits Chinese at this
+   weight; the last character's extra space is taken back so the label
+   stays centred. */
 .button {
   display: inline-flex;
   align-items: center;
-  min-height: 2.9rem;
-  padding: 0.55rem 1.4rem;
+  justify-content: center;
+  gap: 0.7rem;
+  height: 3.1rem;
+  padding: 0 1.6rem;
   border: 1px solid transparent;
   border-radius: 999px;
-  background: linear-gradient(100deg, var(--grad-from), var(--grad-to));
+  background: linear-gradient(
+      100deg,
+      var(--grad-from),
+      var(--grad-to),
+      var(--grad-from)
+    )
+    0% 50% / 200% 100%;
   color: var(--on-grad);
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
   text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 12px 28px -16px var(--grad-from);
   transition:
+    background-position var(--dur-slow) var(--ease-out),
     box-shadow var(--dur) var(--ease-enter),
+    border-color var(--dur-fast) var(--ease-enter),
     background-color var(--dur-fast) var(--ease-enter),
     transform var(--dur-fast) var(--ease-enter);
 }
 
+.button > span {
+  margin-right: -0.06em;
+}
+
+.button svg {
+  flex: none;
+  width: 0.7rem;
+  height: 0.82rem;
+  fill: currentColor;
+  transition: transform var(--dur) var(--ease-out);
+}
+
 .button:hover {
-  box-shadow: 0 10px 30px -10px var(--grad-from);
+  background-position: 100% 50%;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 18px 36px -16px var(--grad-from);
+}
+
+.button:hover svg {
+  transform: translateX(3px);
 }
 
 .button:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .button-ghost {
-  background: transparent;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
   color: var(--text);
   border-color: var(--line);
+  box-shadow: var(--edge);
 }
 
 .button-ghost:hover {
-  box-shadow: none;
-  background: var(--overlay);
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--iris) 60%, transparent);
+  box-shadow: var(--edge);
 }
 
 .text-link {
   font-weight: 500;
 }
 
-/* Page-load: the hero and the numbers arrive once, in order. */
+/* Page-load: the hero arrives once, in order. Nothing else moves by
+   itself. */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
   }
 }
 
 .hero-title,
 .hero-lead,
 .hero-actions,
-.stat {
-  animation: rise var(--dur-slow) var(--ease-enter) both;
+.hero-player,
+.status {
+  animation: rise 720ms var(--ease-out) both;
 }
 
 .hero-lead {
-  animation-delay: 80ms;
+  animation-delay: 70ms;
 }
 
 .hero-actions {
-  animation-delay: 160ms;
+  animation-delay: 140ms;
 }
 
-.stat:nth-child(1) {
-  animation-delay: 240ms;
+.hero-player {
+  animation-delay: 120ms;
 }
 
-.stat:nth-child(2) {
-  animation-delay: 300ms;
-}
-
-.stat:nth-child(3) {
-  animation-delay: 360ms;
-}
-
-.stat:nth-child(4) {
-  animation-delay: 420ms;
+.status {
+  animation-delay: 260ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-title,
   .hero-lead,
   .hero-actions,
-  .stat {
+  .hero-player,
+  .status {
     animation: none;
   }
 }
 
-/* Course facts; the first one is the learner's own progress. */
-.stats {
+/* Cards share one surface: fine border, a lit top edge, a soft shadow. */
+.status,
+.goal-list > div,
+.week,
+.lc-card {
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--edge), var(--lift);
+}
+
+/* The learner's progress and the course facts, in one panel. */
+.status {
+  display: grid;
+  border-radius: var(--radius-xl);
+}
+
+@media (min-width: 60rem) {
+  .status {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+.status-progress {
+  min-width: 0;
+  padding: 1.5rem 1.75rem 1.4rem;
+}
+
+.home .status-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+.status-count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.1rem 0 1.1rem;
+  line-height: 1;
+}
+
+/* Plain text colour: the gradient belongs to the headline and the track. */
+.status-count strong {
+  font-family: var(--font-code);
+  font-size: clamp(2.75rem, 6vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.status-count span {
+  color: var(--muted);
+}
+
+/* One cell per day, grouped by week; a finished day takes its place in
+   the gradient. --i is the day's position, --last the final position. */
+.track {
+  display: flex;
+  gap: 3px;
+}
+
+.track-cell {
+  flex: 1 1 0;
+  height: 0.7rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+  transition:
+    background-color var(--dur-slow) var(--ease-enter),
+    box-shadow var(--dur) var(--ease-enter),
+    transform var(--dur-fast) var(--ease-enter);
+}
+
+.track-week-start {
+  margin-left: 0.45rem;
+}
+
+.track-cell.is-done {
+  background: color-mix(
+    in oklab,
+    var(--grad-from),
+    var(--grad-to) calc(var(--i) / var(--last) * 100%)
+  );
+}
+
+/* A ring marks the next day to take. */
+.track-cell.is-next {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--iris);
+}
+
+@media (hover: hover) {
+  a.track-cell:hover {
+    transform: scaleY(1.6);
+  }
+}
+
+.status-next {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 1.1rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.status-next span {
+  flex: none;
+  color: var(--muted);
+}
+
+/* One line, always: the panel keeps its height whichever day is next. */
+.status-next a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.status-next a:hover {
+  color: var(--accent);
+}
+
+.status-facts {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  border-top: 1px solid var(--card-line);
 }
 
-@media (min-width: 52rem) {
-  .stats {
-    grid-template-columns: 1.4fr 1fr 1fr 1fr;
-  }
+.status-facts li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.75rem;
 }
 
-.stat {
-  display: grid;
-  align-content: start;
-  gap: 0.1rem;
-  padding: 1rem 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--card-line);
-  border-radius: var(--radius-l);
+.status-facts li + li {
+  border-top: 1px solid var(--card-line);
 }
 
-.stat strong {
-  font-size: 1.6rem;
-  line-height: 1.25;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.status-facts strong {
+  font-size: 1.3rem;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
-.stat > span {
+.status-facts span {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-align: right;
 }
 
-.stat-progress {
-  grid-column: 1 / -1;
-}
+@media (min-width: 40rem) {
+  .status-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 
-@media (min-width: 52rem) {
-  .stat-progress {
-    grid-column: auto;
+  .status-facts li {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 1.4rem 1.5rem;
+  }
+
+  .status-facts li + li {
+    border-top: 0;
+    border-left: 1px solid var(--card-line);
+  }
+
+  .status-facts span {
+    text-align: left;
   }
 }
 
-.stat-progress .meter {
-  margin-top: 0.6rem;
+@media (min-width: 60rem) {
+  .status-facts {
+    border-top: 0;
+    border-left: 1px solid var(--card-line);
+  }
 }
 
-/* A thin bar; --done (0–1) comes from the progress script. */
-.meter {
-  display: block;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--overlay);
-  overflow: hidden;
+.home > section + section {
+  margin-top: clamp(4rem, 9vw, 6rem);
 }
 
-.meter > i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--grad-from), var(--grad-to));
-  transform: scaleX(var(--done, 0));
-  transform-origin: left;
-  transition: transform var(--dur-slow) var(--ease-enter);
-}
-
-.home > section + section,
-.home > .stats + section {
-  margin-top: 5rem;
+.home > .hero + .status {
+  margin-top: 0;
 }
 
 .home h2 {
-  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-size: clamp(1.7rem, 3.2vw, 2.15rem);
   line-height: 1.3;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   margin: 0 0 0.75rem;
 }
 
@@ -562,17 +814,8 @@ svg {
   margin: 0 0 2rem;
 }
 
-/* Cards share one look; their radius grows with their size. */
-.goal-list > div,
-.week,
-.lc-card {
-  background: var(--surface);
-  border: 1px solid var(--card-line);
-  border-radius: var(--radius-l);
-}
-
 .goal-list {
-  margin: 1.5rem 0 0;
+  margin: 1.75rem 0 0;
   display: grid;
   gap: 1rem;
 }
@@ -586,13 +829,14 @@ svg {
 .goal-list > div {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.4rem 1.5rem;
+  gap: 0.6rem;
+  padding: 1.5rem 1.6rem 1.6rem;
 }
 
 .goal-list dt {
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
 }
 
 .goal-list dd {
@@ -600,27 +844,29 @@ svg {
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 0.9rem;
+  gap: 1.1rem;
   color: var(--muted);
 }
 
-.goal-days,
-.chip {
+.goal-days {
   display: inline-block;
   align-self: flex-start;
   margin-top: auto;
-  padding: 0.12rem 0.7rem;
+  padding: 0.15rem 0.8rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--iris) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--iris) 30%, transparent);
   color: var(--text);
   font-size: 0.84rem;
+  letter-spacing: 0.02em;
 }
 
+/* The week cards share their rows (subgrid): the headers line up, row n of
+   one week sits level with row n of the others, and the cards end
+   together. --rows is the longest week. */
 .weeks {
   display: grid;
-  gap: 1rem;
-  align-items: start;
+  column-gap: 1rem;
 }
 
 @media (min-width: 52rem) {
@@ -636,19 +882,26 @@ svg {
 }
 
 .week {
-  padding: 1.25rem 0.75rem 0.75rem;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span var(--span);
+  margin-bottom: 1rem;
+  padding: 1.35rem 0.75rem 0.75rem;
 }
 
 .week-head {
-  padding: 0 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.75rem 1.1rem;
   margin-bottom: 0.5rem;
   border-bottom: 1px solid var(--card-line);
 }
 
 .week h3 {
-  font-size: 1.12rem;
+  font-size: 1.15rem;
   line-height: 1.45;
-  margin: 0 0 0.35rem;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.4rem;
 }
 
 .week-num {
@@ -656,28 +909,41 @@ svg {
   color: var(--iris);
   font-size: 0.86rem;
   font-weight: 500;
-  margin-bottom: 0.15rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.2rem;
 }
 
 .week-note {
   color: var(--muted);
   font-size: 0.9rem;
   line-height: 1.65;
-  margin: 0 0 0.9rem;
+  margin: 0 0 1.1rem;
 }
 
+/* Pinned to the bottom of the header, so the three tracks line up. */
 .week-progress {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 0.75rem;
-  margin: 0;
+  gap: 0.9rem;
+  margin: auto 0 0;
+}
+
+.week-progress .track-cell {
+  height: 0.4rem;
+}
+
+.week-count {
   color: var(--muted);
-  font-size: 0.84rem;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  line-height: 1;
 }
 
 .days {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: 2 / span var(--rows);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -686,8 +952,9 @@ svg {
 .day {
   display: grid;
   grid-template-columns: auto 1fr;
+  align-content: start;
   column-gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
   border-radius: var(--radius-m);
   transition: background-color var(--dur-fast) var(--ease-enter);
 }
@@ -737,7 +1004,7 @@ svg {
   padding-left: 2.25rem;
 }
 
-/* A custom checkbox: hollow ring, filled with the gradient when done. */
+/* A custom checkbox: hollow, filled with the gradient when done. */
 .day input,
 .task-list-item-checkbox {
   -webkit-appearance: none;
@@ -751,7 +1018,6 @@ svg {
   background: transparent;
   cursor: pointer;
   transition:
-    background-color var(--dur-fast) var(--ease-enter),
     border-color var(--dur-fast) var(--ease-enter),
     transform var(--dur-fast) var(--ease-enter);
 }
@@ -767,55 +1033,82 @@ svg {
   background:
     var(--check-mark) center / 72% no-repeat,
     linear-gradient(135deg, var(--grad-from), var(--grad-to));
+  animation: tick var(--dur) var(--ease-out);
 }
 
 .day input:active,
 .task-list-item-checkbox:active {
-  transform: scale(0.9);
+  transform: scale(0.88);
 }
 
+@keyframes tick {
+  from {
+    transform: scale(0.7);
+    opacity: 0.4;
+  }
+}
+
+/* The five steps are a real order, so they are numbered and joined by a
+   rail, like the steps of a player. */
 .how-steps {
   list-style: none;
   counter-reset: step;
-  margin: 1.5rem 0 0;
+  margin: 1.75rem 0 0;
   padding: 0;
   max-width: 48rem;
-  display: grid;
-  gap: 0.9rem;
 }
 
 .how-steps li {
   counter-increment: step;
-  display: grid;
-  grid-template-columns: 2.2rem 1fr;
-  gap: 0 1rem;
-  align-items: baseline;
+  position: relative;
+  min-height: 2.3rem;
+  padding: 0.25rem 0 1.5rem 3.4rem;
+}
+
+.how-steps li:last-child {
+  padding-bottom: 0;
 }
 
 .how-steps li::before {
   content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1px solid transparent;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-  color: var(--on-grad);
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    linear-gradient(135deg, var(--grad-from), var(--grad-to)) border-box;
+  color: var(--text);
   font-family: var(--font-code);
   font-weight: 500;
   font-size: 0.95rem;
-  align-self: start;
+  line-height: 1;
+}
+
+.how-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(1.15rem - 0.5px);
+  top: 2.6rem;
+  bottom: 0.3rem;
+  width: 1px;
+  background: var(--line);
 }
 
 .how-setup {
   color: var(--muted);
   max-width: var(--measure);
-  margin-top: 1.75rem;
+  margin-top: 2rem;
 }
 
 .lc-card {
   padding: 0.5rem 1.5rem;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.5rem;
   max-width: 64rem;
 }
 
@@ -837,7 +1130,7 @@ svg {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.65rem 0;
+  padding: 0.7rem 0;
   border-bottom: 1px solid var(--card-line);
 }
 
@@ -855,6 +1148,7 @@ svg {
 .lc-list a {
   color: var(--text);
   text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-enter);
 }
 
 .lc-list a:hover {
@@ -872,6 +1166,40 @@ svg {
   color: var(--faint);
   font-size: 0.86rem;
   white-space: nowrap;
+}
+
+/* Cards that hold links light their border where the pointer is. */
+[data-spot] {
+  position: relative;
+}
+
+[data-spot]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    16rem circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--iris) 90%, transparent),
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease-enter);
+}
+
+@media (hover: hover) {
+  [data-spot]:hover::after {
+    opacity: 1;
+  }
 }
 
 /* -------------------------------------------------------- course layout */
@@ -902,6 +1230,9 @@ svg {
     max-height: calc(100vh - var(--header-h));
     overflow-y: auto;
     padding-bottom: 2rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    view-transition-name: course-aside;
   }
 }
 
@@ -1032,6 +1363,14 @@ svg {
   align-items: end;
   margin-bottom: 2.5rem;
   max-width: var(--measure);
+}
+
+/* On a phone the number sits above the title, not squeezed beside it. */
+@media (max-width: 40rem) {
+  .lesson-head {
+    grid-template-columns: 1fr;
+    gap: 1rem 0;
+  }
 }
 
 .lesson-num {
@@ -1165,17 +1504,19 @@ svg {
   font-weight: 500;
 }
 
+/* The box hangs in the margin, so a second line starts under the text. */
 .task-list-item {
+  position: relative;
   list-style: none;
   margin-left: -1.4rem;
+  padding-left: 1.8rem;
 }
 
 .task-list-item-checkbox {
-  accent-color: var(--pine);
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.55rem;
-  vertical-align: -0.12em;
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  margin: 0;
 }
 
 .table-wrap {
@@ -1279,6 +1620,10 @@ svg {
 }
 
 .diagram-caption {
+  /* The animator reserves room for the longest caption; a shorter one
+     sits in the middle of it. */
+  display: flex;
+  align-items: center;
   flex: 1 1 14rem;
   margin: 0 0.5rem;
   font-size: 0.9rem;
@@ -1290,6 +1635,7 @@ svg {
 .diagram-step {
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 22px;
   height: 22px;
   margin-right: 0.5rem;
@@ -1573,14 +1919,14 @@ pre.mermaid g.node.shapeStore > path {
   text-decoration: none;
   font-weight: 500;
   line-height: 1.5;
-  transition:
-    border-color var(--dur-fast) var(--ease-enter),
-    box-shadow var(--dur) var(--ease-enter);
+  box-shadow: var(--edge), var(--lift);
+  transition: box-shadow var(--dur) var(--ease-enter);
 }
 
 .pager a:hover {
-  border-color: color-mix(in srgb, var(--iris) 60%, transparent);
-  box-shadow: 0 12px 32px -20px var(--grad-from);
+  box-shadow:
+    var(--edge),
+    0 18px 40px -24px var(--grad-from);
 }
 
 .pager span {
@@ -1621,11 +1967,15 @@ pre.mermaid g.node.shapeStore > path {
 }
 
 .player {
-  display: grid;
-  gap: 0;
+  /* A column with one fixed height (set by the player script to fit its
+     tallest step). The body takes whatever room the step leaves over, so
+     nothing outside the card moves while it plays. */
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--card-line);
   border-radius: var(--radius-l);
+  box-shadow: var(--edge), var(--lift);
   overflow: hidden;
   outline: none;
   line-height: 1.6;
@@ -1675,9 +2025,15 @@ pre.mermaid g.node.shapeStore > path {
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  padding: 0.35rem 0.7rem;
   min-width: 10rem;
+  transition: border-color var(--dur-fast) var(--ease-enter);
+}
+
+.player-input input:hover,
+.player-input input:focus {
+  border-color: var(--iris);
 }
 
 .player-input-hint {
@@ -1689,13 +2045,27 @@ pre.mermaid g.node.shapeStore > path {
   font: inherit;
   font-size: 0.88rem;
   font-weight: 500;
-  color: var(--on-accent);
-  background: var(--accent);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--on-grad);
+  background: linear-gradient(100deg, var(--grad-from), var(--grad-to));
   border: 0;
-  border-radius: var(--radius-s);
-  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  height: 2.2rem;
+  padding: 0 1.1rem;
   cursor: pointer;
   margin-bottom: 1.35rem;
+  transition:
+    box-shadow var(--dur) var(--ease-enter),
+    transform var(--dur-fast) var(--ease-enter);
+}
+
+.player-replay:hover {
+  box-shadow: 0 10px 24px -12px var(--grad-from);
+}
+
+.player-replay:active {
+  transform: scale(0.97);
 }
 
 .player-error {
@@ -1710,13 +2080,17 @@ pre.mermaid g.node.shapeStore > path {
 }
 
 .player-body {
+  flex: 1 0 auto;
   display: grid;
+  /* Stacked: spare room goes under the panels, not between the two. */
+  grid-template-rows: auto 1fr;
   min-height: 18rem;
 }
 
 @media (min-width: 52rem) {
   .player-body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr;
   }
 }
 
@@ -1801,9 +2175,32 @@ pre.mermaid g.node.shapeStore > path {
   font-size: 0.86em;
 }
 
+/* The quiz is a drawer inside the card: it slides open between the note
+   and the controls, and the body gives up the room. Animating a grid row
+   from 0fr to 1fr is how a box grows to a height it does not know. */
 .player-quiz {
-  padding: 0.85rem 1.1rem 1rem;
+  display: grid;
+  grid-template-rows: 0fr;
   background: color-mix(in srgb, var(--gold) 9%, transparent);
+  transition: grid-template-rows var(--dur-slow) var(--ease-out);
+}
+
+.player-quiz.is-open {
+  grid-template-rows: 1fr;
+}
+
+.quiz-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.quiz-body {
+  padding: 0.9rem 1.1rem 1.05rem;
+  transition: opacity var(--dur) var(--ease-enter);
+}
+
+.player-quiz:not(.is-open) .quiz-body {
+  opacity: 0;
 }
 
 .quiz-prompt {
@@ -1820,17 +2217,26 @@ pre.mermaid g.node.shapeStore > path {
 .quiz-choice {
   font: inherit;
   font-size: 0.92rem;
+  line-height: 1.5;
   text-align: left;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  padding: 0.4rem 0.8rem;
+  border-radius: 10px;
+  padding: 0.45rem 0.95rem;
   cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-enter),
+    background-color var(--dur-fast) var(--ease-enter),
+    transform var(--dur-fast) var(--ease-enter);
 }
 
 .quiz-choice:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--iris);
+}
+
+.quiz-choice:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .quiz-choice:disabled {
@@ -1874,10 +2280,14 @@ pre.mermaid g.node.shapeStore > path {
   width: 2.25rem;
   height: 2.25rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-s);
+  border-radius: 50%;
   background: transparent;
   color: var(--text);
   cursor: pointer;
+}
+
+.ctl:active:not(:disabled) {
+  transform: scale(0.9);
 }
 
 .ctl svg {
@@ -1910,6 +2320,7 @@ pre.mermaid g.node.shapeStore > path {
 
 .player-counter {
   font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   white-space: nowrap;
   min-width: 5.5rem;
@@ -1918,13 +2329,21 @@ pre.mermaid g.node.shapeStore > path {
 
 .player-speed {
   font: inherit;
-  font-size: 0.82rem;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  padding: 0.2rem 0.3rem;
+  border-radius: 999px;
+  height: 1.9rem;
+  padding: 0 0.5rem 0 0.7rem;
   margin-left: 0.3rem;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-enter);
+}
+
+.player-speed:hover {
+  border-color: var(--iris);
 }
 
 /* panel contents --------------------------------------------------------- */
@@ -2388,6 +2807,51 @@ pre.mermaid g.node.shapeStore > path {
   color: var(--faint);
 }
 
+/* ------------------------------------------------------ page changes */
+
+/* Going from one page to the next: the header and the lesson list stay
+   where they are, and only the content changes. Browsers without view
+   transitions load the next page as usual. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: page-out 150ms var(--ease-move) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in 420ms var(--ease-out) both;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* The theme switch draws its own circle (see revealTheme in main.ts), so
+   the page-change parts step aside while it runs. */
+.theme-switching .site-header,
+.theme-switching .course-aside {
+  view-transition-name: none;
+}
+
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* ------------------------------------------------------- reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
@@ -2498,16 +2962,27 @@ pre.mermaid g.node.shapeStore > path {
 .study-button {
   font: inherit;
   font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  height: 2.1rem;
+  padding: 0 1rem;
   cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-enter),
+    box-shadow var(--dur) var(--ease-enter),
+    transform var(--dur-fast) var(--ease-enter);
 }
 
 .study-button:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--iris);
+}
+
+.study-button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .study-button:disabled {
@@ -2516,10 +2991,16 @@ pre.mermaid g.node.shapeStore > path {
 }
 
 .study-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  background: linear-gradient(100deg, var(--grad-from), var(--grad-to))
+    border-box;
+  border-color: transparent;
+  color: var(--on-grad);
   font-weight: 500;
+}
+
+.study-primary:hover:not(:disabled) {
+  border-color: transparent;
+  box-shadow: 0 10px 24px -12px var(--grad-from);
 }
 
 .study-summary {
@@ -2716,7 +3197,9 @@ pre.mermaid g.node.shapeStore > path {
 .ctl {
   transition:
     background-color var(--dur-fast) var(--ease-enter),
-    color var(--dur-fast) var(--ease-enter);
+    color var(--dur-fast) var(--ease-enter),
+    box-shadow var(--dur) var(--ease-enter),
+    transform var(--dur-fast) var(--ease-enter);
 }
 
 .ctl.ctl-play {
