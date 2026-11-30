@@ -2,6 +2,8 @@
 //   bun test day-15-crud-http-api/examples/todo
 //
 // These tests talk to a real server over HTTP, the same way curl does.
+// Day 15 only checks requests that should succeed. Every failing request
+// still gets 500 today; Day 16 turns them into 400 and 404.
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { startTodoApi } from "./http-api.ts";
 import { InMemoryTodoRepository } from "./in-memory-todo-repository.ts";
@@ -61,48 +63,6 @@ describe("POST /todos（C）", () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toMatchObject({ priority: "high" });
   });
-
-  test("標題空白回 400", async () => {
-    const response = await sendJson("POST", "/todos", { title: "   " });
-
-    expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "標題不可以是空白" });
-  });
-
-  test("沒有 title 回 400", async () => {
-    const response = await sendJson("POST", "/todos", { name: "買牛奶" });
-
-    expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "title 必須是文字" });
-  });
-
-  test("priority 不在清單裡回 400", async () => {
-    const response = await sendJson("POST", "/todos", {
-      title: "買牛奶",
-      priority: "urgent",
-    });
-
-    expect(response.status).toBe(400);
-  });
-
-  test("body 不是合法的 JSON 回 400", async () => {
-    const response = await fetch(urlOf("/todos"), {
-      method: "POST",
-      body: "{ title: 買牛奶",
-    });
-
-    expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({
-      error: "request body 必須是合法的 JSON",
-    });
-  });
-
-  test("重複的未完成標題回 400", async () => {
-    await sendJson("POST", "/todos", { title: "買牛奶" });
-    const response = await sendJson("POST", "/todos", { title: "買牛奶" });
-
-    expect(response.status).toBe(400);
-  });
 });
 
 describe("GET /todos（R）", () => {
@@ -126,12 +86,6 @@ describe("GET /todos（R）", () => {
     expect(await done.json()).toMatchObject([{ id: 1, title: "買牛奶" }]);
     expect(await all.json()).toHaveLength(2);
   });
-
-  test("不認得的 filter 回 400", async () => {
-    const response = await fetch(urlOf("/todos?filter=later"));
-
-    expect(response.status).toBe(400);
-  });
 });
 
 describe("GET /todos/:id（R）", () => {
@@ -142,21 +96,6 @@ describe("GET /todos/:id（R）", () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ id: 1, title: "買牛奶" });
-  });
-
-  test("id 不存在回 404", async () => {
-    const response = await fetch(urlOf("/todos/99"));
-
-    expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({
-      error: "找不到 id 為 99 的待辦事項",
-    });
-  });
-
-  test("id 不是數字回 400", async () => {
-    const response = await fetch(urlOf("/todos/abc"));
-
-    expect(response.status).toBe(400);
   });
 });
 
@@ -193,28 +132,6 @@ describe("PATCH /todos/:id（U）", () => {
       priority: "medium",
     });
   });
-
-  test("body 沒有 title 也沒有 done 回 400", async () => {
-    await sendJson("POST", "/todos", { title: "買牛奶" });
-
-    const response = await sendJson("PATCH", "/todos/1", {});
-
-    expect(response.status).toBe(400);
-  });
-
-  test("done 不是 boolean 回 400", async () => {
-    await sendJson("POST", "/todos", { title: "買牛奶" });
-
-    const response = await sendJson("PATCH", "/todos/1", { done: "yes" });
-
-    expect(response.status).toBe(400);
-  });
-
-  test("id 不存在回 404", async () => {
-    const response = await sendJson("PATCH", "/todos/99", { done: true });
-
-    expect(response.status).toBe(404);
-  });
 });
 
 describe("DELETE /todos/:id（D）", () => {
@@ -226,20 +143,37 @@ describe("DELETE /todos/:id（D）", () => {
     expect(response.status).toBe(204);
     expect(await response.text()).toBe("");
   });
+});
 
-  test("刪除之後再讀取會回 404", async () => {
-    await sendJson("POST", "/todos", { title: "買牛奶" });
-    await fetch(urlOf("/todos/1"), { method: "DELETE" });
+describe("錯誤的 request：今天一律是 500，Day 16 修正", () => {
+  // Each request below is the client's mistake, so it should not be a 500.
+  // Today the server has only a safety net that turns every error into 500.
+  test("標題空白", async () => {
+    const response = await sendJson("POST", "/todos", { title: "   " });
 
-    const response = await fetch(urlOf("/todos/1"));
-
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(500);
+    expect(await response.text()).toBe("伺服器發生錯誤");
   });
 
-  test("id 不存在回 404", async () => {
-    const response = await fetch(urlOf("/todos/99"), { method: "DELETE" });
+  test("body 不是合法的 JSON", async () => {
+    const response = await fetch(urlOf("/todos"), {
+      method: "POST",
+      body: "{ title: 買牛奶",
+    });
 
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(500);
+  });
+
+  test("id 不是數字", async () => {
+    const response = await fetch(urlOf("/todos/abc"));
+
+    expect(response.status).toBe(500);
+  });
+
+  test("id 不存在", async () => {
+    const response = await fetch(urlOf("/todos/99"));
+
+    expect(response.status).toBe(500);
   });
 });
 
@@ -248,7 +182,6 @@ describe("其他情況", () => {
     const response = await fetch(urlOf("/nothing-here"));
 
     expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ error: "找不到這個路徑" });
   });
 
   test("回應的 Content-Type 是 JSON", async () => {

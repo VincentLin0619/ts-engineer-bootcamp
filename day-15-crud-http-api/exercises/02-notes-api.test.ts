@@ -74,13 +74,6 @@ describe("練習 02：筆記 API", () => {
     expect(await response.json()).toEqual({ id: 1, text: "記得帶傘" });
   });
 
-  test("GET /notes/:id 找不到時回 404 與 error", async () => {
-    const response = await fetch(urlOf("/notes/9"));
-
-    expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ error: expect.any(String) });
-  });
-
   test("DELETE /notes/:id 刪除成功回 204，而且沒有 body", async () => {
     await postNote({ text: "記得帶傘" });
 
@@ -89,45 +82,13 @@ describe("練習 02：筆記 API", () => {
     expect(response.status).toBe(204);
     expect(await response.text()).toBe("");
 
-    const after = await fetch(urlOf("/notes/1"));
-    expect(after.status).toBe(404);
+    const after = await fetch(urlOf("/notes"));
+    expect(await after.json()).toEqual([]);
   });
 
-  test("DELETE /notes/:id 找不到時回 404", async () => {
-    const response = await fetch(urlOf("/notes/9"), { method: "DELETE" });
-
-    expect(response.status).toBe(404);
-  });
-
-  test("POST /notes 的 text 不合格時回 400 與 error", async () => {
-    const missing = await postNote({ title: "記得帶傘" });
-    expect(missing.status).toBe(400);
-    expect(await missing.json()).toEqual({ error: expect.any(String) });
-
-    const wrongType = await postNote({ text: 42 });
-    expect(wrongType.status).toBe(400);
-
-    const empty = await postNote({ text: "" });
-    expect(empty.status).toBe(400);
-
-    const notObject = await postNote("記得帶傘");
-    expect(notObject.status).toBe(400);
-  });
-
-  test("POST /notes 的 body 不是合法 JSON 時回 400", async () => {
-    const response = await fetch(urlOf("/notes"), {
-      method: "POST",
-      body: "{ text: 記得帶傘",
-    });
-
-    expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: expect.any(String) });
-  });
-
-  test("不存在的路徑回 404 與 error", async () => {
+  test("不存在的路徑：Bun 自動回 404", async () => {
     const response = await fetch(urlOf("/nothing-here"));
 
     expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ error: expect.any(String) });
   });
 });

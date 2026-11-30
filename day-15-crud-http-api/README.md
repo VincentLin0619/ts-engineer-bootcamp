@@ -6,69 +6,32 @@
 
 完成今天的課程後，你能夠：
 
-- 說出 client 與 server 各自做什麼，以及一個 request 和一個 response 由哪些部分組成。
-- 把 HTTP 方法與 REST 網址對應到 CRUD，並選出正確的狀態碼。
-- 用 `Bun.serve` 的 `routes` 寫出回應 JSON 的 HTTP API。
-- 把型別是 `unknown` 的 request body 檢查過再使用，並把錯誤對應到狀態碼。
-- 用 `fetch` 搭配 `port: 0` 測試 API，用 `curl` 手動操作 API。
+- 用 `Bun.serve` 的 `routes` 寫出回應 JSON 的端點，並從 request 讀出路由參數、query string 與 body。
+- 把型別是 `unknown` 的 request body 與路由參數檢查過再使用。
+- 把 Day 13 設計的 Todo API 端點表寫成 `http-api.ts`，接上同一個 `TodoService`。
+- 說出什麼是冪等性，以及 `POST`、`PUT`、`PATCH` 重送一次時各會發生什麼事。
+- 說出今天的 API 為什麼一律用 500 回應錯誤，以及這哪裡不對。
 
 ## 時間分配
 
-| 區塊 | 內容                      | 時間        |
-| ---- | ------------------------- | ----------- |
-| 必修 | 觀念說明＋圖解            | 20 分鐘     |
-| 必修 | 逐步解說（步驟 1–5）      | 20 分鐘     |
-| 必修 | 練習 01、02               | 20 分鐘     |
-| 加練 | 步驟 6、練習 03、延伸挑戰 | 30–120 分鐘 |
+| 區塊 | 內容                 | 時間       |
+| ---- | -------------------- | ---------- |
+| 必修 | 觀念說明＋圖解       | 20 分鐘    |
+| 必修 | 逐步解說（步驟 1–4） | 20 分鐘    |
+| 必修 | 練習 01、02          | 20 分鐘    |
+| 加練 | 練習 03、延伸挑戰    | 30–90 分鐘 |
 
 ## 今天的 Todo 進度
 
-昨天的 Todo App 是 CLI → `TodoService` → `TodoRepository` → SQLite，只有坐在這台電腦的終端機前才能操作。今天新增 `http-api.ts`，把同一個 `TodoService` 接上 HTTP，任何會講 HTTP 的程式（`curl`、瀏覽器、手機 App）都能對待辦事項做 CRUD。`Todo` 與三個 Repository 一行都不用改；`TodoService` 只多了 `get` 與 `reopen` 兩個方法，因為 API 需要「讀取一筆」與「改回未完成」，這兩件事 CLI 從來沒用到。
+Day 13 寫出了 Todo API 的端點表，Day 14 學會用 `fetch` 呼叫別人的 API。今天換你當 server：新增 `http-api.ts`，把端點表寫成程式，接上同一個 `TodoService`。任何會講 HTTP 的程式（`curl`、瀏覽器、手機 App）都能對待辦事項做 CRUD。`Todo` 與三個 Repository 一行都不用改；`TodoService` 只多了 `get` 與 `reopen` 兩個方法，因為 API 需要「讀取一筆」與「改回未完成」，這兩件事 CLI 從來沒用到。
+
+今天只把「成功的 request」做好。送錯資料、找不到 `id`，目前一律得到 500，Day 16 修正。
 
 ## 觀念說明
 
-### 1. client 與 server
+### 1. 從端點表到程式
 
-HTTP 是兩支程式之間「一問一答」的規則。發問的一方叫用戶端（client），回答的一方叫伺服器（server）。client 送出一個請求（request），server 回一個回應（response），一問配一答。
-
-- server 啟動後一直開著，等別人來問。它不會主動找 client。
-- client 用網址（URL）指出要問誰、問什麼：
-
-```text
-http://localhost:3000/todos?filter=open
-  │        │       │     │        │
-  │        │       │     │        └─ query string：附加的條件，? 後面
-  │        │       │     └─ 路徑（path）：要操作哪一個資源
-  │        │       └─ port：那台電腦上的哪一支程式
-  │        └─ 主機（host）：哪一台電腦。localhost 是「我自己這台」
-  └─ 協定（protocol）：用 HTTP 的規則溝通
-```
-
-### 2. request 與 response 的結構
-
-request 與 response 都是有固定格式的文字。下面是「新增一筆待辦事項」的一問一答：
-
-```text
-request（client → server）
-POST /todos HTTP/1.1                  ← 方法（method）＋路徑：要做什麼、對誰做
-Content-Type: application/json        ← 標頭（header）：補充說明，這裡是「body 是 JSON」
-                                      ← 空一行，標頭結束
-{ "title": "買牛奶" }                  ← 內容（body）：要送過去的資料，GET 與 DELETE 通常沒有
-
-response（server → client）
-HTTP/1.1 201 Created                  ← 狀態碼（status code）：結果如何
-Content-Type: application/json        ← 標頭
-                                      ← 空一行
-{ "id": 1, "title": "買牛奶", "done": false, "priority": "medium" }   ← body
-```
-
-body 用的格式是 Day 11 學過的 JSON。物件不能直接放進網路，要先用 `JSON.stringify` 轉成文字，對方收到後再轉回值。
-
-### 3. HTTP 方法、REST 與 CRUD
-
-REST 是一種設計 API 的慣例：**網址是名詞，方法是動詞**。網址指出資源（resource），`/todos` 是「所有待辦事項」，`/todos/2` 是「id 為 2 的那一筆」。要做什麼動作由 HTTP 方法決定，網址裡不放動詞（不寫 `/createTodo`）。
-
-下圖是今天五個端點（endpoint，一組方法＋路徑）與 CRUD 的對應：
+Day 13 先寫好約定，今天照著約定實作。端點表的每一列都會變成一個 handler，handler 再呼叫 `TodoService` 的一個方法：
 
 ```mermaid
 flowchart LR
@@ -82,7 +45,6 @@ flowchart LR
 重點：
 
 - 同一個路徑搭配不同方法，就是不同的動作：`GET /todos/2` 是讀取，`DELETE /todos/2` 是刪除。
-- `:id` 是路由參數（route parameter），代表「這個位置可以是任何文字」。
 - CRUD 你已經用三種方式寫過，今天是第四種說法：
 
 | CRUD | Day 05 的函式  | Day 09 的 Repository  | Day 12 的 SQL | 今天的 HTTP                    |
@@ -92,20 +54,7 @@ flowchart LR
 | U    | `updateTodo`   | `save`                | `UPDATE`      | `PATCH /todos/:id`             |
 | D    | `deleteTodo`   | `delete`              | `DELETE`      | `DELETE /todos/:id`            |
 
-### 4. 狀態碼
-
-狀態碼是三位數字，client 不必讀 body 就知道結果。先看第一位數字：`2` 是成功，`4` 是 client 的問題，`5` 是 server 的問題。
-
-| 狀態碼 | 名稱                  | 什麼時候用                                |
-| ------ | --------------------- | ----------------------------------------- |
-| 200    | OK                    | 成功，body 裡有資料                       |
-| 201    | Created               | 成功，而且新增了一筆資料                  |
-| 204    | No Content            | 成功，沒有東西要回傳（例如刪除）          |
-| 400    | Bad Request           | request 的資料不合規則，client 改了才能過 |
-| 404    | Not Found             | 沒有這個路徑，或沒有這個 `id` 的資料      |
-| 500    | Internal Server Error | server 自己出錯，client 沒做錯事          |
-
-### 5. `Bun.serve` 與 `routes`
+### 2. `Bun.serve` 與 `routes`
 
 `Bun.serve` 啟動一個 HTTP server。`routes` 是一個物件：路徑對應到方法，方法對應到處理函式（handler）。handler 收到 request，回傳一個 `Response`。
 
@@ -119,8 +68,7 @@ Bun.serve({
       },
     },
   },
-  fetch() { ... },                   ← 沒有任何路徑或方法符合時執行
-  error(error) { ... },              ← handler 丟出錯誤時執行
+  error(error) { ... },              ← handler 丟出錯誤時執行（觀念 5）
 });
 ```
 
@@ -137,7 +85,7 @@ handler 裡常用的工具：
 
 `Bun.serve` 的回傳型別寫成 `Bun.Server<undefined>`。角括號的部分先照抄，Day 17 會解釋。
 
-### 6. request body 是 `unknown`：先檢查再使用
+### 3. request body 是 `unknown`：先檢查再使用
 
 TypeScript 只檢查你寫的程式，管不到別人送來的 request。client 可能少給欄位、給錯型別，甚至送來的根本不是 JSON。所以 body 的型別是 `unknown`，要像 Day 11 檢查檔案內容那樣，一個問題一個問題確認：
 
@@ -156,33 +104,9 @@ export function parseNewTodoBody(body: unknown): NewTodoBody {
 }
 ```
 
-這個函式只有兩種結局：回傳型別正確的資料，或丟出 `ValidationError`。通過這一關，後面的程式就不必再懷疑資料的形狀。網址裡的 `:id` 與 `?filter=` 也是外部輸入，而且一定是文字，分別交給 `parseId` 與 `parseFilter` 檢查並轉換。
+這個函式只有兩種結局：回傳型別正確的資料，或丟出 `ValidationError`。通過這一關，後面的程式就不必再懷疑資料的形狀。丟出的錯誤今天會變成 500，觀念 5 會說明為什麼，Day 16 再改成正確的狀態碼。網址裡的 `:id` 與 `?filter=` 也是外部輸入，而且一定是文字，分別交給 `parseId` 與 `parseFilter` 檢查並轉換。
 
-### 7. 把錯誤對應到狀態碼
-
-Day 10 把錯誤分成 `ValidationError` 與 `TodoNotFoundError` 兩個類別，今天這個分類直接對應到狀態碼。下圖是 handler 丟出錯誤之後的流程：
-
-```mermaid
-flowchart TD
-  A["handler 執行到一半丟出錯誤"] --> B["Bun.serve 的 error(error)<br/>交給 toErrorResponse"]
-  B --> C{"error instanceof<br/>ValidationError？"}
-  C -->|"是"| D["400 Bad Request<br/>訊息：錯誤的 message"]
-  C -->|"否"| E{"error instanceof<br/>TodoNotFoundError？"}
-  E -->|"是"| F["404 Not Found<br/>訊息：錯誤的 message"]
-  E -->|"否"| G["500 Internal Server Error<br/>訊息：固定的一句話"]
-  D --> H["response 的 body<br/>{ &quot;error&quot;: 訊息 }"]
-  F --> H
-  G --> H
-```
-
-重點：
-
-- 「哪種錯誤變成哪個狀態碼」只寫在 `toErrorResponse` 一個地方，handler 裡不需要 `try`／`catch`。
-- 錯誤不管是哪一層丟的（body 檢查、`Todo`、`TodoService`），都走同一條路。
-- 沒預料到的錯誤一律回 500，細節用 `console.error` 留在 server 這邊，不回傳給 client。
-- 錯誤的 response 格式固定是 `{ "error": string }`，client 只要學一種讀法。
-
-### 8. 加上 HTTP 層的分層架構
+### 4. 加上 HTTP 層的分層架構
 
 下圖是今天完成後的架構。箭頭是「誰使用誰」，只會由上往下：
 
@@ -235,22 +159,52 @@ sequenceDiagram
 - 實線是呼叫，虛線是回傳。每一層只跟相鄰的一層說話。
 - 進來時資料一路從 JSON 文字變成 `unknown`、通過檢查的物件、`Todo` 實例；出去時用 `toData()` 變回純資料，再轉成 JSON 文字。
 
-> ▶ 動畫演示：[`POST /todos` 一路到 SQLite 再帶著 201 回來，`GET /todos/99` 怎麼變成 404](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-16/#anim-day16-http-request)
+### 5. 今天的安全網：錯誤一律回 500
 
-### 9. 測試與手動操作：`fetch` 與 `curl`
+handler 丟出錯誤，而 `Bun.serve` 沒有設定 `error` 選項時，Bun 會把它當成沒人接住的錯誤：終端機印出一大段錯誤訊息，程式結束時的結束碼是 1，在 `bun:test` 裡則直接讓那個測試失敗。
 
-`fetch` 是程式裡的 client。`await fetch(網址, { method, headers, body })` 送出 request，等到的是 response：`response.status` 是狀態碼，`await response.json()` 讀出 body（一樣先當 `unknown`）。
+所以今天先加一張最簡單的安全網：
 
-測試時用 `port: 0` 啟動 server，由系統挑一個空的 port，就不會和別的程式搶同一個 port。每個測試前啟動、測試後 `server.stop()`，不留下任何還在執行的 server。
+```ts
+error(error) {
+  console.error(`[500] ${error.message}`);
+  return new Response("伺服器發生錯誤", { status: 500 });
+},
+```
 
-`curl` 是終端機裡的 client，用來手動試 API：
+- 真正的原因用 `console.error` 留在 server 這邊，給開發者看。
+- client 只拿到 500 與一句固定的話。錯誤的細節可能洩漏程式內部的資訊，不應該原封不動交給 client。
 
-| 選項            | 意思                       |
-| --------------- | -------------------------- |
-| `-X POST`       | 指定方法，不寫就是 `GET`   |
-| `-H "名稱: 值"` | 加一個標頭                 |
-| `-d '...'`      | request 的 body            |
-| `-i`            | 連同狀態碼與標頭一起印出來 |
+這張網的問題是「全部都是 500」。Day 13 學過：500 的意思是「server 自己出錯，client 沒做錯事」。可是標題空白、`id` 寫成 `abc`、`id` 不存在，都是 client 送錯了，client 改了就能成功。回 500 等於告訴對方「不是你的問題，等一下再試」，對方重試幾次都不會成功。Day 16 會把它們分成 400 與 404。
+
+### 6. 冪等性：重送一次會怎樣
+
+網路斷線時，client 不知道 request 有沒有送到。最簡單的處理是再送一次，但這安不安全，要看方法是不是冪等（idempotent）：**同一個 request 送一次和送很多次，server 最後的狀態一樣**。
+
+下圖是同一個 request 因為斷線被送了兩次：
+
+```mermaid
+flowchart TD
+  A["client 送出 request<br/>沒收到回應就斷線了"] --> B["client 再送一次"]
+  B --> C{"方法是？"}
+  C -->|"POST /todos"| D["新增了兩筆「買牛奶」<br/>多做了一次"]
+  C -->|"PUT /todos/1"| E["第 1 筆被整筆換成同樣的內容兩次<br/>結果和送一次相同"]
+  C -->|"DELETE /todos/1"| F["第二次找不到，什麼都沒刪<br/>資料的狀態和送一次相同"]
+```
+
+重點：
+
+| 方法     | 冪等？ | 原因                                                                          |
+| -------- | ------ | ----------------------------------------------------------------------------- |
+| `GET`    | 是     | 只讀不改                                                                      |
+| `PUT`    | 是     | 用 body「整筆取代」，取代幾次都是同一個結果                                   |
+| `DELETE` | 是     | 刪過的東西再刪一次，資料不會再變。回應可能不同（204 變 404）                  |
+| `POST`   | 否     | 每送一次就新增一筆                                                            |
+| `PATCH`  | 不保證 | 只改部分欄位。`{ "done": true }` 重送沒事，但「數量加 1」這類修改重送就會多加 |
+
+- `PUT` 與 `PATCH` 都是修改。`PUT` 是「這就是那一筆的完整新內容」，`PATCH` 是「只改這幾個欄位」。Todo API 用 `PATCH`，因為 client 通常只想改一個欄位。
+- 冪等看的是 server 的狀態，不是回應。`DELETE` 第二次回 404，但資料沒有多變化，所以仍然是冪等的。
+- 只有冪等的 request 可以讓程式自動重送。`POST` 失敗時，要先確認上一次有沒有成功，不能盲目重送。
 
 ## 逐步解說
 
@@ -284,7 +238,7 @@ bun run day-15-crud-http-api/examples/02-request-anatomy.ts
 3. 第一次沒帶 query string，`lang` 是 `null`；第二次帶了 `?lang=zh`，`lang` 是 `"zh"`。
 4. `PATCH` 用 `await request.json()` 讀出 body，並回報 `Content-Type` 標頭。
 5. `DELETE` 回 `204`，輸出顯示「（沒有 body）」。
-6. 最後兩個 request 都得到 `404`：`POST /notes/7` 的路徑存在但沒有 `POST` 的 handler，`GET /notebooks` 連路徑都不存在。兩者都落到 `fetch()`。
+6. 最後兩個 request 都得到 `404`：`POST /notes/7` 的路徑存在但沒有 `POST` 的 handler，`GET /notebooks` 連路徑都不存在。兩者都落到範例最後的 `fetch()`：沒有任何路徑或方法符合時，Bun 改呼叫它。沒寫 `fetch()` 時，Bun 自己回 404（步驟 1）。
 7. `routes` 前後的 `biome-ignore-start`／`biome-ignore-end` 註解見「規範重點」。
 
 ### 步驟 3：檢查 `unknown` 的 body
@@ -312,87 +266,32 @@ bun run day-15-crud-http-api/examples/04-todo-api-demo.ts
 2. 「C：新增」兩個 `POST /todos` 都回 `201`，第二筆指定了 `priority`。
 3. 「R：讀取」`GET /todos` 回陣列，`GET /todos/2` 回一筆。
 4. 「U：修改」`PATCH` 的 body 只放要改的欄位。之後 `GET /todos?filter=open` 只剩還沒完成的那一筆。
-5. 「D：刪除」`DELETE /todos/2` 回 `204`，再讀同一筆就得到 `404`。
-6. 「錯誤的 request」有五種情況，丟出錯誤的地方各不相同：標題全是空白是 `Todo` 的標題規則（400），沒有 `title` 是 `parseNewTodoBody`（400），`done` 是 `"yes"` 是 `parseTodoChangesBody`（400），`/todos/abc` 是 `parseId`（400），`/todos/99` 是 `TodoService` 丟的 `TodoNotFoundError`（404）。
+5. 「D：刪除」`DELETE /todos/2` 回 `204`。
+6. 「錯誤的 request」有六種情況，每一種都得到 `500 伺服器發生錯誤`。每個 500 的上一行是 server 用 `console.error` 印出的 `[500] ...`，那才是真正的原因：`找不到 id 為 2 的待辦事項`、`標題不可以是空白`、`title 必須是文字`、`done 必須是 true 或 false`、`id 必須是正整數`、`找不到 id 為 99 的待辦事項`。client 看不到這些原因，這就是 Day 16 要解決的事。
 7. 打開 `http-api.ts` 看 `startTodoApi`：每個 handler 都只有三件事，檢查輸入、呼叫 `service`、回傳 `Response`。
 
-### 步驟 5：啟動真的 server，用 `curl` 操作
-
-檔案：[`examples/05-todo-server.ts`](examples/05-todo-server.ts)
-
-這個範例和其他的不同：它**不會自己結束**，因為 server 的工作就是一直等 request。
-
-1. 在終端機啟動 server。看到下面兩行就代表它在等了：
-
-   ```bash
-   bun run day-15-crud-http-api/examples/05-todo-server.ts
-   ```
-
-   ```text
-   Todo API 已啟動：http://localhost:3000/todos
-   按 Ctrl+C 關閉伺服器
-   ```
-
-2. **另外開一個終端機視窗**，在專案根目錄用 `curl` 當 client：
-
-   ```bash
-   # C: create
-   curl -i -X POST http://localhost:3000/todos -H "Content-Type: application/json" -d '{"title":"買牛奶"}'
-   # R: read
-   curl http://localhost:3000/todos
-   curl "http://localhost:3000/todos?filter=open"
-   # U: update
-   curl -X PATCH http://localhost:3000/todos/1 -H "Content-Type: application/json" -d '{"done":true}'
-   # D: delete
-   curl -i -X DELETE http://localhost:3000/todos/1
-   # An id that does not exist
-   curl -i http://localhost:3000/todos/99
-   ```
-
-   第一個指令加了 `-i`，會先印出 `HTTP/1.1 201 Created` 與標頭，空一行後才是 body，和「觀念說明 2」的圖一樣。
-
-3. 回到第一個終端機，按 **Ctrl+C** 關閉 server。再執行一次 `curl http://localhost:3000/todos`，會得到 `curl: (7) Failed to connect`，因為沒有人在那個 port 等了。
-4. 這個 server 用的是 `SqliteTodoRepository`，資料存在 `day-15-crud-http-api/.data/todos.sqlite`。重新啟動 server，資料還在。想從頭來就刪掉那個檔案。
-5. `examples/todo/cli.ts` 開的是同一個資料庫檔案。用 `curl` 新增一筆之後執行下面的指令，會在 CLI 看到它，這就是「兩個入口、同一個 Service」：
-
-   ```bash
-   printf 'list\nquit\n' | bun run day-15-crud-http-api/examples/todo/cli.ts
-   ```
-
-### 步驟 6：用測試操作 API（加練）
-
-檔案：[`examples/todo/http-api.test.ts`](examples/todo/http-api.test.ts)
-
-```bash
-bun test day-15-crud-http-api/examples/todo
-```
-
-1. `beforeEach` 與 `afterEach` 是 `bun:test` 提供的函式：每個測試開始前、結束後各執行一次。
-2. `beforeEach` 用 `startTodoApi(service, 0)` 啟動全新的 server，搭配空的 `InMemoryTodoRepository`，測試之間互不影響。`afterEach` 呼叫 `server.stop(true)`，測完不留下任何 server。
-3. 每個測試都是「用 `fetch` 送 request → 檢查狀態碼 → 檢查 body」，和你剛才用 `curl` 手動做的事一樣，差別是它會自動比對結果。
+主線的測試 [`examples/todo/http-api.test.ts`](examples/todo/http-api.test.ts) 用 `fetch` 對真的 server 送出 request。今天的測試只檢查成功的情況，以及「錯誤目前是 500」這件事。執行 `bun test day-15-crud-http-api/examples/todo` 看看。
 
 ## 規範重點
 
 - **外部輸入一律先當 `unknown`**：body、路由參數、query string 都要檢查過才使用。檢查寫成 `parseXxx` 函式，回傳有型別的資料，不合格就丟錯誤。不要用 `as` 假裝資料是對的。
 - **HTTP 層只做翻譯，不寫規則**。「標題不能重複」屬於 `TodoService`，寫在 handler 裡的話，CLI 就不受這條規則約束了。
-- **錯誤對應狀態碼只寫在一個地方**。新增一種錯誤時只要改 `toErrorResponse`。
-- **狀態碼要誠實**。失敗就回 4xx 或 5xx，不要回 `200` 再把錯誤訊息塞進 body。
 - **回傳純資料，不回傳類別實例**。`Todo` 的標題、完成狀態、優先度都在 `#` 私有欄位裡，直接轉成 JSON 只會剩下 `{"id":1}`，所以一律 `todo.toData()`。
+- **錯誤的細節留在 server**。`console.error` 給開發者看，client 只拿到固定的一句話。
 - **規則的例外要寫明原因，範圍越小越好**。HTTP 方法名稱是大寫，和 Biome 的 camelCase 規則衝突，所以用 `// biome-ignore-start`／`// biome-ignore-end` 只包住 `routes`，冒號後面寫理由。
 - **測試用 `port: 0`，測完一定 `stop()`**。寫死 port 的測試會在 port 被佔用時失敗。
 
 ## 常見錯誤
 
-| 錯誤訊息或現象                                              | 原因                                               | 修法                                                      |
-| ----------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
-| `Failed to start server. Is port 3000 in use?`              | 上一個 server 還沒關，或別的程式佔用 3000          | 到原本的終端機按 Ctrl+C，或改掉範例裡的 `PORT`            |
-| `curl: (7) Failed to connect to localhost port 3000`        | server 沒有啟動                                    | 先在另一個終端機啟動 server                               |
-| `POST` 得到 400「request body 必須是合法的 JSON」           | `-d` 的內容不是合法 JSON，常見是屬性名稱沒加雙引號 | JSON 裡一律用雙引號，整段再用單引號包起來                 |
-| `TS18046: 'body' is of type 'unknown'.`                     | 還沒檢查就使用 body                                | 先確認是物件、有屬性、型別正確                            |
-| `TS2339: Property 'title' does not exist on type 'object'.` | 只確認了是物件，還沒用 `in` 確認有這個屬性         | 加上 `"title" in body`                                    |
-| response 的 body 只有 `{"id":1}`                            | 把 `Todo` 實例直接交給 `Response.json`             | 改成 `Response.json(todo.toData())`                       |
-| 程式執行完不會結束                                          | server 還開著                                      | 範例與測試的最後要 `await server.stop()`                  |
-| Biome：`This object property name should be in camelCase.`  | `GET`、`POST` 這些屬性名稱是大寫                   | 用 `biome-ignore-start`／`biome-ignore-end` 包住 `routes` |
+| 錯誤訊息或現象                                              | 原因                                          | 修法                                                      |
+| ----------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------- |
+| 終端機印出一大段 `error: ...`，結束碼是 1                   | handler 丟出錯誤，但 `Bun.serve` 沒有 `error` | 加上 `error` 選項當安全網                                 |
+| 測試顯示 `(fail)`，訊息是 handler 丟出的錯誤                | 同上，`bun:test` 把沒接住的錯誤算成失敗       | 同上                                                      |
+| `TS18046: 'body' is of type 'unknown'.`                     | 還沒檢查就使用 body                           | 先確認是物件、有屬性、型別正確                            |
+| `TS2339: Property 'title' does not exist on type 'object'.` | 只確認了是物件，還沒用 `in` 確認有這個屬性    | 加上 `"title" in body`                                    |
+| response 的 body 只有 `{"id":1}`                            | 把 `Todo` 實例直接交給 `Response.json`        | 改成 `Response.json(todo.toData())`                       |
+| 程式執行完不會結束                                          | server 還開著                                 | 範例與測試的最後要 `await server.stop()`                  |
+| Biome：`This object property name should be in camelCase.`  | `GET`、`POST` 這些屬性名稱是大寫              | 用 `biome-ignore-start`／`biome-ignore-end` 包住 `routes` |
 
 ## 練習
 
@@ -403,31 +302,30 @@ bun test day-15-crud-http-api/examples/todo
 bun test day-15
 ```
 
-| 練習                                                       | 內容                                                 | 類型 |
-| ---------------------------------------------------------- | ---------------------------------------------------- | ---- |
-| [`01-http-vocabulary.ts`](exercises/01-http-vocabulary.ts) | 方法對應 CRUD、狀態碼分類、檢查 body、錯誤對應狀態碼 | 必修 |
-| [`02-notes-api.ts`](exercises/02-notes-api.ts)             | 用 `Bun.serve` 寫一個筆記 API                        | 必修 |
-| [`03-todo-client.ts`](exercises/03-todo-client.ts)         | 用 `fetch` 寫 Todo API 的 client 函式                | 加練 |
+| 練習                                               | 內容                                     | 類型 |
+| -------------------------------------------------- | ---------------------------------------- | ---- |
+| [`01-parse-input.ts`](exercises/01-parse-input.ts) | 檢查 `unknown` 的 body 與路由參數        | 必修 |
+| [`02-notes-api.ts`](exercises/02-notes-api.ts)     | 用 `Bun.serve` 寫一個筆記 API 的四個端點 | 必修 |
+| [`03-idempotency.ts`](exercises/03-idempotency.ts) | 判斷方法是否冪等、失敗時能不能安全重送   | 加練 |
 
-還沒作答時，`examples/todo/http-api.test.ts` 的主線測試會通過，三個練習的測試會失敗，這是正常的。卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
+還沒作答時，`examples/todo/` 的主線測試會通過，三個練習的測試會失敗，這是正常的。卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
 ### 延伸挑戰（加練）
 
-1. 幫 Todo API 加上修改優先度：讓 `PATCH /todos/:id` 接受 `"priority"`。你需要改 `parseTodoChangesBody`、在 `TodoService` 加一個方法，並在 `http-api.test.ts` 補上測試。
-2. `PATCH /todos/1` 同時送 `title` 與 `done` 時，handler 會依序呼叫兩個 Service 方法。如果第二個失敗，第一個已經存進去了。想一想這個問題該在哪一層解決，再動手改。
+1. 幫 Todo API 加上 `PUT /todos/:id`：body 必須同時有 `title`、`done`、`priority`，把那一筆整筆換掉。用 `curl` 送兩次一樣的 request，確認結果和送一次相同。
+2. `PATCH /todos/1` 同時送 `title` 與 `done` 時，handler 會依序呼叫兩個 Service 方法。如果第二個失敗，第一個已經存進去了。想一想這個問題該在哪一層解決。
 3. 把 `04-todo-api-demo.ts` 的 `InMemoryTodoRepository` 換成 `JsonFileTodoRepository`（檔案放在 `.data/`），確認 HTTP 層一行都不用改。
 
 ## 自我檢查清單
 
-- [ ] 我能說出 request 與 response 各有哪些部分。
-- [ ] 我能把 `POST`、`GET`、`PATCH`、`DELETE` 對應到 CRUD，並寫出 Todo 的五個端點。
-- [ ] 我能說出 200、201、204、400、404、500 各自在什麼時候用。
-- [ ] 我能用 `Bun.serve` 的 `routes` 寫出一個回傳 JSON 的端點。
-- [ ] 我能解釋為什麼 request body 是 `unknown`，並寫出檢查它的函式。
-- [ ] 我能說出 `ValidationError` 與 `TodoNotFoundError` 各自變成哪個狀態碼，以及這件事寫在哪裡。
-- [ ] 我能啟動 server、用 `curl` 做完一輪 CRUD，再用 Ctrl+C 關閉它。
+- [ ] 我能把 Todo 的五個端點對應到 `TodoService` 的方法。
+- [ ] 我能用 `Bun.serve` 的 `routes` 寫出一個回傳 JSON 的端點，並讀出路由參數、query string 與 body。
+- [ ] 我能解釋為什麼 request body 與路由參數要先檢查，並寫出檢查它們的函式。
+- [ ] 我能說出沒有 `error` 選項時，handler 丟出的錯誤會造成什麼結果。
+- [ ] 我能說出為什麼「標題空白」不應該回 500。
+- [ ] 我能說出 `POST`、`PUT`、`PATCH`、`DELETE` 哪些是冪等的，以及 `PUT` 與 `PATCH` 的差別。
 - [ ] `bun test day-15` 全部通過。
 
 ## 下一課
 
-[Day 17 — TypeScript 設計規範（二）＋總複習](../day-17-ts-conventions-2-capstone/README.md)：Todo App 的功能到今天全部完成。明天回頭整理型別，用泛型把 `TodoRepository` 變成可以重複使用的 `Repository`，並驗收兩週的成果。
+[Day 16 — 可靠的 API：驗證、錯誤與測試](../day-16-reliable-api/README.md)：今天的 API 在 request 正確時都能運作，送錯資料卻一律得到 500。明天把錯誤分類，讓 client 從狀態碼就知道該改什麼，並用測試證明每一種錯誤都回對了。

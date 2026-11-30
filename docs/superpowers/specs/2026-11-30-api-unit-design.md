@@ -162,16 +162,15 @@
   - 同一個 request 送一次和送兩次，結果有沒有不同
   - `PUT` 與 `PATCH` 的差別
   - 為什麼這決定了網路斷線時能不能安全重試
-- 結束時的狀態（Claude 的判斷）：Day 15 完全不做錯誤處理，`Bun.serve` 不設 `error` 選項。
+- 結束時的狀態（Claude 的判斷；實作時修正）：Day 15 只有一張「安全網」——`Bun.serve` 的 `error` 選項把任何錯誤都回成 500（`console.error` 記下原因、client 只拿到「伺服器發生錯誤」）。原因：實測 Bun 1.4.5 在沒有 `error` 選項時把 handler 的錯誤當成未捕捉，`bun:test` 會讓測試失敗、程式結束碼是 1。
   - 合法的輸入可以正確完成 CRUD。
-  - 以下錯誤目前都由 Bun 預設回 500：
+  - 以下錯誤目前都由安全網回 500：
     - `parseNewTodoBody`、`parseTodoChangesBody`、`parseId`、`parseFilter` 丟出的 `ValidationError`
     - `Todo` 與 `TodoService` 丟出的錯誤
     - JSON 格式錯誤時 `request.json()` 丟出的錯誤
   - 檢查 body 的函式在 Day 15 就要寫，因為 body 的型別是 `unknown`，不檢查無法通過型別檢查。
   - 課文最後要明講兩件事：這些錯誤其實是 client 的問題，不該回 500；「這個 500 明天修」。
   - 這樣 Day 16 的主線很單純：所有錯誤都是 500，改成依種類回 400、404、500。
-  - 實作前先確認 Bun 在沒有 `error` 選項時，500 回應的實際內容（開發模式可能是錯誤頁面），並寫進課文。
 - Day 15 的 `http-api.ts` 匯出這些名稱，之後的天數不可以改名：
   - 型別 `NewTodoBody`、`TodoChangesBody`
   - 函式 `parseNewTodoBody`、`parseTodoChangesBody`、`parseId`、`parseFilter`、`startTodoApi`

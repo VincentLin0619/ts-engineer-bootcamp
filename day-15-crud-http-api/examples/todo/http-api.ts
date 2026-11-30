@@ -3,9 +3,12 @@
 // This file only translates:
 //   request  -> a TodoService call
 //   result   -> a JSON response with the right status code
-//   error    -> a JSON error response with the right status code
 // It holds no business rules. Those stay in Todo and TodoService.
-import { TodoNotFoundError, ValidationError } from "./errors.ts";
+//
+// Day 15 handles the requests that succeed. Any error, even one caused by
+// the client, still ends up as a 500 from the safety net at the bottom.
+// Day 16 turns client mistakes into 400 and 404.
+import { ValidationError } from "./errors.ts";
 import type { Priority } from "./todo.ts";
 import { isPriority } from "./todo.ts";
 import type { TodoFilter, TodoService } from "./todo-service.ts";
@@ -16,21 +19,11 @@ export type NewTodoBody = { title: string; priority?: Priority };
 // What PATCH /todos/:id accepts.
 export type TodoChangesBody = { title?: string; done?: boolean };
 
-// Every error response has the same shape: { "error": "..." }.
-export function errorResponse(status: number, message: string): Response {
-  return Response.json({ error: message }, { status });
-}
-
 // Reads the request body as JSON. The result is `unknown`, because a client
-// can send anything.
+// can send anything. Text that is not JSON makes request.json() throw.
 async function readJsonBody(request: Request): Promise<unknown> {
-  try {
-    const body: unknown = await request.json();
-    return body;
-  } catch {
-    // `catch` without `(error)`: the error object itself is not needed here.
-    throw new ValidationError("request body 必須是合法的 JSON");
-  }
+  const body: unknown = await request.json();
+  return body;
 }
 
 // Checks the body of POST /todos, one question at a time.
@@ -91,20 +84,6 @@ export function parseFilter(text: string | null): TodoFilter {
   throw new ValidationError("filter 必須是 all、open 或 done");
 }
 
-// The one place that decides which error becomes which status code.
-export function toErrorResponse(error: unknown): Response {
-  if (error instanceof ValidationError) {
-    return errorResponse(400, error.message);
-  }
-  if (error instanceof TodoNotFoundError) {
-    return errorResponse(404, error.message);
-  }
-  // Anything else is a bug on the server side. Log it for the developer,
-  // and do not leak the details to the client.
-  console.error(error);
-  return errorResponse(500, "伺服器發生未預期的錯誤");
-}
-
 // Starts the HTTP server. Pass port 0 to let the system pick a free port.
 export function startTodoApi(
   service: TodoService,
@@ -161,13 +140,12 @@ export function startTodoApi(
       },
     },
     // biome-ignore-end lint/style/useNamingConvention: HTTP methods are upper case
-    // Runs when no route matched the path or the method.
-    fetch() {
-      return errorResponse(404, "找不到這個路徑");
-    },
-    // Runs when a route handler throws.
+    // The safety net: runs when a route handler throws. Without it Bun treats
+    // the error as uncaught. The real reason is logged here on the server;
+    // the client only learns that something went wrong.
     error(error) {
-      return toErrorResponse(error);
+      console.error(`[500] ${error.message}`);
+      return new Response("伺服器發生錯誤", { status: 500 });
     },
   });
 }

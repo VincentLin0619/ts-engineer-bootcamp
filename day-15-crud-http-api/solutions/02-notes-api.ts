@@ -2,32 +2,18 @@
 
 export type Note = { id: number; text: string };
 
-// The request is wrong: answered with 400.
-class BadRequestError extends Error {}
-
-// The note does not exist: answered with 404.
-class NotFoundError extends Error {}
-
-function errorResponse(status: number, message: string): Response {
-  return Response.json({ error: message }, { status });
-}
-
-// Reads the body and returns the text of the new note, or throws.
+// Reads the body and returns the text of the new note.
+// The body is `unknown`, so it is checked before use. Day 16 turns these
+// throws into 400 responses; today the safety net answers 500.
 async function readNoteText(request: Request): Promise<string> {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    throw new BadRequestError("body 必須是合法的 JSON");
-  }
-  if (typeof body !== "object" || body === null) {
-    throw new BadRequestError("body 必須是 JSON 物件");
-  }
-  if (!("text" in body) || typeof body.text !== "string") {
-    throw new BadRequestError("text 必須是文字");
-  }
-  if (body.text.length === 0) {
-    throw new BadRequestError("text 不可以是空的");
+  const body: unknown = await request.json();
+  if (
+    typeof body !== "object" ||
+    body === null ||
+    !("text" in body) ||
+    typeof body.text !== "string"
+  ) {
+    throw new Error("body 必須是 { text: string }");
   }
   return body.text;
 }
@@ -42,7 +28,7 @@ export function startNotesApi(port: number): Bun.Server<undefined> {
     const id = Number(idText);
     const note = notes.find((item) => item.id === id);
     if (note === undefined) {
-      throw new NotFoundError(`找不到 id 為 ${idText} 的筆記`);
+      throw new Error(`找不到 id 為 ${idText} 的筆記`);
     }
     return note;
   }
@@ -70,20 +56,10 @@ export function startNotesApi(port: number): Bun.Server<undefined> {
       },
     },
     // biome-ignore-end lint/style/useNamingConvention: HTTP methods are upper case
-    // No route matched.
-    fetch() {
-      return errorResponse(404, "找不到這個路徑");
-    },
-    // A route handler threw: decide the status code in one place.
+    // The safety net: a thrown error becomes 500 instead of crashing.
     error(error) {
-      if (error instanceof BadRequestError) {
-        return errorResponse(400, error.message);
-      }
-      if (error instanceof NotFoundError) {
-        return errorResponse(404, error.message);
-      }
-      console.error(error);
-      return errorResponse(500, "伺服器發生未預期的錯誤");
+      console.error(`[500] ${error.message}`);
+      return new Response("伺服器發生錯誤", { status: 500 });
     },
   });
 }
