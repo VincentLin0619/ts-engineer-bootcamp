@@ -85,6 +85,8 @@ handler 裡常用的工具：
 
 `Bun.serve` 的回傳型別寫成 `Bun.Server<undefined>`。角括號的部分先照抄，Day 17 會解釋。
 
+> ▶ 動畫演示：[四個 request 依序進來：路徑與方法都要符合，否則落到 `fetch()`](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-15/#anim-day15-route-matching)
+
 ### 3. request body 是 `unknown`：先檢查再使用
 
 TypeScript 只檢查你寫的程式，管不到別人送來的 request。client 可能少給欄位、給錯型別，甚至送來的根本不是 JSON。所以 body 的型別是 `unknown`，要像 Day 11 檢查檔案內容那樣，一個問題一個問題確認：
