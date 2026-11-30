@@ -335,6 +335,49 @@ bun test day-10
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-employees.ts`（必修）
+
+用員工的月薪練習繼承：`extends`、`super` 與 `override`，分成四個部分。
+
+- **`Employee` 的私有欄位**：第 1 部分是父類別 `Employee`。先宣告一個私有欄位，放底薪。
+- **`Employee.constructor(name, baseSalary)`**：建構子，把兩個值存起來。
+- **`Employee.monthlyPay()`**：回傳這位員工每個月領多少錢，也就是底薪。
+- **`Employee.describe()`**：回傳 `"<name>：月薪 <月薪> 元"`，例如 `"小明：月薪 40000 元"`。月薪要呼叫 `this.monthlyPay()` 取得，不要直接讀底薪，這樣用 `override` 取代了 `monthlyPay()` 的子類別才會得到正確的文字。
+- **`Intern.monthlyPay()`**：第 2 部分的 `Intern` 是沒有自己的建構子的子類別，`new Intern(...)` 用的是從 `Employee` 繼承來的建構子。實習生領底薪的一半；底薪是 `Employee` 的私有欄位，所以用 `super.monthlyPay()` 向父類別要。
+- **`Manager`**：第 3 部分是從空白的一行開始，自己寫出這個類別。
+  - 它 `extends Employee`。
+  - 建構子接收 `(name, baseSalary, bonus)`：先呼叫 `super(...)`，再把 `bonus` 存進私有欄位。
+  - 用 `override` 取代 `monthlyPay()`：父類別算出的月薪加上 `bonus`。
+  - 用 `override` 取代 `describe()`：父類別的那一行文字，後面接上 `"（主管）"`。
+- **`makeManager(name, baseSalary, bonus)`**：回傳一個新的 `Manager`。
+- **`totalPayroll(employees)`**：第 4 部分。回傳所有人月薪的總和，`Employee` 和它的每一個子類別都要能用。
+
+### 練習 2：`02-shop-service.ts`（必修）
+
+練習自訂錯誤類別、組合與建構子注入，做出一個管理商品庫存的 `ShopService`。檔案開頭標著 `Given` 的 `StockRepository`、`InMemoryStockRepository` 已經寫好，不要改；你只改標著 `TODO` 的那幾行。
+
+- **`UnknownProductError.constructor(product)`**：第 1 部分的第一個錯誤類別，商品從來沒有進過貨時丟出。把正確的訊息傳給 `super(...)`，例如商品是 `"珍珠奶茶"` 時，訊息是 `"沒有這項商品：珍珠奶茶"`；把 `this.name` 設成 `"UnknownProductError"`；`this.product` 存傳進來的商品，不是空字串。
+- **`OutOfStockError.constructor(product, available)`**：第二個錯誤類別，庫存比客人要的少時丟出。把正確的訊息傳給 `super(...)`，例如 `new OutOfStockError("紅茶", 2)` 的訊息是 `"紅茶庫存不足，只剩 2 件"`；把 `this.name` 設成 `"OutOfStockError"`；`this.available` 存傳進來的庫存數量，不是 `-1`。
+- **`ShopService` 的私有欄位**：第 2 部分是和 Repository 組合在一起的 Service。先宣告一個私有欄位，用來放 Repository。
+- **`ShopService.constructor(repository)`**：建構子注入：`repository` 由外面交進來，存進私有欄位。不要在這個類別裡寫 `new InMemoryStockRepository()`。
+- **`ShopService.restock(product, quantity)`**：替一項商品進貨 `quantity` 件，回傳進貨之後的庫存數量。還沒出現過的商品從 `0` 開始算。
+- **`ShopService.sell(product, quantity)`**：賣出 `quantity` 件，回傳剩下的數量。沒有這項商品時 `throw new UnknownProductError(product)`；庫存比 `quantity` 少時 `throw new OutOfStockError(product, <庫存數量>)`。丟出錯誤時，什麼都不可以存。
+
+### 練習 3：`03-todo-maintenance-service.ts`（加練）
+
+在今天的 Todo 主線上加第二個 Service。`TodoMaintenanceService` 和 `TodoService` 一樣，是和 `TodoRepository` 組合在一起的，兩個 Service 可以共用同一個 Repository。
+
+- **`TodoMaintenanceService` 的私有欄位**：宣告一個私有欄位，用來放 Repository。
+- **`TodoMaintenanceService.constructor(repository)`**：建構子注入：只依賴 `TodoRepository` 介面，把 `repository` 存進私有欄位。
+- **`TodoMaintenanceService.summary()`**：數出全部、未完成、已完成的待辦事項各有幾筆，回傳 `TodoSummary`，例如 `{ total: 2, open: 1, done: 1 }`。
+- **`TodoMaintenanceService.reopen(id)`**：把一筆待辦事項改回未完成，並回傳它。照「找出來、修改、存回去」三個步驟做，另外有三種情況：
+  - 沒有這個 `id` 的待辦事項：`throw new TodoNotFoundError(id)`。
+  - 這一筆本來就是未完成：原封不動回傳它。
+  - 有「另一筆」未完成的待辦事項標題相同：改回未完成會違反「不能有兩筆未完成且標題相同」的規則，所以丟出 `ValidationError`，訊息是 `"已經有一筆未完成的「<標題>」"`，而且什麼都不存。
+- **`TodoMaintenanceService.clearDone()`**：刪掉每一筆已完成的待辦事項，回傳刪了幾筆。只用 `TodoRepository` 介面的方法。
+
 ### 延伸挑戰（加練）
 
 1. 替 CLI 加上 `reopen <id>` 指令。先想清楚要改哪幾層：`Todo` 已經有 `reopen()`，`TodoService` 需要新方法（記得檢查重複標題的規則），`cli.ts` 需要新的 `case`。

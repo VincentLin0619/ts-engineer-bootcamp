@@ -13,29 +13,11 @@ import {
 } from "./diagram/prepare.ts";
 import { Player } from "./player/engine.ts";
 import { sceneLoaders } from "./player/scenes/registry.generated.ts";
+import { readStore, writeStore } from "./store.ts";
 import { findPracticeSpot } from "./study/anchor.ts";
 
 const MERMAID_URL =
   "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs";
-
-// --- storage (per-viewer convenience only; the page works without it) ------
-
-function readStore(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeStore(key: string, value: string | null): void {
-  try {
-    if (value === null) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, value);
-  } catch {
-    // Storage can be unavailable (private mode, blocked site data).
-  }
-}
 
 // --- theme -----------------------------------------------------------------
 
@@ -370,11 +352,27 @@ function setupStudyMode(): void {
   }
   const spot = findPracticeSpot();
   if (!spot) return;
-  const hint = document.createElement("p");
-  hint.className = "study-hint";
-  hint.innerHTML =
-    "想直接在網頁上寫練習？在專案根目錄執行 <code>bun run study</code>，會打開本機版網站。這裡會出現編輯器，存檔直接寫回 <code>exercises/</code> 裡的檔案，還能一鍵執行測試。";
-  spot.after.after(hint);
+  // The public site cannot write files, so it says how to open the editor.
+  const invite = document.createElement("aside");
+  invite.className = "study-invite";
+  invite.innerHTML = `<p class="study-invite-title">不用另外開編輯器：在網頁上直接寫這些練習</p>
+<p>在專案根目錄執行下面這行。瀏覽器會打開你電腦上的課程網站，這一段會出現編輯器：寫的內容直接存回 <code>exercises/</code> 裡的檔案，按一下就能執行測試。</p>
+<p class="study-invite-command"><code>bun run study</code><button type="button" class="study-button" data-copy="bun run study">複製指令</button></p>`;
+  const copy = invite.querySelector<HTMLButtonElement>("[data-copy]");
+  copy?.addEventListener("click", () => {
+    void navigator.clipboard
+      .writeText(copy.dataset.copy ?? "")
+      .then(() => {
+        copy.textContent = "已複製";
+        window.setTimeout(() => {
+          copy.textContent = "複製指令";
+        }, 1600);
+      })
+      .catch(() => {
+        copy.textContent = "複製失敗，請手動選取";
+      });
+  });
+  spot.after.after(invite);
 }
 
 setupThemeToggle(() => void renderDiagrams());

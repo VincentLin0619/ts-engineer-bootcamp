@@ -328,6 +328,47 @@ bun test day-09
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-shapes.ts`（必修）
+
+練習把介面當成合約、`implements` 與多型，分成三個部分。介面 `Shape` 是合約，已經寫完整了，不要改。
+
+- **`Rectangle` 的私有欄位**：第 1 部分是把 `Rectangle` 寫完，`implements Shape` 已經寫好，類別不符合合約時 `bun check` 會告訴你。先宣告兩個私有欄位，放寬與高。
+- **`Rectangle.constructor(width, height)`**：建構子，把兩個值存起來。
+- **`Rectangle.area()`**：回傳寬乘以高，例如 `new Rectangle(3, 4).area()` 是 `12`。
+- **`Triangle`**：第 2 部分是從空白的一行開始，自己寫出這個類別。它 `implements Shape`，`name` 是 `"三角形"`，建構子接收 `(base, height)`，面積是 `base * height / 2`。
+- **`makeTriangle(base, height)`**：回傳一個新的 `Triangle`。
+- **`describeShape(shape)`**：第 3 部分的兩個函式是針對介面寫的，任何 `Shape` 都要能用，包括別人以後才寫出來的形狀。這一個只用 `Shape` 合約提供的東西，回傳 `"<name>，面積 <area>"`，例如 `"長方形，面積 12"`。
+- **`totalArea(shapes)`**：對每一個形狀呼叫 `area()`，回傳全部面積的總和。空陣列回傳 `0`。
+
+### 練習 2：`02-drink-recipe.ts`（必修）
+
+練習抽象類別與樣板方法。每一種飲料都用同樣的四個步驟、同樣的順序做出來：其中兩個步驟每種飲料都一樣，另外兩個步驟每種飲料不同，由子類別補上。
+
+- **`DrinkRecipe.steps()`**：樣板方法。回傳放著四個步驟的陣列，順序固定是 `"把水煮開"`、`this.brew()` 回傳的文字、`"倒進杯子"`、`this.addExtras()` 回傳的文字。
+- **`DrinkRecipe.instructions()`**：用 `this.name()` 和 `this.steps()` 組出陣列：第一項是標題 `"<name>的做法"`，後面是加上編號的步驟 `"<編號>. <步驟>"`，編號從 1 開始。例如紅茶是 `["紅茶的做法", "1. 把水煮開", "2. 放入茶包泡 3 分鐘", "3. 倒進杯子", "4. 加一片檸檬"]`。
+- **`BlackTea.name()`**：回傳 `"紅茶"`。
+- **`BlackTea.brew()`**：回傳 `"放入茶包泡 3 分鐘"`。
+- **`BlackTea.addExtras()`**：回傳 `"加一片檸檬"`。
+- **`Latte.name()`**：回傳 `"拿鐵"`。
+- **`Latte.brew()`**：回傳 `"沖一份濃縮咖啡"`。
+- **`Latte.addExtras()`**：回傳 `"倒入熱牛奶"`。
+- **`menu(recipes)`**：回傳一個陣列，每一種飲料一行 `"<name>：<步驟數> 個步驟"`，例如 `["紅茶：4 個步驟", "拿鐵：4 個步驟"]`。它是針對 `DrinkRecipe` 寫的，每一種飲料都要能用，所以只用 `name()` 和 `steps()`。
+
+### 練習 3：`03-recycle-bin-repository.ts`（加練）
+
+替 `TodoRepository` 合約寫第二個實作 `RecycleBinTodoRepository`，再寫一個針對合約的函式。它和 `InMemoryTodoRepository` 遵守同一份合約，只有做法上的一個差別：`delete()` 不會真的刪掉待辦事項，而是把它移到資源回收桶；另外多兩個方法，可以查看回收桶、把待辦事項拿回來。`#rows`（還在清單裡的待辦事項，存成純資料）與 `findAll()` 已經寫好，可以當成其他方法的範本。
+
+- **`RecycleBinTodoRepository` 的私有欄位**：再宣告兩個私有欄位。一個放資源回收桶裡的待辦事項，存成純資料，型別是 `TodoData[]`；另一個是下一筆新待辦事項會拿到的 `id`，從 `1` 開始。
+- **`RecycleBinTodoRepository.create(input)`**：C。行為和 `InMemoryTodoRepository` 相同：`id` 從 `1` 開始，用過就不再重複使用，資源回收桶裡那些待辦事項的 `id` 也一樣。
+- **`RecycleBinTodoRepository.findById(id)`**：R。回傳還在清單裡的那一筆待辦事項，找不到時回傳 `undefined`。在資源回收桶裡的算找不到。
+- **`RecycleBinTodoRepository.save(todo)`**：U。把存著的資料裡 `id` 相同的那一筆換掉。`id` 不存在，或是那一筆在資源回收桶裡，就什麼都不動。
+- **`RecycleBinTodoRepository.delete(id)`**：D。把那一筆從清單移到資源回收桶。有移動時回傳 `true`，清單裡沒有這個 `id` 時回傳 `false`。
+- **`RecycleBinTodoRepository.findDeleted()`**：不屬於合約的方法。回傳資源回收桶裡的待辦事項。
+- **`RecycleBinTodoRepository.restore(id)`**：不屬於合約的方法。把那一筆從資源回收桶移回清單的「最後面」。有移動時回傳 `true`，資源回收桶裡沒有這個 `id` 時回傳 `false`。
+- **`completeAll(repository)`**：把 `repository` 裡每一筆未完成的待辦事項都完成，並把修改存回去，回傳這次呼叫改了幾筆。它是針對 `TodoRepository` 介面寫的，要能搭配 `InMemoryTodoRepository`、`RecycleBinTodoRepository` 和之後幾天寫的每一個 Repository，所以只用合約的五個方法。記得：Repository 交出來的是複本，每一次修改都要 `save()`。
+
 ### 延伸挑戰（加練）
 
 1. 在 `examples/03-abstract-class.ts` 新增第三個子類別 `NumberedFormatter`，每一行的格式是 `1. 買牛奶（已完成）`。提示：編號可以用 `todo.id`。

@@ -318,6 +318,40 @@ bun test day-04
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-array-methods.ts`（必修）
+
+六個函式，各用一個指定的陣列方法。每個都可以寫成一行 `return`，今天不要用 `for` 迴圈。參數的型別是 `readonly Product[]`：這些函式只讀取陣列，不會修改它。
+
+- **`getNames(products)`**：用 `map`。依原本的順序回傳每個商品的名稱。
+- **`getInStock(products)`**：用 `filter`。只回傳有庫存的商品，也就是 `inStock` 是 `true` 的那幾筆。
+- **`findByName(products, name)`**：用 `find`。回傳第一個名稱相符的商品，沒有這個商品時回傳 `undefined`。
+- **`hasPriceOver(products, limit)`**：用 `some`。至少有一個商品的價格高於 `limit` 就回傳 `true`。
+- **`allInStock(products)`**：用 `every`。所有商品都有庫存才回傳 `true`。
+- **`totalPrice(products)`**：用 `reduce`，從 `0` 開始，回傳所有價格的總和。空陣列的結果是 `0`。
+
+### 練習 2：`02-immutable-updates.ts`（必修）
+
+練展開、解構與不可變更新。這個檔案的規則：不可以改動傳進來的資料，回傳的陣列或物件都要是新的。參數型別裡的 `readonly` 會幫你把關：對那些陣列用 `push` 或 `sort`，TypeScript 會回報錯誤。
+
+- **`describeProduct(product)`**：用解構從 `product` 取出 `name` 與 `price`，再組出文字，例如 `鉛筆：10 元`。
+- **`addProduct(products, product)`**：用陣列的展開。回傳一個新陣列：原本的商品在前，`product` 加在最後。
+- **`removeByName(products, name)`**：用 `filter`。回傳一個新陣列，裡面沒有這個名稱的商品，其他商品都留著。
+- **`withPrice(product, price)`**：用物件的展開。回傳一個新物件，內容和 `product` 相同，只有價格換成 `price`。不要直接指派給 `product.price`。
+- **`markSoldOut(products, name)`**：用 `map` 與物件的展開。回傳一個新陣列，其中這個名稱的商品變成 `inStock: false`，其他商品維持原樣。
+- **`sortByPrice(products)`**：用 `toSorted`。回傳一個依價格排序的新陣列，最便宜的排最前面。
+
+### 練習 3：`03-todo-updates.ts`（加練）
+
+把陣列方法與不可變更新用在 Todo 主線上。和練習 2 一樣，不可以改動傳進來的資料。`priorityRank` 已經寫好，它把優先度換成排序用的數字。
+
+- **`toggleDone(todo)`**：先把 `examples/05-todo.ts` 關掉，憑記憶寫。回傳一筆新的待辦事項，它的 `done` 和傳進來那一筆相反。
+- **`getOpenTitles(todos)`**：先用 `filter`，再用 `map`。回傳還沒完成的待辦事項的標題。
+- **`countByPriority(todos, priority)`**：Day 03 你用迴圈和計數器寫過，這次改用 `filter` 再寫一次。回傳指定優先度的有幾筆。
+- **`toggleDoneById(todos, id)`**：用 `map` 並呼叫 `toggleDone`。回傳一個新陣列，其中這個 `id` 的那一筆換成 `toggleDone` 的結果，其他維持原樣。沒有任何一筆是這個 `id` 時，新陣列的內容和原本的相同。
+- **`sortByPriority(todos)`**：用 `toSorted` 與 `priorityRank`。回傳一個新陣列，優先度最高的排最前面：先 `"high"`，再 `"medium"`，最後 `"low"`。
+
 ### 延伸挑戰（加練）
 
 1. 回到 Day 03 的 `exercises/02-loops-functions.ts`，把 `keepPassing` 與 `countLongTitles` 改用陣列方法重寫，然後確認 `bun test day-03` 仍然全部通過。

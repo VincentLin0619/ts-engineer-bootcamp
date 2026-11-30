@@ -224,6 +224,32 @@ bun test day-01
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-variables.ts`（必修）
+
+改三個變數的值，再把一個變數重新指派。每一行開頭的 `export` 要留著：測試檔靠它讀到你的變數，Day 06 會解釋 `export`。
+
+- **`learnerName`**：把 `""` 換成你的名字。
+- **`courseDays`**：把 `0` 換成這門課的天數。這門課有 17 天。
+- **`hasRunFirstProgram`**：執行過你的第一個程式之後，把 `false` 換成 `true`。
+- **`hoursPerDay`**：在 `TODO` 那一行的下一行把 `hoursPerDay` 重新指派，讓它變成 `3`。
+
+### 練習 2：`02-sentences.ts`（必修）
+
+練樣板字串與數字運算。三個函式（function）的外殼已經寫好，函式要到 Day 03 才教：現在只要把每個函式裡 `throw new Error(...)` 那一行，換成一行以 `return` 開頭的程式。檔案開頭有一個寫好的例子可以對照。
+
+- **`describeCourse(courseName, days)`**：用樣板字串把課程名稱和天數組成一句話，例如 `TypeScript 入門 共 17 天`。
+- **`toTotalMinutes(hours, minutes)`**：把幾小時幾分鐘換算成總共幾分鐘。`toTotalMinutes(1, 30)` 是 `90`。
+- **`addAsNumbers(first, second)`**：`first` 和 `second` 都是文字。先用 `Number(...)` 把兩個都轉成數字再相加，不要讓文字接在一起。`addAsNumbers("2", "3")` 是 `5`。
+
+### 練習 3：`03-todo-line.ts`（加練）
+
+把一筆待辦事項寫成一行文字。今天的一筆待辦事項還是三個分開的值，到 Day 02 才會合成一個 `Todo` 型別。
+
+- **`formatTodoLine(title, minutes, done)`**：用樣板字串把三個值組成一行，例如 `買牛奶（15 分鐘）完成：false`。
+- **`remainingMinutes(estimatedMinutes, workedMinutes)`**：算出做了一段時間之後還剩幾分鐘。`remainingMinutes(15, 10)` 是 `5`。
+
 ### 延伸挑戰（加練）
 
 1. 在 `examples/` 新增一個自己的檔案，用變數描述你今天的三件待辦事項，並印出來。

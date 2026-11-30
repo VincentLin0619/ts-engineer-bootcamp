@@ -348,6 +348,44 @@ bun test day-08
 
 卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-book.ts`（必修）
+
+完成你的第一個類別 `Book`，練習屬性、建構子、方法與 `this`。一個 `Book` 會記住這本書讀到第幾頁。
+
+- **`Book.constructor(title, totalPages)`**：建構子。把 `title` 和 `totalPages` 存到 `this` 上，`currentPage` 從 `0` 開始。
+- **`Book.read(pages)`**：往後讀 `pages` 頁，更新 `this.currentPage`。會超過 `totalPages` 時，停在 `totalPages`。
+- **`Book.isFinished()`**：`currentPage` 到達 `totalPages` 之後回傳 `true`，否則回傳 `false`。
+- **`Book.describe()`**：用樣板字串回傳 `"《<title>》<currentPage>/<totalPages> 頁"`，例如 `"《原子習慣》120/320 頁"`。
+
+### 練習 2：`02-bank-account.ts`（必修）
+
+完成類別 `BankAccount`，練習用 `#` 私有欄位、getter、`readonly`、`static` 和會把關的建構子做封裝。這個類別永遠要守住一條規則：餘額不可以是負數。
+
+- **`#balance`**：宣告一個私有欄位，名稱是 `#balance`，型別是 `number`。
+- **`BankAccount.constructor(owner, openingBalance)`**：建構子，`openingBalance` 沒給時是 `0`。依序做三件事：
+  - 把 `owner` 去掉前後空白，結果是空的就丟出 `new Error("戶名不可以是空的")`。
+  - `openingBalance` 是負數就丟出 `new Error("開戶金額不可以是負數")`。
+  - 存下去掉空白後的 `owner` 與開戶金額。
+- **`BankAccount.balance`**：getter，回傳私有的餘額。外面只能透過它讀，不能改。
+- **`BankAccount.deposit(amount)`**：存錢。`amount` 是 `0` 或負數時丟出 `new Error("金額必須大於 0")`，檢查通過才更新私有的餘額。
+- **`BankAccount.withdraw(amount)`**：領錢。`amount` 是 `0` 或負數時丟出 `new Error("金額必須大於 0")`；`amount` 比餘額多時丟出 `new Error("餘額不足")`。兩條規則都通過才更新私有的餘額。
+- **`BankAccount.transfer(from, to, amount)`**：在兩個帳戶之間轉帳。它不屬於任何一個帳戶，所以是 `static`，呼叫時寫 `BankAccount.transfer(from, to, 300)`。用已經有的 `withdraw()` 和 `deposit()` 來完成，而且要先領錢：領錢丟出錯誤時，`to` 不可以被動到。
+
+### 練習 3：`03-todo-list.ts`（加練）
+
+完成類別 `TodoList`，它管理一組 `Todo` 實例，用的是今天 `examples/todo/todo.ts` 的 `Todo` 類別。最後的 `TodoList.fromData(data)` 已經寫好，你的建構子完成之後它就能運作。
+
+- **`#todos` 與 `#nextId`**：宣告兩個私有欄位。`#todos` 放這份清單裡的 `Todo` 實例，型別是 `Todo[]`；`#nextId` 是下一筆新待辦事項會拿到的 `id`，型別是 `number`。
+- **`TodoList.constructor(todos)`**：建構子，把兩個私有欄位填好。預設從空的清單開始；有傳入 `todos` 時，把陣列複製一份存起來，下一個 `id` 接在其中最大的 `id` 後面。沒有任何待辦事項時，下一個 `id` 是 `1`。
+- **`TodoList.size`**：getter，回傳清單裡有幾筆待辦事項。
+- **`TodoList.openCount`**：getter，回傳還沒完成的有幾筆。
+- **`TodoList.add(title, priority)`**：用下一個 `id` 建立一個 `Todo`，放進清單，並回傳它；`priority` 沒給時是 `"medium"`。標題不合規則時 `new Todo(...)` 會丟出錯誤：讓這個錯誤直接傳出去，而且清單不可以因此多出一筆。
+- **`TodoList.findById(id)`**：回傳這個 `id` 的待辦事項，找不到時回傳 `undefined`。
+- **`TodoList.completeAll()`**：把每一筆還沒完成的待辦事項都完成，回傳這次呼叫改了幾筆。
+- **`TodoList.toData()`**：依原本的順序回傳每一筆待辦事項的純資料，每一筆用 `todo.toData()` 取得。
+
 ### 延伸挑戰（加練）
 
 1. 把 `examples/todo/todo.ts` 關掉，在 `examples/` 新增一個自己的檔案，只看第 2 節的類別圖重寫一次 `Todo` 類別，再用 `examples/05-todo-class.ts` 的內容驗證它。

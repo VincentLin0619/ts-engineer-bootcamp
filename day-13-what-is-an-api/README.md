@@ -292,6 +292,32 @@ bun test day-13
 
 還沒作答時，`examples/todo/` 的主線測試會通過，三個練習的測試會失敗，這是正常的。卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-http-message.ts`（必修）
+
+HTTP 訊息就是文字：第一行說明這次要做什麼，接著是標頭，一行一個。三個函式各讀出其中一部分，還不需要 server。
+
+- **`parseRequestLine(line)`**：把 request 的第一行拆開，回傳 `method`、`path`、`query`。這一行剛好是用一個空格隔開的三段：方法、目標、版本，檔案提示用 `.split(" ")` 切開；目標裡 `?` 前面的文字是 `path`，後面的文字是 `query`，沒有 `?` 時 `query` 是 `""`。不是剛好三段時，丟出 `new Error("不是合法的 request 行")`。
+- **`parseStatusLine(line)`**：把 response 的第一行拆開，回傳 `status`（數字）與 `reason`。這一行依序是版本、狀態碼、原因；原因裡可以有空格，所以第二個空格之後全部都是 `reason`，例如 `"HTTP/1.1 404 Not Found"` 的 `reason` 是 `"Not Found"`。
+- **`headerValue(lines, name)`**：在一行一行的標頭裡找出某一個標頭的值，找不到時回傳 `undefined`。每一行長得像 `"Name: value"`；標頭名稱不分大小寫（檔案提示用 `.toLowerCase()` 比較），所以 `"content-type"` 找得到 `"Content-Type"`。只在第一個 `:` 切開，因為 `"localhost:3000"` 這種值自己也有冒號；值前後的空格要去掉。
+
+### 練習 2：`02-http-vocabulary.ts`（必修）
+
+四個函式，練 HTTP 與 REST 的用詞：方法、狀態碼、端點。
+
+- **`crudLetterOf(method)`**：回傳 HTTP 方法在 REST API 裡代表的 CRUD 字母：`"POST"` 是 `"C"`，`"GET"` 是 `"R"`，`"PATCH"` 是 `"U"`，`"DELETE"` 是 `"D"`。其他文字沒有對應的字母，回傳 `undefined`。
+- **`statusGroupOf(status)`**：回傳狀態碼屬於哪一組：200 到 299 是 `"success"`，400 到 499 是 `"client-error"`，500 到 599 是 `"server-error"`。其他數字不屬於任何一組，回傳 `undefined`。
+- **`whoShouldFix(status)`**：回答「誰要先改，這個 request 才會成功」，檔案提示用 `statusGroupOf`。client 的錯（4xx）由 client 修正，回傳 `"client"`；server 的錯（5xx）由管理 server 的人修正，回傳 `"server"`；成功不需要修正，回傳 `undefined`。
+- **`restEndpoint(letter, resource, id)`**：組出 `"<METHOD> <path>"` 形式的 REST 端點。方法由字母決定：`C` 是 `POST`，`R` 是 `GET`，`U` 是 `PATCH`，`D` 是 `DELETE`；路徑是資源名稱，有給 `id` 時再加上 `/<id>`，例如 `restEndpoint("C", "notes")` 是 `"POST /notes"`，`restEndpoint("R", "notes", 7)` 是 `"GET /notes/7"`。
+
+### 練習 3：`03-api-contract.ts`（加練）
+
+寫 server 之前要先講好約定：有哪些端點，成功時各回哪個狀態碼。這裡把 Todo API 的那張表寫成任何資源名稱都能用的版本。
+
+- **`contractFor(resource)`**：回傳這個資源的五個端點，每個端點有 `method`、`path`、`status`。順序固定是：`POST /<resource>` 回 201、`GET /<resource>` 回 200、`GET /<resource>/:id` 回 200、`PATCH /<resource>/:id` 回 200、`DELETE /<resource>/:id` 回 204。例如 `contractFor("notes")[0]` 是 `{ method: "POST", path: "/notes", status: 201 }`。
+- **`formatContract(endpoints)`**：用 `map` 把每個端點變成一行 `"<method> <path> → <status>"`，回傳這些文字組成的陣列，例如 `"POST /notes → 201"`。
+
 ### 延伸挑戰（加練）
 
 1. 幫一個「書籍借閱」服務設計 API：至少有書（books）與借閱紀錄（loans）兩種資源。寫出端點表，並說明「還書」該用哪個方法、哪個路徑。

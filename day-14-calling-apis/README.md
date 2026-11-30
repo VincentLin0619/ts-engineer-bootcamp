@@ -314,6 +314,33 @@ bun test day-14
 
 還沒作答時，`examples/` 裡的測試會通過，三個練習的測試會失敗，這是正常的。測試會自己啟動假的天氣 API，不需要 `.env`，也不需要網路。卡住超過 15 分鐘再看 `solutions/` 裡的參考解答。看完後把解答關掉，自己重寫一次。
 
+下面用中文列出每個練習檔要你寫什麼。檔案裡的英文註解講的是同一件事，另外附了輸入與輸出的例子。
+
+### 練習 1：`01-build-url.ts`（必修）
+
+三個函式：組出 request 的網址與標頭，再從環境變數讀出 API key。這個練習還不會送出任何 request。
+
+- **`weatherUrl(baseUrl, city)`**：組出查詢一個城市的 `GET /weather` 網址並回傳。用 `new URL("/weather", baseUrl)` 建立，再用 `url.searchParams.set("city", city)` 放進城市。`searchParams` 會幫你編碼，中文、空格、`&`、`=` 都安全；不可以自己把城市接進文字裡。
+- **`authHeaders(key)`**：組出證明身分的標頭並回傳。天氣 API 要的標頭是 `Authorization: Bearer <key>`：先 `new Headers()`，再用 `headers.set("Authorization", ...)` 設定。
+- **`readApiKey(env)`**：從一組環境變數裡讀出 `WEATHER_API_KEY` 並回傳。真的程式會傳入 `Bun.env`，測試傳的是一般的物件。key 不存在或是 `""` 時，丟出 `new Error("找不到 WEATHER_API_KEY，請在專案根目錄的 .env 設定")`。參數的型別照抄就好，`Readonly<...>` 與 `Record<...>` 到 Day 17 會解釋。
+
+### 練習 2：`02-weather-client.ts`（必修）
+
+用 `fetch` 呼叫天氣 API，並處理回來的結果。先讀本課 README 的 API 文件；測試會啟動 `examples/weather-api/server.ts` 的假天氣 API，把它的網址當成 `baseUrl` 傳進來。`ApiError` 與 `errorMessageOf` 已經寫好，不要改。
+
+- **`parseWeather(body)`**：檢查型別是 `unknown` 的回應 body，回傳 `Weather`。body 必須是物件，而且 `city` 是文字、`temperatureC` 是數字、`condition` 是 `"晴"`、`"多雲"` 或 `"雨"`；不符合就丟出 `new Error("回應格式不正確")`。
+- **`getWeather(baseUrl, key, city, timeoutMs)`**：送出 `GET /weather?city=<city>`，帶著標頭 `Authorization: Bearer <key>`。回應沒問題時，把 JSON body 交給 `parseWeather`，回傳它的結果。其他情況這樣處理：
+  - 逾時：把 `signal: AbortSignal.timeout(timeoutMs)` 傳給 `fetch`，等超過 `timeoutMs` 毫秒就放棄。逾時的時候 `fetch` 會丟出名稱是 `"TimeoutError"` 的錯誤，讓它繼續往上丟。
+  - 錯誤的狀態碼：讀 body 之前先檢查 `response.ok`。是 `false` 時讀出 body，丟出 `new ApiError(response.status, errorMessageOf(body))`。錯誤的 body 不一定是 JSON，所以用 `await response.json().catch(() => null)` 讀：純文字的 body 會變成 `null`，`errorMessageOf` 就會給 `"未知的錯誤"`。
+  - 網路錯誤（連不上 server）：同樣讓它繼續往上丟。
+
+### 練習 3：`03-pages-and-retry.ts`（加練）
+
+把每一頁都讀完，並且只在重試可能有用的時候重試。`ApiError` 已經寫好，和練習 2 的一樣，不要改。
+
+- **`listAllCities(baseUrl, key)`**：用 `while` 迴圈一次要一頁：先 `GET /cities?page=1`，再第 2 頁，一直到回應的 `nextPage` 是 `null`。每一頁的回應長得像 `{ "cities": ["台北", ...], "nextPage": 2 }`，把每一頁的城市依序收集起來回傳。每次都要帶標頭 `Authorization: Bearer <key>`；回應不是 ok 時，丟出 `new ApiError(response.status, "讀取城市失敗")`。
+- **`withRetry(task, attempts)`**：執行 `task` 並回傳它的結果，用 `for` 迴圈加 `try`／`catch`。`task` 丟出狀態碼是 429 或任何 5xx 的 `ApiError` 時再執行一次，連第一次在內最多執行 `attempts` 次；其他錯誤重試也修不好，要立刻丟出。每一次都失敗時，丟出最後一次的錯誤。`<T>` 是泛型，意思是「`task` 回傳某個型別 `T`，`withRetry` 也回傳 `T`」，角括號照抄就好，Day 17 會解釋。
+
 ### 延伸挑戰（加練）
 
 1. 呼叫一個真的、不需要 key 的公開 API。例如 Open-Meteo 的天氣 API：`https://api.open-meteo.com/v1/forecast?latitude=25.03&longitude=121.56&current=temperature_2m`。先讀它的文件，再用今天的方法組網址、檢查回應。這題需要網路，所以沒有測試。
