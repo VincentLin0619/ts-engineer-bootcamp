@@ -31,8 +31,3 @@ const safe = new URL("/weather", base);
 safe.searchParams.set("city", "A&B");
 console.log("5. searchParams：", safe.href);
 console.log("   city 是：", safe.searchParams.get("city"));
-
-// 6. Several parameters.
-const cities = new URL("/cities", base);
-cities.searchParams.set("page", String(2));
-console.log("6.", cities.pathname, cities.search);

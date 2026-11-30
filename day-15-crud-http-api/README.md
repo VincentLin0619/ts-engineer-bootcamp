@@ -272,7 +272,7 @@ bun run day-15-crud-http-api/examples/04-todo-api-demo.ts
 6. 「錯誤的 request」有六種情況，每一種都得到 `500 伺服器發生錯誤`。每個 500 的上一行是 server 用 `console.error` 印出的 `[500] ...`，那才是真正的原因：`找不到 id 為 2 的待辦事項`、`標題不可以是空白`、`title 必須是文字`、`done 必須是 true 或 false`、`id 必須是正整數`、`找不到 id 為 99 的待辦事項`。client 看不到這些原因，這就是 Day 16 要解決的事。
 7. 打開 `http-api.ts` 看 `startTodoApi`：每個 handler 都只有三件事，檢查輸入、呼叫 `service`、回傳 `Response`。
 
-主線的測試 [`examples/todo/http-api.test.ts`](examples/todo/http-api.test.ts) 用 `fetch` 對真的 server 送出 request。今天的測試只檢查成功的情況，以及「錯誤目前是 500」這件事。執行 `bun test day-15-crud-http-api/examples/todo` 看看。
+主線的測試 [`examples/todo/http-api.test.ts`](examples/todo/http-api.test.ts) 用 `fetch` 對真的 server 送出 request。今天的測試只檢查成功的情況，以及「錯誤目前是 500」這件事。執行 `bun test day-15-crud-http-api/examples/todo` 看看。輸出裡會夾著幾行 `[500] ...`，那是安全網的 `console.error` 印出的原因，不是測試失敗；最後的 `0 fail` 才是結果。
 
 ## 規範重點
 
@@ -314,7 +314,7 @@ bun test day-15
 
 ### 延伸挑戰（加練）
 
-1. 幫 Todo API 加上 `PUT /todos/:id`：body 必須同時有 `title`、`done`、`priority`，把那一筆整筆換掉。用 `curl` 送兩次一樣的 request，確認結果和送一次相同。
+1. 幫 Todo API 加上 `PUT /todos/:id`：body 必須同時有 `title`、`done`、`priority`，把那一筆整筆換掉。在 `examples/todo/http-api.test.ts` 加一個測試：用 `fetch` 送兩次一樣的 `PUT`，確認結果和送一次相同。
 2. `PATCH /todos/1` 同時送 `title` 與 `done` 時，handler 會依序呼叫兩個 Service 方法。如果第二個失敗，第一個已經存進去了。想一想這個問題該在哪一層解決。
 3. 把 `04-todo-api-demo.ts` 的 `InMemoryTodoRepository` 換成 `JsonFileTodoRepository`（檔案放在 `.data/`），確認 HTTP 層一行都不用改。
 

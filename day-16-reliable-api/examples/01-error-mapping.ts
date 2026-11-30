@@ -1,8 +1,9 @@
 // Run from the project root:
 //   bun run day-16-reliable-api/examples/01-error-mapping.ts
 //
-// Sends the same wrong requests as Day 15's 04-todo-api-demo.ts. Yesterday
-// every one of them got 500. Today toErrorResponse sorts them out.
+// Sends the wrong requests from Day 15's 04-todo-api-demo.ts, plus a few
+// more. Yesterday every one of them got 500. Today toErrorResponse sorts
+// them out.
 import { startTodoApi } from "./todo/http-api.ts";
 import { InMemoryTodoRepository } from "./todo/in-memory-todo-repository.ts";
 import { TodoService } from "./todo/todo-service.ts";

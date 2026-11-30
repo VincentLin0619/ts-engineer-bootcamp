@@ -1,4 +1,4 @@
-// The HTTP layer of the Todo app (Day 15).
+// The HTTP layer of the Todo app (Day 15; errors mapped since Day 16).
 //
 // This file only translates:
 //   request  -> a TodoService call

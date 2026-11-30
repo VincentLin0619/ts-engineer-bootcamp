@@ -32,6 +32,10 @@ export function authHeaders(key: string): Headers {
 //
 // readApiKey({ WEATHER_API_KEY: "abc123" }) -> "abc123"
 // readApiKey({})                            -> throws
+//
+// The parameter type reads: an object whose keys are text and whose values
+// are text or undefined, and which this function will not change. Copy it
+// as it is; Readonly<...> and Record<...> are explained on Day 17.
 export function readApiKey(
   env: Readonly<Record<string, string | undefined>>,
 ): string {

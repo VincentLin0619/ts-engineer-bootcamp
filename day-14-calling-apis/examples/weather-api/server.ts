@@ -20,7 +20,8 @@ export type Weather = {
 
 export type WeatherApiOptions = {
   port: number;
-  // Which keys exist, and which plan each one pays for.
+  // Which keys exist, and which plan each one pays for: an object such as
+  // { "free-key": "free" }. Readonly<Record<...>> is explained on Day 17.
   keys: Readonly<Record<string, Plan>>;
   // Requests allowed per key in any 60 seconds. Default 60.
   rateLimit?: number;

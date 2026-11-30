@@ -68,10 +68,12 @@ export async function getWeather(
     signal: AbortSignal.timeout(timeoutMs),
   });
 
-  // An HTTP error does NOT throw. The status code has to be checked.
-  const body: unknown = await response.json();
+  // An HTTP error does NOT throw. Check the status code before the body.
   if (!response.ok) {
-    throw new ApiError(response.status, errorMessageOf(body));
+    // An error body is not always JSON (a plain-text 500, for example), so
+    // a body that cannot be read counts as "no message".
+    const errorBody: unknown = await response.json().catch(() => null);
+    throw new ApiError(response.status, errorMessageOf(errorBody));
   }
-  return parseWeather(body);
+  return parseWeather(await response.json());
 }

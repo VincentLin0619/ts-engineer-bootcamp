@@ -54,8 +54,11 @@ export function parseWeather(body: unknown): Weather {
 //       signal: AbortSignal.timeout(timeoutMs)
 //     to fetch. On timeout fetch throws an error named "TimeoutError";
 //     let it go through.
-//   - When response.ok is false, read the JSON body and
-//       throw new ApiError(response.status, errorMessageOf(body))
+//   - Check response.ok BEFORE reading the body. When it is false, read the
+//     body and throw new ApiError(response.status, errorMessageOf(body)).
+//     An error body is not always JSON: read it with
+//       await response.json().catch(() => null)
+//     so a plain-text body becomes null, and errorMessageOf gives "未知的錯誤".
 //   - Otherwise return parseWeather(the JSON body).
 // Network errors (the server cannot be reached) also just go through.
 //
