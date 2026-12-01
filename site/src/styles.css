@@ -31,7 +31,9 @@
   --shade: color-mix(in srgb, #575279 30%, transparent);
 
   --font-text:
-    "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    "Chiron Hei HK", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-heading:
+    "Chiron Sung HK", "Songti TC", "Noto Serif TC", "PMingLiU", serif;
   --font-code:
     "Fira Mono", "Noto Sans Mono CJK TC", ui-monospace, "SF Mono", Menlo,
     monospace;
@@ -148,6 +150,16 @@ body {
   line-height: 1.8;
   font-feature-settings: "palt" 0;
   text-rendering: optimizeLegibility;
+}
+
+/* Headings use the serif face; body text stays in the sans face. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
 }
 
 /* Graph-paper dots and a fine grain over the lights at the top of the
