@@ -401,7 +401,7 @@ export function csLessonPage(
     formatCsWhen(lesson.when),
     lesson.minutes ? `約 ${lesson.minutes} 分鐘` : "",
   ].filter((fact) => fact !== "");
-  const body = `<main id="main" class="doc">
+  const body = `<main id="main" class="doc cs-lesson">
   <p class="crumb"><a href="${base}cs/">電腦科學</a></p>
   <h1><span class="visually-hidden">${lesson.code}：</span>${escapeHtml(lesson.title)}</h1>
   <ul class="facts"><li>${lesson.code}</li>${facts.map((fact) => `<li>${escapeHtml(fact)}</li>`).join("")}</ul>

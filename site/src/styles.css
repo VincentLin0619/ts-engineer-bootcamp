@@ -1441,6 +1441,11 @@ svg {
   color: var(--muted);
 }
 
+/* A computer science lesson starts with plain text, not a heading. */
+.cs-lesson > .lesson-source {
+  margin-bottom: 1.75rem;
+}
+
 /* On a day page: computer science lessons to read before or after it. */
 .cs-note {
   max-width: var(--measure);
