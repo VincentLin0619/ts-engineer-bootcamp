@@ -167,6 +167,22 @@
 - **陣列（array）**：排成一列的多個值，像工作檯上連在一起、有編號的一排格子，型別寫成 `string[]`。首次出現：[Day 02](day-02-type-system/README.md)
 - **索引（index）**：陣列裡每一格的編號，從 0 開始。首次出現：[Day 02](day-02-type-system/README.md)
 - **元素（element）**：陣列裡放在某一格的值。首次出現：[Day 02](day-02-type-system/README.md)
+- **交集（intersection）**：只留兩個型別都允許的值；沒有共同的值時，交集是 `never`。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **never**：一個值都不允許的型別，像一份空名單；它可以放進任何型別。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **可指派（assignable）**：型別 A 允許的每個值都在型別 B 裡，A 的值就能放進需要 B 的地方。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **型別標籤（type tag）**：值在執行時帶著的「我是哪一種值」的記號，`typeof` 讀的就是它。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **隱含轉型（implicit coercion）**：型別不合時，語言自己偷偷把值換成別的型別再算，例如 JavaScript 的 `"5" * 2` 得到 10。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **弱型別（weak typing）**：常常自己偷偷轉型、不報錯的語言特性，例如 JavaScript。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **強型別（strong typing）**：型別不合就報錯、不偷偷轉型的語言特性，例如 Python、Rust。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **型別放寬（widening）**：推論時把型別放大，例如 `let level = "high"` 推論成 `string`，而不是 `"high"`。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **子型別（subtype）**：允許的值整份都包含在另一個型別裡的型別，例如 `"high"` 是 `string` 的子型別；子型別的值放得進父型別的地方。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **父型別（supertype）**：包含另一個型別所有值的型別，例如 `string` 是 `"high"` 的父型別。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **結構型別（structural typing）**：只看形狀（有哪些屬性、型別對不對）判斷放不放得進去，不看名字。TypeScript 是這一派。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **鴨子型別（duck typing）**：「走起來像鴨子、叫起來像鴨子，就是鴨子」：執行時只看值有沒有需要的屬性和方法。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **名目型別（nominal typing）**：看名字判斷型別，要明寫遵守哪個介面；形狀一樣、名字不同也不能互換。Java、Rust 是這一派。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **健全（sound）**：型別系統保證「通過檢查的程式，執行時不會出現型別錯誤」。TypeScript 刻意不追求健全。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **共變（covariance）**：子型別的陣列也被當成父型別陣列的子型別，例如 `Dog[]` 可以當 `Animal[]`；寫入時可能出錯。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **index signature**：`{ [key: string]: unknown }` 這種寫法，描述「屬性名稱可以是任何文字」的物件。首次出現：[CS 14](cs/14-type-systems/README.md)
 
 ## 流程控制與函式
 
