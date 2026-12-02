@@ -161,7 +161,7 @@ flowchart TD
 
 還有一個重要的差別：用完的記憶體由誰收拾？回到廚房：工作檯（記憶體）用久了會堆滿用過的碗。
 
-- JavaScript 和 TypeScript 有一位**垃圾回收（garbage collection）**清潔員，每隔一段時間巡一次工作檯，把沒人再用的東西清掉。很方便，但清潔的時候廚師得稍微停一下。
+- JavaScript 和 TypeScript 有一位**垃圾回收**（garbage collection）清潔員，每隔一段時間巡一次工作檯，把沒人再用的東西清掉。很方便，但清潔的時候廚師得稍微停一下。
 - Rust 沒有清潔員。它的編譯器在執行之前就檢查規則，確保每一塊記憶體在不再需要的時候自動被清掉。所以 Rust 又快又省記憶體，代價是寫程式時要遵守這些規則。CS 17 和 Rust 課會詳細講。
 
 |              | JavaScript         | TypeScript                     | Rust                                           |
