@@ -21,5 +21,10 @@
     "noImplicitOverride": true,
     "noImplicitReturns": true
   },
-  "include": ["day-*/**/*.ts", "leetcode/**/*.ts", "support/**/*.ts"]
+  "include": [
+    "day-*/**/*.ts",
+    "cs/**/*.ts",
+    "leetcode/**/*.ts",
+    "support/**/*.ts"
+  ]
 }

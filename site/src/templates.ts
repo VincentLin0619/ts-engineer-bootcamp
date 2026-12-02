@@ -1,7 +1,7 @@
 // HTML templates for every page type. Paths are relative so the site works
 // both under GitHub Pages (/ts-engineer-bootcamp/) and the local preview.
 
-import { type CsLessonInfo, formatCsWhen } from "./cs-track.ts";
+import { type CsLessonInfo, csNextStep, formatCsWhen } from "./cs-track.ts";
 import { escapeHtml } from "./highlight.ts";
 import type { Heading } from "./markdown.ts";
 
@@ -384,17 +384,29 @@ export function csLessonPage(
   lessons: CsLessonInfo[],
   lesson: CsLessonInfo,
   html: string,
+  days: readonly DayInfo[],
 ): string {
   const depth = 2;
   const base = rel(depth);
   const index = lessons.findIndex((item) => item.slug === lesson.slug);
   const prev = lessons[index - 1];
-  const next = lessons[index + 1];
   const back = (side: "prev" | "next"): string =>
     `<a class="pager-${side}" href="${base}cs/"><span>回到</span>電腦科學</a>`;
+  // The next lesson only when it is read at the same time; else the main line.
+  const step = csNextStep(lessons, lesson);
+  const day =
+    step?.kind === "day"
+      ? days.find((item) => item.number === step.day)
+      : undefined;
+  const nextLink =
+    step?.kind === "lesson"
+      ? `<a class="pager-next" href="${base}cs/${step.lesson.slug}/"><span>下一課</span>${step.lesson.code}：${escapeHtml(step.lesson.title)}</a>`
+      : day
+        ? `<a class="pager-next" href="${base}${day.slug}/"><span>接著讀</span>Day ${day.label}：${escapeHtml(day.title)}</a>`
+        : back("next");
   const pager = `<nav class="pager" aria-label="上一課與下一課">
     ${prev ? `<a class="pager-prev" href="${base}cs/${prev.slug}/"><span>上一課</span>${prev.code}：${escapeHtml(prev.title)}</a>` : back("prev")}
-    ${next ? `<a class="pager-next" href="${base}cs/${next.slug}/"><span>下一課</span>${next.code}：${escapeHtml(next.title)}</a>` : back("next")}
+    ${nextLink}
   </nav>`;
   const facts = [
     lesson.chapter,

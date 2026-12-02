@@ -6,7 +6,7 @@ import { posix } from "node:path";
 
 /** Exercise files the editor may open and save. Tests and solutions are excluded. */
 const EXERCISE_PATH =
-  /^(day-\d{2}-[a-z0-9-]+|leetcode\/\d{4}-[a-z0-9-]+)\/exercises\/[a-z0-9-]+\.ts$/;
+  /^(day-\d{2}-[a-z0-9-]+|cs\/\d{2}-[a-z0-9-]+|leetcode\/\d{4}-[a-z0-9-]+)\/exercises\/[a-z0-9-]+\.ts$/;
 
 export const MAX_FILE_BYTES = 256 * 1024;
 

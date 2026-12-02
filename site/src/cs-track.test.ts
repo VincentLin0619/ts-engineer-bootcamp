@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   type CsLessonInfo,
   csLessonsForDay,
+  csNextStep,
   formatCsWhen,
   parseCsHeading,
   parseCsLead,
@@ -101,5 +102,50 @@ describe("formatCsWhen", () => {
     expect(formatCsWhen({ kind: "before", day: 1 })).toBe("Day 01 之前");
     expect(formatCsWhen({ kind: "after", day: 12 })).toBe("Day 12 之後");
     expect(formatCsWhen(undefined)).toBe("");
+  });
+});
+
+describe("csNextStep", () => {
+  const lessons = [
+    lesson(5, { kind: "before", day: 1 }),
+    lesson(6, { kind: "before", day: 1 }),
+    lesson(7, { kind: "after", day: 4 }),
+    lesson(8, { kind: "after", day: 4 }),
+    lesson(9, { kind: "after", day: 4 }),
+    lesson(10, { kind: "after", day: 5 }),
+  ];
+  const at = (number: number): CsLessonInfo => {
+    const found = lessons.find((item) => item.number === number);
+    if (!found) throw new Error(`no lesson ${number}`);
+    return found;
+  };
+
+  test("goes to the next lesson read at the same time", () => {
+    expect(csNextStep(lessons, at(5))).toEqual({
+      kind: "lesson",
+      lesson: at(6),
+    });
+    expect(csNextStep(lessons, at(7))).toEqual({
+      kind: "lesson",
+      lesson: at(8),
+    });
+  });
+
+  test("the last lesson before a day leads to that day", () => {
+    expect(csNextStep(lessons, at(6))).toEqual({ kind: "day", day: 1 });
+  });
+
+  test("the last lesson after a day leads to the following day", () => {
+    expect(csNextStep(lessons, at(9))).toEqual({ kind: "day", day: 5 });
+    expect(csNextStep(lessons, at(10))).toEqual({ kind: "day", day: 6 });
+  });
+
+  test("a lesson without timing goes to the next lesson, if any", () => {
+    const loose = [lesson(1, undefined), lesson(2, undefined)];
+    expect(csNextStep(loose, lesson(1, undefined))).toEqual({
+      kind: "lesson",
+      lesson: lesson(2, undefined),
+    });
+    expect(csNextStep(loose, lesson(2, undefined))).toBeUndefined();
   });
 });
