@@ -563,16 +563,24 @@ function draw(spec: ActorSpec, g: SVGGElement): void {
         const y = dy - 10 * (uy * Math.cos(turn) + ux * Math.sin(turn));
         return `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`;
       };
-      // The side away from the line: up for a level arrow, left for upright.
-      let nx = -uy;
-      let ny = ux;
-      if (ny > 0 || (ny === 0 && nx > 0)) {
-        nx = -nx;
-        ny = -ny;
-      }
-      const anchor = Math.abs(ux) >= Math.abs(uy) ? "middle" : "end";
+      // The label sits off the line on one side: above a level arrow and
+      // left of an upright one unless the scene picks a side.
+      const level = Math.abs(ux) >= Math.abs(uy);
+      const side = spec.side ?? (level ? "above" : "left");
+      const offset = {
+        above: [0, -1],
+        below: [0, 1],
+        left: [-1, 0],
+        right: [1, 0],
+      }[side];
+      const nx = offset[0] ?? 0;
+      const ny = offset[1] ?? 0;
+      const anchor = nx < 0 ? "end" : nx > 0 ? "start" : "middle";
       g.append(
-        svg("path", { class: "s-arrow", d: `M0 0 L${dx} ${dy}` }),
+        svg("path", {
+          class: spec.dashed ? "s-arrow s-dashed" : "s-arrow",
+          d: `M0 0 L${dx} ${dy}`,
+        }),
         svg("path", {
           class: "s-arrow",
           d: `M${head(0.5)} L${dx} ${dy} L${head(-0.5)}`,

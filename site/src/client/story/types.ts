@@ -76,7 +76,15 @@ export type ActorSpec = ActorBase &
     | { kind: "box"; w: number; icon: StoryIcon } // slot: t
     | { kind: "cell"; w?: number } // slots: v (value), i (index below)
     | { kind: "node"; r?: number } // slot: t
-    | { kind: "arrow"; dx: number; dy: number } // slot: t (beside the middle)
+    | {
+        kind: "arrow";
+        dx: number;
+        dy: number;
+        /** Where the label sits. Default: above a level arrow, left of an upright one. */
+        side?: "above" | "below" | "left" | "right";
+        /** A dashed line: a return value, or "implements" (as in the diagrams). */
+        dashed?: boolean;
+      } // slot: t (beside the middle)
     | {
         kind: "label";
         size?: number;

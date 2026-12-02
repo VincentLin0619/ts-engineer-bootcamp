@@ -3803,6 +3803,20 @@ pre.mermaid g.node.shapeStore > path {
   --tint: var(--love);
 }
 
+/* A tone also thickens the outline and deepens the fill, so it shows even
+   on an actor whose own colour is already that hue (a node is iris). */
+.story-svg
+  .sa:is([data-tone="active"], [data-tone="ok"], [data-tone="error"])
+  :is(.s-line, .s-fill, .s-paper, .s-term) {
+  stroke-width: 3;
+}
+
+.story-svg
+  .sa:is([data-tone="active"], [data-tone="ok"], [data-tone="error"])
+  .s-fill {
+  fill: color-mix(in srgb, var(--tint) 30%, var(--surface));
+}
+
 .story-svg .sb {
   transition: opacity var(--dur) var(--ease-enter);
 }
@@ -3940,6 +3954,10 @@ pre.mermaid g.node.shapeStore > path {
 
 .story-svg .sa[data-tone="active"] .s-arrow {
   stroke: var(--iris);
+}
+
+.story-svg .s-arrow.s-dashed {
+  stroke-dasharray: 6 5;
 }
 
 /* Wires use the diagram cards' flowing dots; they march while active. */
