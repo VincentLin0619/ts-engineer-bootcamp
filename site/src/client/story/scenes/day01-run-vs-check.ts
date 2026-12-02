@@ -151,14 +151,14 @@ const scene: StoryScene = {
     },
     {
       caption:
-        "它列出錯在哪裡：`(13,1)` 是第 13 行第 1 個字，`TS2322` 是錯誤代碼。",
+        "它列出錯在哪裡：`TS2322` 是錯誤代碼，`:13:1` 是第 13 行第 1 個字。",
       changes: [
         { actor: "lens", opacity: 0 },
         {
           actor: "term",
           text: {
-            l2: { text: "04-type-errors.ts(13,1):", tone: "error" },
-            l3: { text: "error TS2322", tone: "error" },
+            l2: { text: "error: TS2322", tone: "error" },
+            l3: { text: "at 04-type-errors.ts:13:1", tone: "error" },
           },
         },
         {
