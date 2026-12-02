@@ -340,6 +340,7 @@
 - **號誌（semaphore）**：Dijkstra 提出的同步工具：一個計數器加上「拿」和「還」兩個動作；只有 0 和 1 兩種值時就是一把鎖。首次出現：[CS 18](cs/18-concurrency/README.md)
 
 ## 資料庫
+
 - **全表掃描（full table scan）**：資料庫沒有索引可用時，從資料表的第一列看到最後一列，一列一列檢查條件，O(n)。首次出現：[CS 19](cs/19-how-databases-work/README.md)
 - **查詢規劃器（query planner）**：資料庫裡負責替一句 SQL 挑做法的部分，挑出來的做法叫查詢計畫，用 `EXPLAIN QUERY PLAN` 可以看到。首次出現：[CS 19](cs/19-how-databases-work/README.md)
 - **資料庫索引（database index）**：把某一欄的值另外排好存一份，記著每個值在哪一列，像書最後面的索引頁；查詢變快，但寫入變慢、占空間。首次出現：[CS 19](cs/19-how-databases-work/README.md)
@@ -352,6 +353,7 @@
 - **隔離等級（isolation level）**：同時進行的交易彼此隔開的嚴格程度，由寬鬆到嚴格有 Read Uncommitted、Read Committed、Repeatable Read、Serializable 四種。首次出現：[CS 19](cs/19-how-databases-work/README.md)
 
 ## 網路
+
 - **分層（layering）**：把網路傳送切成幾層，每一層只管自己的事，往下一層時在外面再包一層信封。首次出現：[CS 20](cs/20-networking/README.md)
 - **握手（handshake）**：正式傳資料之前，雙方先來回確認、講好規則的那幾個訊息。首次出現：[CS 20](cs/20-networking/README.md)
 - **IP 位址（IP address）**：網路上每台電腦的地址，例如 `172.66.147.243`。首次出現：[CS 20](cs/20-networking/README.md)

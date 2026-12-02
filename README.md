@@ -94,8 +94,9 @@ bun install
 | ☐    | [CS 16](cs/16-trees-and-graphs/README.md)          | 樹與圖         | Day 10 之後 |
 | ☐    | [CS 17](cs/17-memory-management/README.md)         | 記憶體管理     | Day 11 之後 |
 | ☐    | [CS 18](cs/18-concurrency/README.md)               | 並行           | Day 11 之後 |
-
-CS 19–21（資料庫、網路、代數資料型別）會在你讀到對應的那一天之前陸續加入，清單見 [`cs/`](cs/README.md)。
+| ☐    | [CS 19](cs/19-how-databases-work/README.md)        | 資料庫原理     | Day 12 之後 |
+| ☐    | [CS 20](cs/20-networking/README.md)                | 網路           | Day 13 之後 |
+| ☐    | [CS 21](cs/21-algebraic-data-types/README.md)      | 代數資料型別   | Day 17 之後 |
 
 ```bash
 bun test cs/07   # 檢查某一課的練習

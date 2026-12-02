@@ -83,7 +83,7 @@ export function twoSum(nums: readonly number[], target: number): number[] {
 
 - **先查再記**。如果先 `set` 再 `get`，遇到 `nums = [6, 1]`、`target = 12`，6 會在 Map 裡找到自己，回傳錯誤的 `[0, 0]`。
 - 找到時回傳 `[j, i]`：`j` 是之前記下的位置，一定比現在的 `i` 小，所以小的位置自然在前面。
-- 判斷要寫 `j !== undefined`，不能寫 `if (j)`。位置 0 也是合法的答案，但 `0` 放在 `if` 裡會被當成「不成立」。
+- 判斷要寫 `j !== undefined`，不能寫 `if (j)`。位置 0 也是合法的答案，但 `0` 放在 `if` 裡會被當成「不成立」。把「有」和「沒有」在型別上分開，就不會踩到這個坑，見電腦科學副線 [CS 21 — 代數資料型別](../../cs/21-algebraic-data-types/README.md)的 `Option`。
 
 > ▶ 動畫演示：[一邊往右走，一邊問 Map「需要的另一半出現過嗎？」](https://vincentlin0619.github.io/ts-engineer-bootcamp/leetcode/0001-two-sum/#anim-leetcode-0001-two-sum)
 
