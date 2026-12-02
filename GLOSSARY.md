@@ -72,3 +72,22 @@
 - **絕對路徑（absolute path）**：從根目錄開始寫的路徑。不管現在在哪裡，都指向同一個檔案。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
 - **相對路徑（relative path）**：從目前所在的資料夾開始算的路徑。`.` 是這一層，`..` 是上一層。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
 - **副檔名（file extension）**：檔名最後的 `.txt`、`.md`、`.ts`，說明這是哪一種檔案。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+
+## 程式語言
+
+- **程式語言（programming language）**：人用來寫程式的語言，有嚴格的寫法規則，最後會被翻譯成 CPU 的指令。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **機器碼（machine code）**：CPU 直接看得懂的指令，是一串 0 和 1。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **指令集（instruction set）**：一種 CPU 看得懂的全部指令。不同的 CPU 指令集不同，例如 x86-64 和 ARM。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **組合語言（assembly language）**：替每個機器碼指令取一個英文短名稱的寫法，一行對應一個指令。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **高階語言（high-level language）**：接近人類寫法、不用管暫存器和位址的程式語言，例如 TypeScript、Rust。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **原始碼（source code）**：人用程式語言寫出來的程式文字。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **編譯（compile）**：在執行之前，把整份原始碼翻譯成機器碼。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **編譯器（compiler）**：負責編譯的程式。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **直譯（interpret）**：執行時讀一句、翻一句、做一句。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **直譯器（interpreter）**：負責直譯的程式。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **即時編譯（just-in-time compilation，JIT）**：一邊執行，一邊把常用的部分編譯成機器碼，兼顧開始得快和跑得快。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **動態型別（dynamic typing）**：程式跑到那一行才檢查型別，例如 JavaScript。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **靜態型別（static typing）**：執行之前就檢查整份程式的型別，例如 TypeScript、Rust。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **NaN（Not a Number）**：JavaScript 算不出數字時得到的特殊值，意思是「不是數字」。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **執行環境（runtime）**：讓程式跑起來需要的那套軟體，例如讓 JavaScript 在瀏覽器以外執行的 Bun。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **垃圾回收（garbage collection）**：執行環境每隔一段時間自動清掉沒人再用的記憶體。JavaScript 有，Rust 沒有。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
