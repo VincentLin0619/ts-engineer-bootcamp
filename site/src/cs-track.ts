@@ -70,3 +70,26 @@ export function formatCsWhen(when: CsWhen | undefined): string {
   const day = String(when.day).padStart(2, "0");
   return `Day ${day} ${when.kind === "before" ? "之前" : "之後"}`;
 }
+
+/** Where a lesson's "next" link should lead. */
+export type CsNextStep =
+  { kind: "lesson"; lesson: CsLessonInfo } | { kind: "day"; day: number };
+
+/**
+ * The next lesson when it is read at the same point of the TypeScript
+ * course; otherwise back to the main line: the day a "before" lesson
+ * prepares for, or the day after an "after" lesson. This keeps the last
+ * week 0 lesson from pointing at a lesson meant for after Day 04.
+ */
+export function csNextStep(
+  lessons: CsLessonInfo[],
+  lesson: CsLessonInfo,
+): CsNextStep | undefined {
+  const sorted = [...lessons].sort((a, b) => a.number - b.number);
+  const next = sorted.find((item) => item.number > lesson.number);
+  const { when } = lesson;
+  if (!when) return next ? { kind: "lesson", lesson: next } : undefined;
+  if (next?.when?.kind === when.kind && next.when.day === when.day)
+    return { kind: "lesson", lesson: next };
+  return { kind: "day", day: when.kind === "before" ? when.day : when.day + 1 };
+}

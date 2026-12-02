@@ -290,7 +290,7 @@ async function build(): Promise<void> {
     track(`cs/${lesson.slug}`, doc.animations);
     await writePage(
       `cs/${lesson.slug}`,
-      csLessonPage(csLessons, lesson, doc.html),
+      csLessonPage(csLessons, lesson, doc.html, days),
     );
   }
 
