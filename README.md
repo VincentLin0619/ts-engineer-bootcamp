@@ -1,6 +1,6 @@
 # TypeScript 工程師基礎課程
 
-三週（17 天）、每天 1–3 小時的軟體工程入門課程。從「只會寫簡單的 todolist」出發，學會三件事：
+從零開始的軟體工程入門課程。先用一週認識電腦怎麼運作（電腦科學第 0 週，不用寫程式），再用三週（17 天）、每天 1–3 小時，學會三件事：
 
 1. **CRUD 與 API**：資料的新增、讀取、更新、刪除，從記憶體、檔案、資料庫一路做到 HTTP API，也學會呼叫別人的 API。
 2. **物件導向**：類別、封裝、介面、多型、繼承與組合、分層架構。
@@ -25,6 +25,18 @@ bun install
 ## 課綱
 
 整個課程圍繞同一個 Todo App。它從 Day 05 的幾個函式開始，每天多學一個觀念就演進一步，最後成為有資料庫、有 HTTP API 的分層架構程式。
+
+### 第 0 週：電腦科學基礎（Day 01 之前）
+
+還沒寫過程式的話，先讀這幾課。不用寫程式，每課 40–50 分鐘。
+
+| 完成 | 課                                                 | 主題               |
+| ---- | -------------------------------------------------- | ------------------ |
+| ☐    | [CS 00](cs/00-where-computers-come-from/README.md) | 電腦從哪裡來       |
+| ☐    | [CS 01](cs/01-zeros-and-ones/README.md)            | 0 與 1             |
+| ☐    | [CS 02](cs/02-numbers-and-text/README.md)          | 數字與文字在電腦裡 |
+
+第 0 週其餘的課（布林邏輯、電腦怎麼執行程式、程式語言是什麼、工程師的工具）會陸續加入。
 
 ### 第 1 週：TypeScript 基礎與第一版 CRUD
 
@@ -59,6 +71,10 @@ bun install
 | ☐    | [17](day-17-ts-conventions-2-capstone/README.md) | TypeScript 設計規範（二）＋總複習 | 成果驗收               |
 
 完成一天就把該列的 ☐ 改成 ☑。網站首頁的課綱也可以勾選，進度只存在你的瀏覽器裡。
+
+### 電腦科學副線
+
+讀完某幾天的 TypeScript 課之後，接著讀對應的電腦科學課：演算法與複雜度、資料結構、程式語言原理、記憶體、並行、資料庫、網路。每一課都附「面試會怎麼問」，也說明這個觀念到了 Rust 會變成什麼。副線的課會陸續加入，清單見 [`cs/`](cs/README.md)；課文裡的名詞都收在[名詞表](GLOSSARY.md)。
 
 ### LeetCode 副線
 
@@ -139,6 +155,9 @@ bun run study
 | 檔案                                                                     | 用途                                         |
 | ------------------------------------------------------------------------ | -------------------------------------------- |
 | [`ROADMAP.md`](ROADMAP.md)                                               | 三週之後的學習路線                           |
+| [`cs/`](cs/README.md)                                                    | 電腦科學第 0 週與副線                        |
+| [`GLOSSARY.md`](GLOSSARY.md)                                             | 名詞表                                       |
+| [`docs/cs-authoring-guide.md`](docs/cs-authoring-guide.md)               | 電腦科學副線的撰寫規範                       |
 | [`leetcode/`](leetcode/README.md)                                        | LeetCode 副線的十道題目                      |
 | [`docs/lesson-authoring-guide.md`](docs/lesson-authoring-guide.md)       | 課程撰寫規範，新增課程時使用                 |
 | [`docs/animation-authoring-guide.md`](docs/animation-authoring-guide.md) | 網站動畫的撰寫規範                           |

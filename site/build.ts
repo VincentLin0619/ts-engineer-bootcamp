@@ -3,16 +3,24 @@
 //   bun site/build.ts                 build everything
 //   bun site/build.ts --registry-only only regenerate the scene registry
 //
-// Lessons are read from the day-* folders, LeetCode problems from
-// leetcode/NNNN-slug folders. Every animation referenced by a page is
+// Lessons are read from the day-* folders, computer science lessons from
+// cs/NN-slug folders, LeetCode problems from leetcode/NNNN-slug folders. Every animation referenced by a page is
 // checked with validateScene before anything is written.
 
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { validateScene } from "./src/client/player/snapshots.ts";
 import type { Scene } from "./src/client/player/types.ts";
+import {
+  type CsLessonInfo,
+  csLessonsForDay,
+  parseCsHeading,
+  parseCsLead,
+} from "./src/cs-track.ts";
 import { renderMarkdown, stripTags } from "./src/markdown.ts";
 import {
+  csIndexPage,
+  csLessonPage,
   type DayInfo,
   docPage,
   homePage,
@@ -130,6 +138,36 @@ async function discoverDays(): Promise<DayInfo[]> {
   return days;
 }
 
+async function discoverCsLessons(): Promise<CsLessonInfo[]> {
+  const dir = join(ROOT, "cs");
+  let folders: string[] = [];
+  try {
+    folders = (await readdir(dir))
+      .filter((name) => /^\d{2}-[a-z0-9-]+$/.test(name))
+      .sort();
+  } catch {
+    return [];
+  }
+  const lessons: CsLessonInfo[] = [];
+  for (const name of folders) {
+    const source = await readText(join(dir, name, "README.md"));
+    const heading = parseCsHeading(source);
+    if (!heading)
+      throw new Error(`cs/${name}/README.md 的第一行要是「# CS NN — 主題」`);
+    const lead = /^# .+\n\n> (.+)$/m.exec(source)?.[1];
+    lessons.push({
+      folder: `cs/${name}`,
+      slug: name,
+      code: `CS ${String(heading.number).padStart(2, "0")}`,
+      number: heading.number,
+      title: heading.title,
+      lead,
+      ...parseCsLead(lead),
+    });
+  }
+  return lessons.sort((a, b) => a.number - b.number);
+}
+
 async function discoverProblems(): Promise<ProblemInfo[]> {
   const dir = join(ROOT, "leetcode");
   let folders: string[] = [];
@@ -186,11 +224,16 @@ async function build(): Promise<void> {
 
   const days = await discoverDays();
   const problems = await discoverProblems();
+  const csLessons = await discoverCsLessons();
 
   const pageFor = (repoPath: string): string | undefined => {
     const clean = repoPath.replace(/\/README\.md$/, "").replace(/\/$/, "");
     if (clean === "README.md" || clean === "" || clean === ".") return "";
     if (clean === "ROADMAP.md") return "roadmap/";
+    if (clean === "GLOSSARY.md") return "glossary/";
+    if (clean === "cs") return "cs/";
+    const lesson = csLessons.find((item) => item.folder === clean);
+    if (lesson) return `cs/${lesson.slug}/`;
     const day = days.find((item) => item.folder === clean);
     if (day) return `${day.slug}/`;
     if (clean === "leetcode") return "leetcode/";
@@ -226,7 +269,39 @@ async function build(): Promise<void> {
       linkContext(sourcePath, 1),
     );
     track(day.slug, doc.animations);
-    await writePage(day.slug, lessonPage(days, day, doc.html, doc.headings));
+    await writePage(
+      day.slug,
+      lessonPage(
+        days,
+        day,
+        doc.html,
+        doc.headings,
+        csLessonsForDay(csLessons, day.number),
+      ),
+    );
+  }
+
+  for (const lesson of csLessons) {
+    const sourcePath = `${lesson.folder}/README.md`;
+    const doc = renderMarkdown(
+      await readText(join(ROOT, sourcePath)),
+      linkContext(sourcePath, 2),
+    );
+    track(`cs/${lesson.slug}`, doc.animations);
+    await writePage(
+      `cs/${lesson.slug}`,
+      csLessonPage(csLessons, lesson, doc.html),
+    );
+  }
+
+  const csReadme = join(ROOT, "cs/README.md");
+  if (await Bun.file(csReadme).exists()) {
+    const doc = renderMarkdown(
+      await readText(csReadme),
+      linkContext("cs/README.md", 1),
+    );
+    track("cs", doc.animations);
+    await writePage("cs", csIndexPage(doc.html, doc.title, csLessons));
   }
 
   for (const problem of problems) {
@@ -270,8 +345,28 @@ async function build(): Promise<void> {
     }),
   );
 
+  const glossaryPath = join(ROOT, "GLOSSARY.md");
+  if (await Bun.file(glossaryPath).exists()) {
+    const glossary = renderMarkdown(
+      await readText(glossaryPath),
+      linkContext("GLOSSARY.md", 1),
+    );
+    await writePage(
+      "glossary",
+      docPage({
+        title: glossary.title,
+        html: glossary.html,
+        depth: 1,
+        page: "glossary",
+      }),
+    );
+  }
+
   track("home", ["day03-count-done"]);
-  await Bun.write(join(DIST, "index.html"), homePage(days, problems));
+  await Bun.write(
+    join(DIST, "index.html"),
+    homePage(days, problems, csLessons),
+  );
   await Bun.write(
     join(DIST, "404.html"),
     docPage({
@@ -310,7 +405,7 @@ async function build(): Promise<void> {
   );
   await Bun.write(join(DIST, ".nojekyll"), "");
 
-  const pages = days.length + problems.length + 4;
+  const pages = days.length + problems.length + csLessons.length + 6;
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   console.log(
     `網站建置完成：${pages} 頁、${scenes.size} 個動畫（${used.size} 個有頁面使用），${seconds} 秒，輸出在 ${basename(SITE_DIR)}/dist`,

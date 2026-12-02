@@ -4,12 +4,15 @@
 
 ## 1. 學員設定
 
-- 起點：只寫得出很簡單的 todolist，沒有系統性學過程式。
+- 起點：完全沒寫過程式，也沒有軟體背景。開始 Day 01 之前先讀電腦科學第 0 週（`cs/`，規範見 [`cs-authoring-guide.md`](cs-authoring-guide.md)），第 0 週教過的東西見第 9 節。
+- 學電腦科學與這門課的目的：之後學 Rust 比較輕鬆，也幫助找工作。
 - 三週目標：懂 CRUD、物件導向、TypeScript 設計規範。
 - 每天 1–3 小時：「必修」約 60 分鐘，「加練」補到 3 小時。
 - 每課必備三件事：範例程式、運作圖解、逐步解說。
 
-寫每一句話之前先問：一個只學過前幾天內容的人看得懂嗎？
+寫每一句話之前先問：一個只讀過第 0 週與前幾天內容、之前完全沒寫過程式的人看得懂嗎？
+
+Day 01–03 寫於這個設定之前，會依第 5 節的白話規則改寫。
 
 ## 2. 每課資料夾結構
 
@@ -55,7 +58,9 @@ Day 05 之後，在「觀念說明」之前加一個 `## 今天的 Todo 進度` 
 - 繁體中文，台灣用語，語氣專業、精簡、直接。一次只講一個觀念。
 - 術語對照：變數、型別、函式、參數、回傳值、陣列、物件、屬性、方法、類別、實例、建構子、介面、繼承、封裝、多型、泛型、模組、例外處理、資料庫、專案。
 - 技術名詞保留英文：API、CRUD、JSON、SQL、HTTP、REST、Promise、`async`/`await`、Repository、Service，以及所有程式裡的關鍵字與識別字。
-- 術語第一次出現時附上英文，例如「型別推論（type inference）」。
+- 白話優先：新名詞第一次出現時，先用一句白話或生活比喻說它是什麼、用來做什麼，再給正式名稱與英文。例如「電腦裡負責照著指令做計算的晶片，叫做 CPU（中央處理器，central processing unit）」、「型別推論（type inference）」。
+- 一句話只講一件事；能用日常用語就不用術語；不寫「顯然」「很簡單」。
+- 新名詞同時加進根目錄的 `GLOSSARY.md`，格式見 [`cs-authoring-guide.md`](cs-authoring-guide.md) 第 7 節。
 - 不使用還沒教過的觀念。非用不可時明講「先照抄，Day NN 會解釋」。各天已教內容見第 9 節。
 
 ## 6. 程式規範
@@ -349,25 +354,26 @@ type Result<TValue, TError> =
 
 寫第 N 天時，只能假設學員會第 1 到 N−1 天的內容。
 
-| Day | 教完之後學員會的東西                                                                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 01  | `console.log`、`const`／`let`、`string`／`number`／`boolean`、樣板字串、`typeof`、`Number()`／`String()`、讀型別錯誤                                   |
-| 02  | 物件型別、陣列型別與索引、`.length`、`type`、`interface`、選用屬性、union、literal type、`undefined`／`null`、最基本的 `if` 型別縮小                   |
-| 03  | `if`／`else`、比較與邏輯運算、三元運算、`switch`、`for`／`for...of`／`while`、`push`、函式宣告與箭頭函式、參數與回傳型別、預設參數、作用域、call stack |
-| 04  | `map`／`filter`／`find`／`some`／`every`／`reduce`、展開與解構、值與參考、不可變更新、`readonly`                                                       |
-| 05  | CRUD 的定義、用函式操作記憶體中的陣列、產生 `id`、`prompt()` 互動                                                                                      |
-| 06  | `export`／`import`／`import type`、檔案拆分、`throw`、`try`／`catch`、`unknown` 的錯誤物件、`bun:test`                                                 |
-| 07  | strict 各選項、命名規範、`any` 與 `unknown`、`as const`、Biome、`bun fmt`                                                                              |
-| 08  | `class`、建構子、屬性與方法、`this`、`#` 私有成員、getter、`static`                                                                                    |
-| 09  | `interface` 作為合約、`implements`、`abstract`、多型                                                                                                   |
-| 10  | `extends`、`super`、繼承與組合的取捨、分層架構、相依注入、自訂錯誤類別                                                                                 |
-| 11  | 同步與非同步、Promise、`async`／`await`、event loop、`Promise.all`、檔案讀寫                                                                           |
-| 12  | 資料表、`CREATE TABLE`、`INSERT`／`SELECT`／`UPDATE`／`DELETE`、參數綁定、`bun:sqlite`                                                                 |
-| 13  | API 的定義、Web API 的三類用途與 webhook、client／server、request／response 的結構、HTTP 方法、REST、狀態碼（含 401、403、429）、`curl -v`、無狀態     |
-| 14  | 讀 API 文件、`URL`／`URLSearchParams`、`fetch`、`Response`、`Headers`、兩種失敗、`AbortSignal.timeout`、API key 與 `.env`、`Bun.env`、分頁與重試       |
-| 15  | `Bun.serve`、`routes`、路由參數、query string、驗證 `unknown` 的 body、`error` 選項當安全網、冪等性、`PUT` 與 `PATCH`                                  |
-| 16  | 錯誤對應狀態碼、統一的錯誤格式、500 不洩漏細節、用 `port: 0` 與 `fetch` 測試 API、用壞掉的 server 驗證測試、`curl -i`                                  |
-| 17  | 泛型、discriminated union、工具型別、`never` 窮盡檢查                                                                                                  |
+| Day     | 教完之後學員會的東西                                                                                                                                                                                             |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 第 0 週 | 電腦的四件事（輸入、處理、儲存、輸出）、CPU／記憶體／儲存裝置的分工、程式也存在記憶體裡、位元與位元組、二進位與十六進位、KB／MB／GB、整數範圍與溢位、浮點數誤差、文字編碼（Unicode、UTF-8）。CS 03–06 完成後補上 |
+| 01      | `console.log`、`const`／`let`、`string`／`number`／`boolean`、樣板字串、`typeof`、`Number()`／`String()`、讀型別錯誤                                                                                             |
+| 02      | 物件型別、陣列型別與索引、`.length`、`type`、`interface`、選用屬性、union、literal type、`undefined`／`null`、最基本的 `if` 型別縮小                                                                             |
+| 03      | `if`／`else`、比較與邏輯運算、三元運算、`switch`、`for`／`for...of`／`while`、`push`、函式宣告與箭頭函式、參數與回傳型別、預設參數、作用域、call stack                                                           |
+| 04      | `map`／`filter`／`find`／`some`／`every`／`reduce`、展開與解構、值與參考、不可變更新、`readonly`                                                                                                                 |
+| 05      | CRUD 的定義、用函式操作記憶體中的陣列、產生 `id`、`prompt()` 互動                                                                                                                                                |
+| 06      | `export`／`import`／`import type`、檔案拆分、`throw`、`try`／`catch`、`unknown` 的錯誤物件、`bun:test`                                                                                                           |
+| 07      | strict 各選項、命名規範、`any` 與 `unknown`、`as const`、Biome、`bun fmt`                                                                                                                                        |
+| 08      | `class`、建構子、屬性與方法、`this`、`#` 私有成員、getter、`static`                                                                                                                                              |
+| 09      | `interface` 作為合約、`implements`、`abstract`、多型                                                                                                                                                             |
+| 10      | `extends`、`super`、繼承與組合的取捨、分層架構、相依注入、自訂錯誤類別                                                                                                                                           |
+| 11      | 同步與非同步、Promise、`async`／`await`、event loop、`Promise.all`、檔案讀寫                                                                                                                                     |
+| 12      | 資料表、`CREATE TABLE`、`INSERT`／`SELECT`／`UPDATE`／`DELETE`、參數綁定、`bun:sqlite`                                                                                                                           |
+| 13      | API 的定義、Web API 的三類用途與 webhook、client／server、request／response 的結構、HTTP 方法、REST、狀態碼（含 401、403、429）、`curl -v`、無狀態                                                               |
+| 14      | 讀 API 文件、`URL`／`URLSearchParams`、`fetch`、`Response`、`Headers`、兩種失敗、`AbortSignal.timeout`、API key 與 `.env`、`Bun.env`、分頁與重試                                                                 |
+| 15      | `Bun.serve`、`routes`、路由參數、query string、驗證 `unknown` 的 body、`error` 選項當安全網、冪等性、`PUT` 與 `PATCH`                                                                                            |
+| 16      | 錯誤對應狀態碼、統一的錯誤格式、500 不洩漏細節、用 `port: 0` 與 `fetch` 測試 API、用壞掉的 server 驗證測試、`curl -i`                                                                                            |
+| 17      | 泛型、discriminated union、工具型別、`never` 窮盡檢查                                                                                                                                                            |
 
 ## 10. 驗證
 

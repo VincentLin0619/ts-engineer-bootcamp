@@ -371,16 +371,29 @@ svg {
     position: relative;
   }
 
+  /* On narrow phones the links scroll sideways inside the nav instead of
+     widening the whole page. */
   .site-nav {
-    width: 100%;
+    width: calc(100% + 0.5rem);
+    min-width: 0;
     flex-wrap: nowrap;
     font-size: 0.9rem;
     margin-left: -0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .site-nav a:not(.icon-link) {
-    padding: 0.3rem 0.5rem;
+    padding: 0.3rem 0.45rem;
     white-space: nowrap;
+  }
+
+  .site-nav .icon-link {
+    flex-shrink: 0;
   }
 }
 
@@ -1172,6 +1185,7 @@ svg {
   color: var(--iris);
   margin-right: 0.75rem;
   font-size: 0.92rem;
+  white-space: nowrap;
 }
 
 .lc-when {
@@ -1439,6 +1453,37 @@ svg {
   padding: 0.1rem 0.75rem;
   font-size: 0.86rem;
   color: var(--muted);
+}
+
+/* A computer science lesson starts with plain text, not a heading. */
+.cs-lesson > .lesson-source {
+  margin-bottom: 1.75rem;
+}
+
+/* On a day page: computer science lessons to read before or after it. */
+.cs-note {
+  max-width: var(--measure);
+  margin: 0 0 1.75rem;
+  padding: 1rem 1.3rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--edge), var(--lift);
+  font-size: 0.95rem;
+}
+
+.cs-note-after {
+  margin: 2.5rem 0 0;
+}
+
+.cs-note-title {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.cs-note ul {
+  margin: 0;
+  padding-left: 1.2rem;
 }
 
 /* --------------------------------------------------------------- prose */
