@@ -182,3 +182,17 @@
 - **預設參數（default parameter）**：呼叫時沒有傳值，就使用預設值的參數。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **作用域（scope）**：一個變數看得到的範圍：大括號裡面看得到外面，外面看不到裡面。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **call stack（呼叫堆疊）**：記住「現在在哪個函式、做完要回到哪裡」的清單，像一疊盤子，最後放上去的最先拿走。首次出現：[Day 03](day-03-control-flow-functions/README.md)
+
+## 演算法與資料結構
+
+- **時間複雜度（time complexity）**：資料變多時，一個做法的步驟數跟著變多的速度。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **演算法分析（analysis of algorithms）**：數出一個做法要花多少步驟與記憶體，用來比較不同做法的工作。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **Big-O 表示法（Big-O notation）**：描述「資料很多時步驟數長得多快」的寫法，例如 O(n)；常數倍不計，只留長得最快的那一項。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **常數時間 O(1)（constant time）**：不管資料有多少，步驟數都一樣，例如用索引讀陣列的一格。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **線性時間 O(n)（linear time）**：資料多一倍，步驟也多一倍，例如走過陣列一次的迴圈。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **平方時間 O(n²)（quadratic time）**：資料多一倍，步驟變四倍，常見於迴圈裡面再包一個迴圈。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **對數時間 O(log n)（logarithmic time）**：每一步都把剩下的資料砍掉一半，資料變 1000 倍也只多大約 10 步。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **二分搜尋（binary search）**：在排好的資料裡找東西，每次看正中間、丟掉不可能的那一半。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **最壞情況（worst case）**：最倒楣時要花的步驟數；沒有特別說明時，Big-O 指的就是它。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **空間複雜度（space complexity）**：不算輸入的資料，一個做法額外要用多少記憶體。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
+- **用空間換時間（space–time tradeoff）**：多用一些記憶體記住東西，換來少做很多步驟。首次出現：[CS 07](cs/07-algorithms-and-complexity/README.md)
