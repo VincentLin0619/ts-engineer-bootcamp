@@ -1125,6 +1125,37 @@ svg {
   background: var(--line);
 }
 
+/* The step being acted out in the illustration next to the list. */
+.how-steps li.is-current::before {
+  background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
+  color: var(--on-grad);
+}
+
+/* The illustration comes first on a phone and sits beside the list on a
+   wide screen. */
+.how-layout {
+  display: grid;
+}
+
+.how-story {
+  order: -1;
+  max-width: 40rem;
+  margin: 1.25rem 0 0;
+}
+
+@media (min-width: 60rem) {
+  .how-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .how-story {
+    order: 0;
+    margin: 1.75rem 0 0;
+  }
+}
+
 .how-setup {
   color: var(--muted);
   max-width: var(--measure);
@@ -1670,6 +1701,7 @@ svg {
    right edge. */
 .doc .diagram,
 .doc .player-slot,
+.doc .story-slot,
 .doc .study-panel {
   width: min(64rem, calc(100vw - 2 * var(--gutter) - max(0px, 50vw - 28rem)));
 }
@@ -2122,17 +2154,20 @@ pre.mermaid g.node.shapeStore > path {
 
 /* -------------------------------------------------------------- player */
 
-.player-slot {
+.player-slot,
+.story-slot {
   margin: 1.5rem 0 2.25rem;
 }
 
 /* .doc pages get their own width next to the .doc .diagram rule. */
-.lesson .player-slot {
+.lesson .player-slot,
+.lesson .story-slot {
   width: min(64rem, calc(100vw - 2 * var(--gutter)));
 }
 
 @media (min-width: 62rem) {
-  .lesson .player-slot {
+  .lesson .player-slot,
+  .lesson .story-slot {
     width: min(62rem, calc(100vw - 15.5rem - 3rem - 2 * var(--gutter)));
   }
 }
@@ -3480,4 +3515,439 @@ pre.mermaid g.node.shapeStore > path {
   .player-controls .ctl[aria-label="跳到最後一步"] {
     display: none;
   }
+}
+
+/* ------------------------------------------------ story illustrations */
+
+/* A small stage where characters act out one idea, a numbered button per
+   beat and one caption (story/player.ts). Like the code player the card
+   keeps one height while it plays: the stage has a fixed shape, the beat
+   buttons never change size, and the caption reserves room for its longest
+   text. A narrow card shows one caption under the numbers; a wide one lists
+   every beat beside the stage. */
+.story {
+  container-type: inline-size;
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--edge), var(--lift);
+  overflow: hidden;
+  line-height: 1.6;
+}
+
+.story-head {
+  padding: 0.85rem 1.1rem 0;
+}
+
+.story-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* On the home page the section heading already names it. */
+.story-bare .story-head {
+  display: none;
+}
+
+.story-body {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.65rem 0.75rem 0.8rem;
+}
+
+/* The stage: graph-paper dots on the page colour, like the top of the
+   site, so the drawing reads as a desk the characters stand on. */
+.story-stage {
+  border-radius: var(--radius-m);
+  background:
+    radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.5px) 0 0 /
+      20px 20px,
+    var(--bg);
+  overflow: hidden;
+}
+
+.story-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.story-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.story-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.story-beats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-beat {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The numbers wear the same gradient ring as the home page's steps. */
+.story-beat-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(135deg, var(--grad-from), var(--grad-to)) border-box;
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1;
+  transition:
+    color var(--dur-fast) var(--ease-enter),
+    transform var(--dur-fast) var(--ease-enter);
+}
+
+.story-beat[data-state="next"] .story-beat-num {
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(var(--line), var(--line)) border-box;
+  color: var(--muted);
+}
+
+.story-beat[aria-current="step"] .story-beat-num {
+  background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
+  color: var(--on-grad);
+}
+
+.story-beat:hover .story-beat-num {
+  color: var(--text);
+}
+
+.story-beat[aria-current="step"]:hover .story-beat-num {
+  color: var(--on-grad);
+}
+
+.story-beat:active .story-beat-num {
+  transform: scale(0.92);
+}
+
+.story-beat-text {
+  display: none;
+}
+
+.story-caption {
+  margin: 0 0.3rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+@container (min-width: 46rem) {
+  .story-body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr);
+    gap: 1.1rem;
+    align-items: center;
+    padding: 0.65rem 0.9rem 0.9rem;
+  }
+
+  .story-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .story-controls .ctl-play {
+    order: 2;
+    align-self: flex-start;
+    margin-left: 0.45rem;
+  }
+
+  .story-beats {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .story-beat {
+    align-items: flex-start;
+    width: 100%;
+    padding: 0.4rem 0.55rem;
+    border-radius: var(--radius-m);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    transition:
+      background-color var(--dur-fast) var(--ease-enter),
+      color var(--dur-fast) var(--ease-enter);
+  }
+
+  .story-beat-num {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.8rem;
+  }
+
+  .story-beat-text {
+    display: block;
+    padding-top: 0.1rem;
+  }
+
+  .story-beat[data-state="done"],
+  .story-beat:hover {
+    color: var(--text);
+  }
+
+  .story-beat:hover {
+    background: var(--hl);
+  }
+
+  .story-beat[aria-current="step"] {
+    background: color-mix(in srgb, var(--iris) 12%, var(--surface));
+    color: var(--text);
+  }
+
+  /* Every caption is already in the list; this one stays for screen
+     readers. */
+  .story-caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The drawings. Every colour is a theme token: an actor's --base-tint is
+   set by its kind (or the scene), and its tone can take it over. */
+.story-svg .sa {
+  --tint: var(--base-tint, var(--muted));
+}
+
+.story-svg .sa[data-tone="active"] {
+  --tint: var(--iris);
+}
+
+.story-svg .sa[data-tone="ok"] {
+  --tint: var(--foam);
+}
+
+.story-svg .sa[data-tone="error"] {
+  --tint: var(--love);
+}
+
+.story-svg .sb {
+  transition: opacity var(--dur) var(--ease-enter);
+}
+
+.story-svg .sa[data-tone="dim"] > .sb {
+  opacity: 0.35;
+}
+
+.story-svg :is(.s-line, .s-fill, .s-paper, .s-term, .s-glass) {
+  stroke: var(--tint);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke var(--dur) var(--ease-enter),
+    fill var(--dur) var(--ease-enter);
+}
+
+.story-svg .s-line {
+  fill: none;
+}
+
+.story-svg .s-fill {
+  fill: color-mix(in srgb, var(--tint) 16%, var(--surface));
+}
+
+.story-svg .s-paper {
+  fill: var(--surface);
+}
+
+.story-svg .s-screen {
+  fill: var(--bg);
+}
+
+.story-svg .s-term {
+  fill: color-mix(in srgb, var(--tint) 7%, var(--bg));
+}
+
+.story-svg .s-rule {
+  fill: none;
+  stroke: color-mix(in srgb, var(--tint) 35%, transparent);
+  stroke-width: 1.2;
+}
+
+.story-svg .s-dot {
+  opacity: 0.8;
+}
+
+.story-svg .s-dot-1 {
+  fill: var(--love);
+}
+
+.story-svg .s-dot-2 {
+  fill: var(--gold);
+}
+
+.story-svg .s-dot-3 {
+  fill: var(--foam);
+}
+
+.story-svg .s-solid {
+  fill: var(--tint);
+  transition: fill var(--dur) var(--ease-enter);
+}
+
+.story-svg .s-chip {
+  fill: color-mix(in srgb, var(--tint) 24%, var(--surface));
+}
+
+.story-svg .s-blank {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+
+.story-svg .s-patch {
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+.story-svg .s-glyph {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.story-svg .s-hl {
+  fill: color-mix(in srgb, var(--tint) 24%, transparent);
+}
+
+.story-svg .s-soft {
+  fill: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.story-svg .s-squiggle {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.story-svg .s-glass {
+  fill: color-mix(in srgb, var(--tint) 10%, transparent);
+}
+
+.story-svg .s-handle {
+  stroke: var(--tint);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.story-svg .s-tile {
+  fill: color-mix(in srgb, var(--tint) 14%, transparent);
+}
+
+.story-svg .s-icon {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Wires use the diagram cards' flowing dots; they march while active. */
+.story-svg .s-wire {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 7;
+}
+
+.story-svg .sa[data-tone="active"] .s-wire {
+  animation: story-march 0.6s linear infinite;
+}
+
+@keyframes story-march {
+  to {
+    stroke-dashoffset: -7.1;
+  }
+}
+
+.story-svg .s-floor {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 8;
+}
+
+.story-svg text {
+  fill: var(--text);
+  transition: fill var(--dur) var(--ease-enter);
+}
+
+.story-svg .s-text {
+  font-family: var(--font-text);
+  font-weight: 500;
+}
+
+.story-svg .s-mono {
+  font-family: var(--font-code);
+}
+
+.story-svg .s-muted {
+  font-family: var(--font-text);
+  fill: var(--muted);
+}
+
+.story-svg text[data-tone="active"] {
+  fill: color-mix(in srgb, var(--iris) 75%, var(--text));
+  font-weight: 500;
+}
+
+.story-svg text[data-tone="ok"] {
+  fill: color-mix(in srgb, var(--foam) 70%, var(--text));
+  font-weight: 500;
+}
+
+.story-svg text[data-tone="error"] {
+  fill: color-mix(in srgb, var(--love) 85%, var(--text));
+  font-weight: 500;
+}
+
+.story-svg text[data-tone="dim"] {
+  fill: var(--faint);
+}
+
+/* Code in the highlighted beat keeps its chip against the tinted row. */
+.story-beat[aria-current="step"] .story-beat-text code {
+  background: var(--surface);
 }

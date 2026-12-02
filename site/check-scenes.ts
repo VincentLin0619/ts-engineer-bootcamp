@@ -1,26 +1,40 @@
-// Validates animation scenes without building the whole site.
+// Validates animation scenes and story illustrations without building the
+// whole site.
 //
 //   bun site/check-scenes.ts                    check every scene
 //   bun site/check-scenes.ts day05-crud-update  check only these ids
 //
 // For scenes with inputs, the default inputs are checked, plus any extra
-// cases listed in the scene file's `testInputs` export.
+// cases listed in the scene file's `testInputs` export. Story illustrations
+// (site/src/client/story/scenes) are checked with validateStory.
 
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { defaultInputs, validateScene } from "./src/client/player/snapshots.ts";
 import type { InputValues, Scene } from "./src/client/player/types.ts";
+import { validateStory } from "./src/client/story/timeline.ts";
+import type { StoryScene } from "./src/client/story/types.ts";
 
 const dir = join(import.meta.dir, "src/client/player/scenes");
+const storyDir = join(import.meta.dir, "src/client/story/scenes");
 const wanted = process.argv.slice(2);
-const files = (await readdir(dir))
-  .filter((name) => name.endsWith(".ts") && name !== "registry.generated.ts")
-  .filter(
-    (name) => wanted.length === 0 || wanted.includes(name.replace(/\.ts$/, "")),
-  );
 
-if (wanted.length > 0 && files.length !== wanted.length) {
-  const found = new Set(files.map((name) => name.replace(/\.ts$/, "")));
+async function sceneFiles(folder: string): Promise<string[]> {
+  return (await readdir(folder))
+    .filter((name) => name.endsWith(".ts") && name !== "registry.generated.ts")
+    .filter(
+      (name) =>
+        wanted.length === 0 || wanted.includes(name.replace(/\.ts$/, "")),
+    );
+}
+
+const files = await sceneFiles(dir);
+const storyFiles = await sceneFiles(storyDir);
+
+if (wanted.length > 0 && files.length + storyFiles.length !== wanted.length) {
+  const found = new Set(
+    [...files, ...storyFiles].map((name) => name.replace(/\.ts$/, "")),
+  );
   console.error(
     `找不到這些場景檔：${wanted.filter((id) => !found.has(id)).join("、")}`,
   );
@@ -28,6 +42,16 @@ if (wanted.length > 0 && files.length !== wanted.length) {
 }
 
 let failed = 0;
+
+function report(id: string, problems: string[]): void {
+  if (problems.length === 0) {
+    console.log(`ok    ${id}`);
+  } else {
+    failed += 1;
+    console.log(`FAIL  ${id}\n      ${problems.join("\n      ")}`);
+  }
+}
+
 for (const file of files) {
   const module: { default?: Scene; testInputs?: InputValues[] } = await import(
     join(dir, file)
@@ -49,12 +73,24 @@ for (const file of files) {
       problems.push(`輸入 ${JSON.stringify(input)} 執行失敗：${String(error)}`);
     }
   }
-  if (problems.length === 0) {
-    console.log(`ok    ${id}`);
-  } else {
-    failed += 1;
-    console.log(`FAIL  ${id}\n      ${problems.join("\n      ")}`);
-  }
+  report(id, problems);
 }
-console.log(`\n${files.length} 個場景，${failed} 個有問題`);
+
+for (const file of storyFiles) {
+  const module: { default?: StoryScene } = await import(join(storyDir, file));
+  const story = module.default;
+  const id = file.replace(/\.ts$/, "");
+  if (!story) {
+    console.log(`FAIL  ${id}：沒有 export default`);
+    failed += 1;
+    continue;
+  }
+  const problems =
+    story.id === id ? [] : [`id 是「${story.id}」，要和檔名「${id}」相同`];
+  problems.push(...validateStory(story));
+  report(`${id}（插畫）`, problems);
+}
+
+const total = files.length + storyFiles.length;
+console.log(`\n${total} 個場景，${failed} 個有問題`);
 process.exit(failed === 0 ? 0 : 1);

@@ -1,0 +1,485 @@
+// The story illustration player. Draws a scene's actors into an inline SVG
+// stage and plays its beats with animejs: one caption per beat, a numbered
+// button per beat, and a play/pause button. It plays by itself in a loop
+// while it is on screen; picking a beat jumps there and stops the loop.
+//
+// The card keeps one height: the stage has a fixed shape, the beat list is
+// always the same, and the caption line reserves room for its longest text.
+
+import { animate, cubicBezier, type JSAnimation } from "animejs";
+import { formatNote } from "../player/render.ts";
+import { el, iconButton, MOTION, reducedMotion, setIcon } from "../ui.ts";
+import { type Built, buildActor, floorLine, svg } from "./characters.ts";
+import {
+  beatDuration,
+  type Frame,
+  type Planned,
+  planBeat,
+  positionAt,
+  readingTime,
+  resolveFrames,
+  STAGE,
+} from "./timeline.ts";
+import type { ActorState, StoryScene, Tone } from "./types.ts";
+
+// The site's two curves, MOTION.enter and MOTION.move in ui.ts.
+const ENTER = cubicBezier(0.2, 0.7, 0.2, 1);
+const MOVE = cubicBezier(0.65, 0, 0.35, 1);
+/** How much a `pulse` change grows the actor at its peak. */
+const PULSE = 0.1;
+/** Shown before the first beat, when the illustration has not started. */
+const IDLE_TEXT = "捲到這裡會自動播放，也可以點數字跳到那一步。";
+
+let counter = 0;
+
+export type StoryOptions = {
+  /** A list whose items follow the beats, one item per beat. */
+  sync?: Element | null;
+};
+
+export class StoryPlayer {
+  readonly #root: HTMLElement;
+  readonly #scene: StoryScene;
+  readonly #frames: Frame[];
+  readonly #actors = new Map<string, Built>();
+  readonly #layer = svg("g", { class: "story-actors" });
+  readonly #caption = el("p", "story-caption");
+  readonly #play = iconButton("play", "播放", "ctl-play");
+  readonly #beats: HTMLButtonElement[] = [];
+  readonly #sync: HTMLElement[];
+
+  /** -1 is the starting picture, before the first beat. */
+  #index = -1;
+  #playing = false;
+  /** The learner paused or picked a beat: do not start again by itself. */
+  #userStopped = false;
+  #timer: number | undefined;
+  #running: JSAnimation[] = [];
+  /** Bumped on every cancel, so a stale callback does nothing. */
+  #token = 0;
+  #measuredWidth = -1;
+
+  constructor(
+    root: HTMLElement,
+    scene: StoryScene,
+    options: StoryOptions = {},
+  ) {
+    this.#root = root;
+    this.#scene = scene;
+    this.#frames = resolveFrames(scene);
+    this.#sync = options.sync
+      ? Array.from(options.sync.children).filter(
+          (item): item is HTMLElement => item instanceof HTMLElement,
+        )
+      : [];
+    this.#build();
+    if (reducedMotion()) {
+      // No movement: show the end of the first beat and wait for the learner.
+      this.#show(0, false);
+    } else {
+      this.#applyFrame(this.#frames[0]);
+      this.#setCaption(IDLE_TEXT);
+      this.#markBeats();
+    }
+    this.#watchSize();
+    this.#watchVisibility();
+  }
+
+  // --- building ------------------------------------------------------------
+
+  #build(): void {
+    const root = this.#root;
+    const scene = this.#scene;
+    root.classList.add("story");
+    root.replaceChildren();
+
+    const head = el("div", "story-head");
+    head.append(el("p", "story-title", scene.title));
+
+    const width = scene.width ?? STAGE.width;
+    const height = scene.height ?? STAGE.height;
+    counter += 1;
+    const titleId = `story-${scene.id}-title-${counter}`;
+    const descId = `story-${scene.id}-desc-${counter}`;
+    const title = svg("title", { id: titleId });
+    title.textContent = scene.title;
+    const desc = svg("desc", { id: descId });
+    desc.textContent = scene.alt;
+    const stage = svg("svg", {
+      class: "story-svg",
+      viewBox: `0 0 ${width} ${height}`,
+      role: "img",
+      "aria-labelledby": `${titleId} ${descId}`,
+    });
+    stage.append(title, desc);
+    const floor = scene.floor === undefined ? height - 30 : scene.floor;
+    if (floor !== null) stage.append(floorLine(width, floor));
+    for (const spec of scene.actors) {
+      const built = buildActor(spec);
+      this.#actors.set(spec.id, built);
+      this.#layer.append(built.root);
+    }
+    stage.append(this.#layer);
+    const stageBox = el("div", "story-stage");
+    stageBox.append(stage);
+
+    const list = el("ol", "story-beats");
+    list.setAttribute("aria-label", "步驟");
+    scene.beats.forEach((beat, index) => {
+      const item = el("li");
+      const button = el("button", "story-beat");
+      button.type = "button";
+      const number = el("span", "story-beat-num", String(index + 1));
+      number.setAttribute("aria-hidden", "true");
+      const text = el("span", "story-beat-text");
+      text.innerHTML = formatNote(beat.caption);
+      button.append(number, text);
+      button.setAttribute(
+        "aria-label",
+        `第 ${index + 1} 步：${text.textContent}`,
+      );
+      button.addEventListener("click", () => {
+        this.#userStopped = true;
+        this.#pause();
+        this.#show(index, true);
+      });
+      item.append(button);
+      list.append(item);
+      this.#beats.push(button);
+    });
+
+    const controls = el("div", "story-controls");
+    controls.append(this.#play, list);
+    this.#play.addEventListener("click", () => {
+      if (this.#playing) {
+        this.#userStopped = true;
+        this.#pause();
+      } else {
+        this.#userStopped = false;
+        this.#start();
+      }
+    });
+
+    // Announced only when the learner moves the story, not while it loops.
+    this.#caption.setAttribute("aria-live", "off");
+    const side = el("div", "story-side");
+    side.append(controls, this.#caption);
+
+    const body = el("div", "story-body");
+    body.append(stageBox, side);
+    root.append(head, body);
+
+    root.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      const step = event.key === "ArrowRight" ? 1 : -1;
+      const next = Math.max(
+        0,
+        Math.min(this.#scene.beats.length - 1, this.#index + step),
+      );
+      this.#userStopped = true;
+      this.#pause();
+      this.#show(next, true);
+      this.#beats[next]?.focus();
+    });
+  }
+
+  // --- drawing -------------------------------------------------------------
+
+  #applyFrame(frame: Frame | undefined): void {
+    if (!frame) return;
+    for (const [id, state] of frame) this.#write(id, state);
+  }
+
+  /** Puts an actor exactly in `state`. */
+  #write(id: string, state: ActorState): void {
+    const built = this.#actors.get(id);
+    if (!built) return;
+    this.#place(built, state.x, state.y, state.scale, state.opacity);
+    built.root.dataset.tone = state.tone;
+    for (const [name, value] of Object.entries(state.text)) {
+      this.#setText(built, name, value.text, value.tone);
+    }
+  }
+
+  #place(
+    built: Built,
+    x: number,
+    y: number,
+    scale: number,
+    opacity: number,
+  ): void {
+    const round = (value: number): number => Math.round(value * 100) / 100;
+    const scaled =
+      Math.abs(scale - 1) < 0.0005 ? "" : ` scale(${round(scale)})`;
+    built.root.setAttribute(
+      "transform",
+      `translate(${round(x)} ${round(y)})${scaled}`,
+    );
+    built.root.style.opacity = String(round(opacity));
+    // A hidden actor is taken out of painting and hit testing altogether.
+    built.root.style.visibility = opacity <= 0.001 ? "hidden" : "";
+  }
+
+  #setText(built: Built, name: string, text: string, tone: Tone): void {
+    const node = built.slots.get(name);
+    if (!node) return;
+    if (node.textContent !== text) node.textContent = text;
+    node.dataset.tone = tone;
+    for (const box of built.root.querySelectorAll<SVGElement>(
+      `[data-box-for="${name}"]`,
+    )) {
+      box.style.display = text === "" ? "none" : "";
+    }
+  }
+
+  // --- beats ---------------------------------------------------------------
+
+  /** Shows beat `index`: animated from the previous beat, or at its end. */
+  #show(index: number, animated: boolean): void {
+    const beat = this.#scene.beats[index];
+    if (!beat) return;
+    this.#cancel();
+    this.#index = index;
+    const before = this.#frames[index];
+    if (animated && !reducedMotion() && before) {
+      this.#applyFrame(before);
+      for (const item of planBeat(before, beat).items) this.#run(item);
+    } else {
+      this.#applyFrame(this.#frames[index + 1]);
+    }
+    this.#setCaption(beat.caption);
+    this.#markBeats();
+  }
+
+  /** Animates one change of the current beat. */
+  #run(item: Planned): void {
+    const built = this.#actors.get(item.change.actor);
+    if (!built) return;
+    const { change, from, to } = item;
+    const moving = from.x !== to.x || from.y !== to.y;
+    const typed = change.typing ? Object.keys(change.text ?? {}) : [];
+    const proxy = { p: 0 };
+    let begun = false;
+    const token = this.#token;
+
+    const begin = (): void => {
+      begun = true;
+      built.root.dataset.tone = to.tone;
+      for (const name of Object.keys(change.text ?? {})) {
+        const value = to.text[name];
+        if (!value) continue;
+        // Typed text starts empty and grows; other text changes at once.
+        this.#setText(
+          built,
+          name,
+          typed.includes(name) ? "" : value.text,
+          value.tone,
+        );
+      }
+    };
+    const draw = (progress: number): void => {
+      const { x, y } = positionAt(from, to, progress, change.arc ?? 0);
+      const pulse = change.pulse ? 1 + PULSE * Math.sin(Math.PI * progress) : 1;
+      const scale = (from.scale + (to.scale - from.scale) * progress) * pulse;
+      const opacity = from.opacity + (to.opacity - from.opacity) * progress;
+      this.#place(built, x, y, scale, opacity);
+      for (const name of typed) {
+        const value = to.text[name];
+        if (!value) continue;
+        const shown = Math.round(value.text.length * progress);
+        this.#setText(built, name, value.text.slice(0, shown), value.tone);
+      }
+    };
+
+    const animation = animate(proxy, {
+      p: 1,
+      delay: item.start,
+      duration: item.duration,
+      // Typing and pulses keep a steady pace; travel eases in and out.
+      ease: moving ? MOVE : typed.length > 0 || change.pulse ? "linear" : ENTER,
+      onBegin: begin,
+      onUpdate: () => {
+        if (token !== this.#token) return;
+        if (!begun) begin();
+        draw(proxy.p);
+      },
+      onComplete: () => {
+        if (token !== this.#token) return;
+        if (!begun) begin();
+        draw(1);
+        this.#write(change.actor, to);
+      },
+    });
+    this.#running.push(animation);
+  }
+
+  #cancel(): void {
+    this.#token += 1;
+    for (const animation of this.#running) animation.cancel();
+    this.#running = [];
+    this.#layer.style.opacity = "";
+  }
+
+  #setCaption(text: string): void {
+    const html = formatNote(text);
+    if (this.#caption.innerHTML === html) return;
+    this.#caption.innerHTML = html;
+    if (!reducedMotion() && this.#measuredWidth > 0) {
+      this.#caption.animate(
+        [
+          { opacity: 0, transform: "translateY(4px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: MOTION.base, easing: MOTION.enter },
+      );
+    }
+  }
+
+  #markBeats(): void {
+    this.#beats.forEach((button, index) => {
+      if (index === this.#index) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+      button.dataset.state =
+        index < this.#index ? "done" : index === this.#index ? "now" : "next";
+    });
+    this.#sync.forEach((item, index) => {
+      item.classList.toggle("is-current", index === this.#index);
+    });
+  }
+
+  // --- playback ------------------------------------------------------------
+
+  #start(): void {
+    this.#playing = true;
+    setIcon(this.#play, "pause", "暫停");
+    this.#caption.setAttribute(
+      "aria-live",
+      this.#userStopped ? "polite" : "off",
+    );
+    const last = this.#scene.beats.length - 1;
+    if (this.#index >= last) {
+      this.#restart();
+      return;
+    }
+    this.#show(this.#index + 1, true);
+    this.#schedule();
+  }
+
+  #pause(): void {
+    this.#playing = false;
+    window.clearTimeout(this.#timer);
+    setIcon(this.#play, "play", this.#index >= 0 ? "繼續播放" : "播放");
+    if (this.#userStopped) this.#caption.setAttribute("aria-live", "polite");
+  }
+
+  /** Waits for the current beat to play and be read, then moves on. */
+  #schedule(): void {
+    window.clearTimeout(this.#timer);
+    const beat = this.#scene.beats[this.#index];
+    const before = this.#frames[this.#index];
+    if (!beat || !before) return;
+    const wait = reducedMotion()
+      ? readingTime(beat.caption)
+      : beatDuration(planBeat(before, beat), beat.caption);
+    this.#timer = window.setTimeout(() => {
+      if (!this.#playing) return;
+      if (this.#index >= this.#scene.beats.length - 1) {
+        if (reducedMotion()) {
+          // Without movement it does not loop: stop on the last beat.
+          this.#pause();
+          return;
+        }
+        this.#restart();
+        return;
+      }
+      this.#show(this.#index + 1, true);
+      this.#schedule();
+    }, wait);
+  }
+
+  /** Fades back to the starting picture and plays from the first beat. */
+  #restart(): void {
+    if (reducedMotion()) {
+      this.#show(0, false);
+      this.#schedule();
+      return;
+    }
+    this.#cancel();
+    const token = this.#token;
+    const fadeOut = animate(this.#layer, {
+      opacity: [1, 0],
+      duration: MOTION.base,
+      ease: ENTER,
+      onComplete: () => {
+        if (token !== this.#token) return;
+        this.#index = -1;
+        this.#applyFrame(this.#frames[0]);
+        this.#markBeats();
+        const fadeIn = animate(this.#layer, {
+          opacity: [0, 1],
+          duration: MOTION.base,
+          ease: ENTER,
+          onComplete: () => {
+            if (token !== this.#token || !this.#playing) return;
+            this.#show(0, true);
+            this.#schedule();
+          },
+        });
+        this.#running.push(fadeIn);
+      },
+    });
+    this.#running.push(fadeOut);
+  }
+
+  #watchVisibility(): void {
+    if (reducedMotion()) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !this.#playing && !this.#userStopped) {
+            this.#start();
+          } else if (!entry.isIntersecting && this.#playing) {
+            this.#pause();
+          }
+        }
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(this.#root);
+  }
+
+  // --- fixed height --------------------------------------------------------
+
+  /**
+   * Gives the caption line room for its longest text at this width, so the
+   * card does not grow or shrink from beat to beat.
+   */
+  #reserve(): void {
+    if (this.#root.clientWidth === 0) return;
+    const caption = this.#caption;
+    const shown = caption.innerHTML;
+    caption.style.minHeight = "";
+    let tallest = 0;
+    for (const text of [
+      IDLE_TEXT,
+      ...this.#scene.beats.map((beat) => beat.caption),
+    ]) {
+      caption.innerHTML = formatNote(text);
+      tallest = Math.max(tallest, caption.getBoundingClientRect().height);
+    }
+    caption.innerHTML = shown;
+    caption.style.minHeight = `${Math.ceil(tallest)}px`;
+  }
+
+  #watchSize(): void {
+    new ResizeObserver((entries) => {
+      const width = Math.round(entries[0]?.contentRect.width ?? 0);
+      if (width === this.#measuredWidth) return;
+      this.#measuredWidth = width;
+      this.#reserve();
+    }).observe(this.#root);
+    // A web font that arrives late can change where a caption wraps.
+    document.fonts.addEventListener("loadingdone", () => this.#reserve());
+  }
+}

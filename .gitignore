@@ -41,3 +41,4 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 # course website build output
 site/dist/
 site/src/client/player/scenes/registry.generated.ts
+site/src/client/story/scenes/registry.generated.ts
