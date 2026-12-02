@@ -107,6 +107,18 @@
 - **型別擦除（type erasure）**：執行前把型別拿掉、不做檢查，所以型別錯誤不會讓 `bun run` 停下來。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
 - **位元組碼（bytecode）**：給直譯器讀的簡化指令，比原始碼好處理，又不綁定任何一種 CPU。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
 - **BNF（Backus–Naur form）**：描述程式語言語法規則的寫法，1960 年的 ALGOL 60 報告用它寫下整個語言的語法。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
+- **程式設計典範（programming paradigm）**：拆解問題、組織程式的思考方式，例如命令式、物件導向、函數式；同一個語言可以混著用。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **命令式（imperative programming）**：把「怎麼做」一步一步告訴電腦，用變數記住目前做到哪裡的寫法，例如用迴圈累加。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **狀態（state）**：程式裡隨著時間改變的值，例如累加到現在的總價、悠遊卡的餘額。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **宣告式（declarative programming）**：只說要什麼、不說怎麼做的寫法，例如 SQL。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **物件導向（object-oriented programming，OOP）**：把資料和操作它的方法包成物件，物件之間互相呼叫方法的寫法。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **函數式（functional programming）**：用不改動資料的函式，一個接一個組合出結果的寫法，例如 `filter`、`map`、`reduce` 串在一起。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **純函式（pure function）**：同樣的輸入永遠得到同樣的輸出，而且沒有副作用的函式。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **副作用（side effect）**：函式在回傳值以外對外面造成的影響，例如改了外面的變數或傳進來的物件、印出文字、存檔。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **一級函式（first-class function）**：函式也是值，可以放進變數、當參數傳、當回傳值。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **高階函式（higher-order function）**：接收函式當參數、或回傳函式的函式，例如 `map`。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **closure（閉包）**：函式加上它被建立時記住的周圍變數；外層函式結束了，那些變數仍跟著函式。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **零成本抽象（zero-cost abstraction）**：寫法比較好讀，編譯後卻和手寫的低階寫法一樣快，例如 Rust 的 iterator 串接。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
 
 ## 工程師的工具
 
@@ -183,6 +195,7 @@
 - **健全（sound）**：型別系統保證「通過檢查的程式，執行時不會出現型別錯誤」。TypeScript 刻意不追求健全。首次出現：[CS 14](cs/14-type-systems/README.md)
 - **共變（covariance）**：子型別的陣列也被當成父型別陣列的子型別，例如 `Dog[]` 可以當 `Animal[]`；寫入時可能出錯。首次出現：[CS 14](cs/14-type-systems/README.md)
 - **index signature**：`{ [key: string]: unknown }` 這種寫法，描述「屬性名稱可以是任何文字」的物件。首次出現：[CS 14](cs/14-type-systems/README.md)
+- **函式型別（function type）**：描述函式收什麼、回傳什麼的型別，例如 `(value: number) => number`。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
 
 ## 流程控制與函式
 
