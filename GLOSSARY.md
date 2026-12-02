@@ -98,6 +98,15 @@
 - **TypeScript**：JavaScript 加上型別的程式語言，型別只在檢查時使用，執行前會被拿掉。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 - **Rust**：事先編譯成機器碼、型別檢查嚴格、不需要垃圾回收的程式語言。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 - **伺服器（server）**：在網路另一端、負責回應手機或瀏覽器請求的程式。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **tokenizer（lexer）**：把原始碼從左到右切成一個一個最小單位（token）的程式，空白和註解在這一步就丟掉；這一步叫做詞法分析（lexical analysis）。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
+- **parser（語法分析器）**：照著語言的規則，把一串 token 組成一棵語法樹的程式；這一步叫做語法分析（parsing）。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
+- **token**：原始碼裡有意義的最小單位，例如一個關鍵字、名稱、數字或符號，各有種類和原本的文字。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
+- **抽象語法樹（abstract syntax tree，AST）**：把程式的結構畫成一棵樹，每個節點是一個運算或一個值，括號、空白這些符號不留在樹上；簡稱語法樹。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
+- **遞迴下降（recursive descent）**：把每一條語法規則寫成一個函式、讓函式互相呼叫的 parser 寫法。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
+- **語法錯誤（syntax error）**：token 的排列不符合語言的規則，例如少了右括號；`bun run` 和 `bun check` 都會停下來。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
+- **型別擦除（type erasure）**：執行前把型別拿掉、不做檢查，所以型別錯誤不會讓 `bun run` 停下來。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
+- **位元組碼（bytecode）**：給直譯器讀的簡化指令，比原始碼好處理，又不綁定任何一種 CPU。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
+- **BNF（Backus–Naur form）**：描述程式語言語法規則的寫法，1960 年的 ALGOL 60 報告用它寫下整個語言的語法。首次出現：[CS 13](cs/13-how-compilers-work/README.md)
 
 ## 工程師的工具
 
