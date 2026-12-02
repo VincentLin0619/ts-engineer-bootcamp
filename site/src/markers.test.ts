@@ -65,4 +65,29 @@ describe("replaceMarkers", () => {
     expect(result.animations).toEqual([]);
     expect(result.html).toContain("一般的引言");
   });
+
+  test("two markers in one quote stop the build", () => {
+    const source = html(
+      [
+        `> ▶ 插畫：[一](${SITE}/day-01/#story-day01-run-vs-check)`,
+        `> ▶ 動畫演示：[二](${SITE}/day-01/#anim-day01-variables)`,
+        "",
+      ].join("\n"),
+    );
+    expect(() => replaceMarkers(source)).toThrow("一個標記只能有一行");
+  });
+
+  test("an extra line in a marker stops the build", () => {
+    const source = html(
+      `> ▶ 插畫：[圖](${SITE}/day-01/#story-day01-run-vs-check)\n> 補充說明\n`,
+    );
+    expect(() => replaceMarkers(source)).toThrow("一個標記只能有一行");
+  });
+
+  test("an id with capitals or underscores stops the build", () => {
+    for (const id of ["Day01", "day01_run"]) {
+      const source = html(`> ▶ 插畫：[圖](${SITE}/day-01/#story-${id})\n`);
+      expect(() => replaceMarkers(source)).toThrow(`id「${id}」`);
+    }
+  });
 });

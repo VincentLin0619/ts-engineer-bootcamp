@@ -3573,12 +3573,9 @@ pre.mermaid g.node.shapeStore > path {
 }
 
 /* A narrow card would shrink the drawing until its words are unreadable.
-   Instead the stage gets a taller shape and a camera shows part of it at a
-   readable size, moving to what changes in each beat (story/camera.ts). */
-.story-stage.is-close {
-  aspect-ratio: 6 / 5;
-}
-
+   Instead the stage gets a taller shape (set by story/player.ts) and a
+   camera shows part of it at a readable size, moving to what changes in
+   each beat (story/camera.ts). */
 .story-stage.is-close .story-svg {
   height: 100%;
 }
@@ -3689,8 +3686,8 @@ pre.mermaid g.node.shapeStore > path {
     gap: 0.6rem;
   }
 
+  /* Above the list, as in the page order, so Tab goes top to bottom. */
   .story-controls .ctl-play {
-    order: 2;
     align-self: flex-start;
     margin-left: 0.45rem;
   }
@@ -3772,7 +3769,7 @@ pre.mermaid g.node.shapeStore > path {
 }
 
 .story-svg .sa[data-tone="dim"] > .sb {
-  opacity: 0.35;
+  opacity: 0.55;
 }
 
 .story-svg :is(.s-line, .s-fill, .s-paper, .s-term, .s-glass) {
@@ -3934,23 +3931,46 @@ pre.mermaid g.node.shapeStore > path {
   font-family: var(--font-code);
 }
 
+/* Text colours that keep 4.5:1 against the stage in both themes. The
+   light theme needs more of the text colour mixed in. */
+.story-svg {
+  --tone-active: color-mix(in srgb, var(--iris) 60%, var(--text));
+  --tone-ok: var(--pine);
+  --tone-error: color-mix(in srgb, var(--love) 50%, var(--text));
+  --tone-muted: color-mix(in srgb, var(--muted) 70%, var(--text));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .story-svg {
+    --tone-active: color-mix(in srgb, var(--iris) 75%, var(--text));
+    --tone-ok: color-mix(in srgb, var(--foam) 70%, var(--text));
+    --tone-error: color-mix(in srgb, var(--love) 85%, var(--text));
+  }
+}
+
+:root[data-theme="dark"] .story-svg {
+  --tone-active: color-mix(in srgb, var(--iris) 75%, var(--text));
+  --tone-ok: color-mix(in srgb, var(--foam) 70%, var(--text));
+  --tone-error: color-mix(in srgb, var(--love) 85%, var(--text));
+}
+
 .story-svg .s-muted {
   font-family: var(--font-text);
-  fill: var(--muted);
+  fill: var(--tone-muted);
 }
 
 .story-svg text[data-tone="active"] {
-  fill: color-mix(in srgb, var(--iris) 75%, var(--text));
+  fill: var(--tone-active);
   font-weight: 500;
 }
 
 .story-svg text[data-tone="ok"] {
-  fill: color-mix(in srgb, var(--foam) 70%, var(--text));
+  fill: var(--tone-ok);
   font-weight: 500;
 }
 
 .story-svg text[data-tone="error"] {
-  fill: color-mix(in srgb, var(--love) 85%, var(--text));
+  fill: var(--tone-error);
   font-weight: 500;
 }
 

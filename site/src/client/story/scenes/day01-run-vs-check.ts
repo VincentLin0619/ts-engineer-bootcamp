@@ -71,8 +71,8 @@ const scene: StoryScene = {
     {
       id: "huh",
       kind: "bubble",
-      x: 84,
-      y: 152,
+      x: 272,
+      y: 196,
       w: 44,
       text: { t: "?" },
       opacity: 0,
@@ -104,7 +104,7 @@ const scene: StoryScene = {
     },
     {
       caption:
-        "打 `bun run`：先拿掉型別標註、變成 JavaScript，再交給引擎執行。",
+        "打 `bun run`：型別在執行前被整個拿掉，檔案變成 JavaScript 交給引擎。",
       focus: ["term", "engine"],
       changes: [
         {
@@ -136,7 +136,7 @@ const scene: StoryScene = {
     {
       caption:
         "改打 `bun check`：TypeScript 讀這個檔案、比對型別，不執行程式。",
-      focus: ["term", "skipped"],
+      focus: ["file", "lens"],
       changes: [
         { actor: "huh", opacity: 0, scale: 0.6 },
         { actor: "js", x: 178, y: 74, scale: 1, dur: 10, at: "with" },

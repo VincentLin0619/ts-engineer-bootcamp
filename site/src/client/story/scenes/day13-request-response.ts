@@ -5,7 +5,7 @@
 
 import type { StoryScene } from "../types.ts";
 
-const WIRE = { x: 148, y: 226, length: 196 } as const;
+const WIRE = { x: 172, y: 226, length: 112 } as const;
 
 const scene: StoryScene = {
   id: "day13-request-response",
@@ -15,15 +15,15 @@ const scene: StoryScene = {
     {
       id: "client",
       kind: "laptop",
-      x: 78,
+      x: 120,
       y: 218,
-      w: 120,
+      w: 92,
       text: { label: "client" },
     },
     {
       id: "server",
       kind: "server",
-      x: 404,
+      x: 344,
       y: 196,
       units: 3,
       text: { label: "server" },
@@ -49,7 +49,7 @@ const scene: StoryScene = {
     {
       id: "request",
       kind: "card",
-      x: 230,
+      x: 237,
       y: 70,
       w: 284,
       rows: 3,
@@ -61,7 +61,7 @@ const scene: StoryScene = {
     {
       id: "response",
       kind: "card",
-      x: 230,
+      x: 237,
       y: 70,
       w: 284,
       rows: 3,
@@ -90,8 +90,8 @@ const scene: StoryScene = {
       id: "received",
       kind: "badge",
       glyph: "check",
-      x: 132,
-      y: 184,
+      x: 164,
+      y: 188,
       opacity: 0,
       scale: 0.6,
     },

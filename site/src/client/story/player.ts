@@ -43,6 +43,8 @@ const IDLE_TEXT = "捲到這裡會自動播放，也可以點數字跳到那一�
 
 let counter = 0;
 
+const round = (value: number): number => Math.round(value * 100) / 100;
+
 export type StoryOptions = {
   /** A list whose items follow the beats, one item per beat. */
   sync?: Element | null;
@@ -62,6 +64,12 @@ export class StoryPlayer {
   /** -1 is the starting picture, before the first beat. */
   #index = -1;
   #playing = false;
+  /** Fading back to the start before the loop plays again. */
+  #restarting = false;
+  /** At least 40% of the card is on screen. */
+  #inView = false;
+  /** Paused because the browser tab went into the background. */
+  #pausedHidden = false;
   /** The learner paused or picked a beat: do not start again by itself. */
   #userStopped = false;
   #timer: number | undefined;
@@ -127,7 +135,8 @@ export class StoryPlayer {
     desc.textContent = scene.alt;
     const stage = this.#stage;
     stage.setAttribute("role", "img");
-    stage.setAttribute("aria-labelledby", `${titleId} ${descId}`);
+    stage.setAttribute("aria-labelledby", titleId);
+    stage.setAttribute("aria-describedby", descId);
     this.#setView({ x: 0, y: 0, w: width, h: height });
     stage.append(title, desc);
     const floor = scene.floor === undefined ? height - 30 : scene.floor;
@@ -156,11 +165,7 @@ export class StoryPlayer {
         "aria-label",
         `第 ${index + 1} 步：${text.textContent}`,
       );
-      button.addEventListener("click", () => {
-        this.#userStopped = true;
-        this.#pause();
-        this.#show(index, true);
-      });
+      button.addEventListener("click", () => this.#pick(index));
       item.append(button);
       list.append(item);
       this.#beats.push(button);
@@ -174,11 +179,14 @@ export class StoryPlayer {
         this.#pause();
       } else {
         this.#userStopped = false;
+        // The learner asked it to play: read each caption as it comes.
+        this.#caption.setAttribute("aria-live", "polite");
         this.#start();
       }
     });
 
-    // Announced only when the learner moves the story, not while it loops.
+    // Not read while it loops by itself; a picked beat's button already
+    // carries its caption.
     this.#caption.setAttribute("aria-live", "off");
     const side = el("div", "story-side");
     side.append(controls, this.#caption);
@@ -189,17 +197,30 @@ export class StoryPlayer {
 
     root.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      // Alt+← is the browser's back button; leave modified keys alone.
+      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) {
+        return;
+      }
       event.preventDefault();
+      // Count from the beat button that has focus, else from the beat shown.
+      const focused = this.#beats.indexOf(event.target as HTMLButtonElement);
+      const from = focused >= 0 ? focused : this.#index;
       const step = event.key === "ArrowRight" ? 1 : -1;
       const next = Math.max(
         0,
-        Math.min(this.#scene.beats.length - 1, this.#index + step),
+        Math.min(this.#scene.beats.length - 1, from + step),
       );
-      this.#userStopped = true;
-      this.#pause();
-      this.#show(next, true);
+      this.#pick(next);
       this.#beats[next]?.focus();
     });
+  }
+
+  /** The learner picked a beat: stop the loop and show it. */
+  #pick(index: number): void {
+    this.#userStopped = true;
+    this.#caption.setAttribute("aria-live", "off");
+    this.#pause();
+    this.#show(index, true);
   }
 
   // --- drawing -------------------------------------------------------------
@@ -227,7 +248,6 @@ export class StoryPlayer {
     scale: number,
     opacity: number,
   ): void {
-    const round = (value: number): number => Math.round(value * 100) / 100;
     const scaled =
       Math.abs(scale - 1) < 0.0005 ? "" : ` scale(${round(scale)})`;
     built.root.setAttribute(
@@ -244,9 +264,7 @@ export class StoryPlayer {
     if (!node) return;
     if (node.textContent !== text) node.textContent = text;
     node.dataset.tone = tone;
-    for (const box of built.root.querySelectorAll<SVGElement>(
-      `[data-box-for="${name}"]`,
-    )) {
+    for (const box of built.boxes.get(name) ?? []) {
       box.style.display = text === "" ? "none" : "";
     }
   }
@@ -269,6 +287,7 @@ export class StoryPlayer {
     this.#setCaption(beat.caption);
     this.#markBeats();
     this.#aim(index, animated);
+    if (!this.#playing) this.#labelPlay();
   }
 
   /** Animates one change of the current beat. */
@@ -335,6 +354,7 @@ export class StoryPlayer {
 
   #cancel(): void {
     this.#token += 1;
+    this.#restarting = false;
     for (const animation of this.#running) animation.cancel();
     this.#running = [];
     this.#layer.style.opacity = "";
@@ -370,12 +390,9 @@ export class StoryPlayer {
   // --- playback ------------------------------------------------------------
 
   #start(): void {
+    if (this.#restarting) return;
     this.#playing = true;
     setIcon(this.#play, "pause", "暫停");
-    this.#caption.setAttribute(
-      "aria-live",
-      this.#userStopped ? "polite" : "off",
-    );
     const last = this.#scene.beats.length - 1;
     if (this.#index >= last) {
       this.#restart();
@@ -388,8 +405,19 @@ export class StoryPlayer {
   #pause(): void {
     this.#playing = false;
     window.clearTimeout(this.#timer);
-    setIcon(this.#play, "play", this.#index >= 0 ? "繼續播放" : "播放");
-    if (this.#userStopped) this.#caption.setAttribute("aria-live", "polite");
+    if (this.#restarting) {
+      // Stopped while fading back to the start: stay on the last beat.
+      this.#show(this.#scene.beats.length - 1, false);
+    }
+    this.#labelPlay();
+  }
+
+  /** The play button says what pressing it will do from here. */
+  #labelPlay(): void {
+    const last = this.#scene.beats.length - 1;
+    const label =
+      this.#index >= last ? "重新播放" : this.#index >= 0 ? "繼續播放" : "播放";
+    setIcon(this.#play, "play", label);
   }
 
   /** Waits for the current beat to play and be read, then moves on. */
@@ -425,6 +453,7 @@ export class StoryPlayer {
       return;
     }
     this.#cancel();
+    this.#restarting = true;
     const token = this.#token;
     const fadeOut = animate(this.#layer, {
       opacity: [1, 0],
@@ -441,7 +470,9 @@ export class StoryPlayer {
           duration: MOTION.base,
           ease: ENTER,
           onComplete: () => {
-            if (token !== this.#token || !this.#playing) return;
+            if (token !== this.#token) return;
+            this.#restarting = false;
+            if (!this.#playing) return;
             this.#show(0, true);
             this.#schedule();
           },
@@ -457,16 +488,28 @@ export class StoryPlayer {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && !this.#playing && !this.#userStopped) {
+          // The ratio, not isIntersecting: that is true from the first pixel.
+          this.#inView = entry.intersectionRatio >= 0.4;
+          if (this.#inView && !this.#playing && !this.#userStopped) {
             this.#start();
-          } else if (!entry.isIntersecting && this.#playing) {
+          } else if (!this.#inView && this.#playing) {
             this.#pause();
           }
         }
       },
-      { threshold: 0.4 },
+      { threshold: [0, 0.4] },
     );
     observer.observe(this.#root);
+    // A background tab stops the drawing (animejs) but not the timers.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && this.#playing) {
+        this.#pausedHidden = true;
+        this.#pause();
+      } else if (!document.hidden && this.#pausedHidden) {
+        this.#pausedHidden = false;
+        if (this.#inView && !this.#userStopped) this.#start();
+      }
+    });
   }
 
   // --- close-up camera -----------------------------------------------------
@@ -477,6 +520,9 @@ export class StoryPlayer {
     const shown = this.#stageBox.clientWidth;
     this.#closeUp = shown > 0 && shown / width < CLOSE_UP_BELOW;
     this.#stageBox.classList.toggle("is-close", this.#closeUp);
+    this.#stageBox.style.aspectRatio = this.#closeUp
+      ? String(CLOSE_UP_ASPECT)
+      : "";
     this.#camera?.cancel();
     this.#camera = undefined;
     this.#setView(this.#shotFor(this.#index));
@@ -564,7 +610,6 @@ export class StoryPlayer {
 
   #setView(box: Box): void {
     this.#view = box;
-    const round = (value: number): number => Math.round(value * 100) / 100;
     this.#stage.setAttribute(
       "viewBox",
       `${round(box.x)} ${round(box.y)} ${round(box.w)} ${round(box.h)}`,
@@ -603,6 +648,10 @@ export class StoryPlayer {
       this.#reserve();
     }).observe(this.#root);
     // A web font that arrives late can change where a caption wraps.
-    document.fonts.addEventListener("loadingdone", () => this.#reserve());
+    document.fonts.addEventListener("loadingdone", () => {
+      // Text measured with a fallback font: measure the close-ups again.
+      this.#focus = undefined;
+      this.#reserve();
+    });
   }
 }

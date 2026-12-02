@@ -141,6 +141,7 @@ const scene: StoryScene = {
     {
       caption:
         "執行範例：用 `bun run` 跑 `examples/` 裡的程式，改一個值再跑一次。",
+      focus: ["term", "out"],
       changes: [
         { actor: "guess", opacity: 0, scale: 0.6 },
         { actor: "now", opacity: 0, at: "with" },

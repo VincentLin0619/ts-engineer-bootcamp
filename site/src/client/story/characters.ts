@@ -16,6 +16,8 @@ export type Built = {
   root: SVGGElement;
   /** Text elements by slot name. */
   slots: Map<string, SVGTextElement>;
+  /** Shapes drawn around a slot, hidden while the slot is empty. */
+  boxes: Map<string, SVGElement[]>;
 };
 
 type Attrs = Record<string, string | number>;
@@ -124,7 +126,12 @@ export function buildActor(spec: ActorSpec): Built {
       console.error(`story: ${spec.kind} 沒有畫出文字欄位「${name}」`);
     }
   }
-  return { root, slots };
+  const boxes = new Map<string, SVGElement[]>();
+  for (const element of body.querySelectorAll<SVGElement>("[data-box-for]")) {
+    const name = element.dataset.boxFor ?? "";
+    boxes.set(name, [...(boxes.get(name) ?? []), element]);
+  }
+  return { root, slots, boxes };
 }
 
 function draw(spec: ActorSpec, g: SVGGElement): void {
@@ -230,7 +237,7 @@ function draw(spec: ActorSpec, g: SVGGElement): void {
             height: 18,
             rx: 9,
           }),
-          slot("badge", r - 43, t + 20.5, 12.5, "mono", "middle"),
+          slot("badge", r - 43, t + 20.5, 13, "mono", "middle"),
         ),
         ...range(rows).map((row) =>
           slot(`l${row + 1}`, l + 12, t + 52 + row * 22, 13, "mono"),
@@ -266,7 +273,7 @@ function draw(spec: ActorSpec, g: SVGGElement): void {
           height: h - 24,
           rx: 1.5,
         }),
-        slot("tag", l + 14, t + 20, 12.5, "muted"),
+        slot("tag", l + 14, t + 20, 13, "muted"),
         ...range(rows).map((row) =>
           slot(`r${row + 1}`, l + 14, rowY(row), 13, "mono"),
         ),

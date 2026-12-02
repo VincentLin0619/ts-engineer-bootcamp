@@ -4,6 +4,7 @@
 import { type CsLessonInfo, formatCsWhen } from "./cs-track.ts";
 import { escapeHtml } from "./highlight.ts";
 import type { Heading } from "./markdown.ts";
+import { slotHtml } from "./markers.ts";
 
 export const SITE = {
   name: "TypeScript 工程師基礎課程",
@@ -333,7 +334,7 @@ export function homePage(
       <li><strong>做練習</strong>：完成 <code>exercises/</code> 裡標著 TODO 的地方，用 <code>bun test day-NN</code> 檢查。也可以執行 <code>bun run study</code>，直接在網頁上寫、一鍵執行測試。</li>
       <li><strong>勾完自我檢查清單</strong>，再進入下一天。</li>
     </ol>
-    <figure class="story-slot story-bare how-story" id="story-home-daily-routine" data-story="home-daily-routine"><p class="player-loading">插畫載入中。</p></figure>
+    ${slotHtml("story", "home-daily-routine", "story-bare how-story").trim()}
     </div>
     <p class="how-setup">第一次使用：安裝 <a href="https://bun.com">Bun</a>，把 <a href="${SITE.repoUrl}">GitHub 上的專案</a> clone 下來，在根目錄執行 <code>bun install</code>。</p>
   </section>

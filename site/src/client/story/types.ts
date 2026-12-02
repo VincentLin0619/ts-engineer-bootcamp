@@ -3,6 +3,8 @@
 // each actor starts and what changes in every beat; story/player.ts draws
 // and animates it. The pure rules live in story/timeline.ts.
 
+import type { IconName } from "../diagram/icons.ts";
+
 /** Theme colours an actor may be drawn in. Each is a token in styles.css. */
 export type Tint =
   "foam" | "pine" | "iris" | "gold" | "rose" | "love" | "muted";
@@ -18,21 +20,7 @@ export type Tone = "none" | "active" | "ok" | "error" | "dim";
 export type TextValue = string | { text: string; tone: Tone };
 
 /** Line icons shared with the diagram cards (diagram/icons.ts). */
-export type StoryIcon =
-  | "user"
-  | "globe"
-  | "terminal"
-  | "entry"
-  | "gear"
-  | "contract"
-  | "cube"
-  | "fn"
-  | "db"
-  | "file"
-  | "branch"
-  | "alert"
-  | "clock"
-  | "check";
+export type StoryIcon = IconName;
 
 /** Where an actor is and how it looks at one moment. */
 export type ActorState = {
@@ -93,8 +81,6 @@ export type ActorSpec = ActorBase &
         mono?: boolean;
       } // slot: t
   );
-
-export type ActorKind = ActorSpec["kind"];
 
 /** One change to one actor during a beat. */
 export type Change = {
