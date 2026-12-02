@@ -12,12 +12,16 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { defaultInputs, validateScene } from "./src/client/player/snapshots.ts";
 import type { InputValues, Scene } from "./src/client/player/types.ts";
+import { storyWarnings } from "./src/client/story/lint.ts";
 import { validateStory } from "./src/client/story/timeline.ts";
 import type { StoryScene } from "./src/client/story/types.ts";
 
 const dir = join(import.meta.dir, "src/client/player/scenes");
 const storyDir = join(import.meta.dir, "src/client/story/scenes");
-const wanted = process.argv.slice(2);
+// --strict also fails on story warnings (framing on phones, text that
+// spills out of its box, actors off the stage).
+const strict = process.argv.includes("--strict");
+const wanted = process.argv.slice(2).filter((arg) => arg !== "--strict");
 
 async function sceneFiles(folder: string): Promise<string[]> {
   return (await readdir(folder))
@@ -88,7 +92,12 @@ for (const file of storyFiles) {
   const problems =
     story.id === id ? [] : [`id 是「${story.id}」，要和檔名「${id}」相同`];
   problems.push(...validateStory(story));
+  const warnings = problems.length === 0 ? storyWarnings(story) : [];
+  if (strict) problems.push(...warnings);
   report(`${id}（插畫）`, problems);
+  if (!strict && warnings.length > 0) {
+    console.log(`      警告：${warnings.join("\n      警告：")}`);
+  }
 }
 
 const total = files.length + storyFiles.length;

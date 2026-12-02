@@ -74,6 +74,9 @@ export type ActorSpec = ActorBase &
     | { kind: "lens" }
     | { kind: "wire"; dx: number; dy: number }
     | { kind: "box"; w: number; icon: StoryIcon } // slot: t
+    | { kind: "cell"; w?: number } // slots: v (value), i (index below)
+    | { kind: "node"; r?: number } // slot: t
+    | { kind: "arrow"; dx: number; dy: number } // slot: t (beside the middle)
     | {
         kind: "label";
         size?: number;

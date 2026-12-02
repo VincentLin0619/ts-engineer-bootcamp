@@ -1603,6 +1603,24 @@ svg {
   padding-block: 0.4rem;
 }
 
+/* The diagram a story illustration replaced, one click away. No card of
+   its own: the diagram inside keeps its usual width. */
+.prose :where(details.diagram-alt) {
+  margin: -0.5rem 0 1.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.prose :where(details.diagram-alt) > :where(summary) {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.prose :where(details.diagram-alt[open]) > :where(summary) {
+  margin-bottom: 0.75rem;
+}
+
 /* The box hangs in the margin, so a second line starts under the text. */
 .task-list-item {
   position: relative;
@@ -3909,6 +3927,19 @@ pre.mermaid g.node.shapeStore > path {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Arrows are solid: a step that always happens in this direction. */
+.story-svg .s-arrow {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.story-svg .sa[data-tone="active"] .s-arrow {
+  stroke: var(--iris);
 }
 
 /* Wires use the diagram cards' flowing dots; they march while active. */
