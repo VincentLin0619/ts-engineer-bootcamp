@@ -88,8 +88,11 @@ bun install
 | ☐    | [CS 10](cs/10-hash-tables/README.md)               | 雜湊表         | Day 05 之後 |
 | ☐    | [CS 11](cs/11-stacks-and-queues/README.md)         | 堆疊與佇列     | Day 06 之後 |
 | ☐    | [CS 12](cs/12-sorting-and-searching/README.md)     | 排序與搜尋     | Day 07 之後 |
+| ☐    | [CS 13](cs/13-how-compilers-work/README.md)        | 編譯器在做什麼 | Day 07 之後 |
+| ☐    | [CS 14](cs/14-type-systems/README.md)              | 型別系統的原理 | Day 09 之後 |
+| ☐    | [CS 15](cs/15-programming-paradigms/README.md)     | 程式設計典範   | Day 10 之後 |
 
-CS 13–21（編譯器、型別系統、記憶體管理、並行、資料庫、網路等）會在你讀到對應的那一天之前陸續加入，清單見 [`cs/`](cs/README.md)。
+CS 16–21（樹與圖、記憶體管理、並行、資料庫、網路、代數資料型別）會在你讀到對應的那一天之前陸續加入，清單見 [`cs/`](cs/README.md)。
 
 ```bash
 bun test cs/07   # 檢查某一課的練習
