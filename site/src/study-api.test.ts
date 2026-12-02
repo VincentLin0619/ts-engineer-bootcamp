@@ -47,9 +47,12 @@ describe("session helpers", () => {
 });
 
 describe("isExercisePath", () => {
-  test("accepts lesson and LeetCode exercise files", () => {
+  test("accepts lesson, computer science and LeetCode exercise files", () => {
     expect(
       isExercisePath("day-01-setup-variables-types/exercises/01-variables.ts"),
+    ).toBe(true);
+    expect(
+      isExercisePath("cs/07-algorithms-and-complexity/exercises/01-count.ts"),
     ).toBe(true);
     expect(isExercisePath("leetcode/0001-two-sum/exercises/two-sum.ts")).toBe(
       true,
@@ -68,6 +71,16 @@ describe("isExercisePath", () => {
     expect(
       isExercisePath("day-01-setup-variables-types/examples/01-hello.ts"),
     ).toBe(false);
+    expect(
+      isExercisePath(
+        "cs/07-algorithms-and-complexity/exercises/01-count.test.ts",
+      ),
+    ).toBe(false);
+    expect(
+      isExercisePath("cs/07-algorithms-and-complexity/solutions/01-count.ts"),
+    ).toBe(false);
+    expect(isExercisePath("cs/7-short/exercises/01-count.ts")).toBe(false);
+    expect(isExercisePath("cs/exercises/01-count.ts")).toBe(false);
     expect(isExercisePath("package.json")).toBe(false);
     expect(isExercisePath("site/study.ts")).toBe(false);
   });
