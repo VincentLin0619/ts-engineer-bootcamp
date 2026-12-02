@@ -314,3 +314,18 @@
 - **擁有者（owner）**：Rust 裡負責一個值的變數，同一時間只有一個。首次出現：[CS 17](cs/17-memory-management/README.md)
 - **移交（move）**：把值交給另一個變數，擁有權跟著轉過去，原本的變數不能再用。首次出現：[CS 17](cs/17-memory-management/README.md)
 - **借用（borrow）**：Rust 裡讓別人讀一個值、但不轉移擁有權的寫法，寫成 `&`。首次出現：[CS 17](cs/17-memory-management/README.md)
+
+## 並行
+- **並行（concurrency）**：同一段時間裡，好幾件工作輪流往前推進，像一個爐台輪流炒三道菜；一個核心就做得到。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **平行（parallelism）**：好幾件工作在同一刻真的一起執行，像三個爐台同時炒三道菜；需要好幾個核心。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **情境切換（context switch）**：核心換一條執行緒來跑時，先存下目前這條做到哪裡，再載入下一條的狀態；換得太頻繁會浪費時間。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **排程器（scheduler）**：作業系統裡決定「現在輪到哪一條執行緒用核心」的部分。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **時間片段（time slice）**：排程器每次讓一條執行緒用核心的一小段時間，用完就換下一條。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **排程（schedule）**：好幾條執行緒的步驟實際交錯的先後順序，練習裡寫成 `"ABAB"` 這樣的字串。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **競態條件（race condition）**：結果取決於好幾條執行緒的步驟剛好怎麼交錯的錯誤，例如兩條執行緒各加 1，結果卻只多 1。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **先檢查再動作（check-then-act）**：先檢查資料，隔一段時間才照檢查的結果動作；中間資料被別人改了就會出錯。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **鎖（lock，也叫互斥鎖 mutex）**：一次只讓一條執行緒拿到的鑰匙，拿到的才能改共用的資料，用完要還。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **臨界區段（critical section）**：碰到共用資料、一次只准一條執行緒進去的那段程式，用鎖保護。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **死結（deadlock）**：好幾條執行緒各拿著別人要的鎖、互相等待，全部永遠停住。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **資料競爭（data race）**：兩條執行緒同時讀寫同一塊記憶體、至少一條在寫、又沒有用鎖；Rust 在編譯時就擋下它。首次出現：[CS 18](cs/18-concurrency/README.md)
+- **號誌（semaphore）**：Dijkstra 提出的同步工具：一個計數器加上「拿」和「還」兩個動作；只有 0 和 1 兩種值時就是一把鎖。首次出現：[CS 18](cs/18-concurrency/README.md)
