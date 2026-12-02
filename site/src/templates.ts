@@ -1,6 +1,7 @@
 // HTML templates for every page type. Paths are relative so the site works
 // both under GitHub Pages (/ts-engineer-bootcamp/) and the local preview.
 
+import { type CsLessonInfo, formatCsWhen } from "./cs-track.ts";
 import { escapeHtml } from "./highlight.ts";
 import type { Heading } from "./markdown.ts";
 
@@ -55,7 +56,7 @@ type PageOptions = {
   /** Used as the storage key for self-check lists. */
   page: string;
   body: string;
-  active?: "home" | "lessons" | "leetcode" | "roadmap";
+  active?: "home" | "lessons" | "cs" | "leetcode" | "roadmap";
 };
 
 export function page(options: PageOptions): string {
@@ -88,6 +89,7 @@ export function page(options: PageOptions): string {
   <a class="brand" href="${base}"><span class="brand-mark">${ICON_MARK}</span>${SITE.name}</a>
   <nav class="site-nav" aria-label="網站">
     <a href="${base}#syllabus"${current("lessons")}>課綱</a>
+    <a href="${base}cs/"${current("cs")}>電腦科學</a>
     <a href="${base}leetcode/"${current("leetcode")}>LeetCode 副線</a>
     <a href="${base}roadmap/"${current("roadmap")}>之後怎麼學</a>
     <a class="icon-link" href="${SITE.repoUrl}" aria-label="GitHub 原始碼" title="GitHub 原始碼">${ICON_GITHUB}</a>
@@ -97,7 +99,7 @@ export function page(options: PageOptions): string {
 <div class="read-progress" aria-hidden="true"></div>
 ${options.body}
 <footer class="site-footer">
-  <p>課文、範例與練習都在 <a href="${SITE.repoUrl}">GitHub</a>。這個網站由 <code>bun run site:build</code> 從同一份課文產生。</p>
+  <p>課文、範例與練習都在 <a href="${SITE.repoUrl}">GitHub</a>。這個網站由 <code>bun run site:build</code> 從同一份課文產生。看不懂的名詞，查<a href="${base}glossary/">名詞表</a>。</p>
 </footer>
 </body>
 </html>
@@ -141,11 +143,29 @@ function sidebar(
   return `<nav class="course-nav" data-nav aria-label="課程目錄">${groups}</nav>${reveal}`;
 }
 
+/** Links to the computer science lessons that go with one TypeScript day. */
+function csNote(
+  lessons: CsLessonInfo[],
+  heading: string,
+  base: string,
+  extraClass: string,
+): string {
+  if (lessons.length === 0) return "";
+  const items = lessons
+    .map(
+      (lesson) =>
+        `<li><a href="${base}cs/${lesson.slug}/">${lesson.code}：${escapeHtml(lesson.title)}</a></li>`,
+    )
+    .join("");
+  return `<aside class="cs-note${extraClass}" aria-label="電腦科學"><p class="cs-note-title">${heading}</p><ul>${items}</ul></aside>`;
+}
+
 export function lessonPage(
   days: DayInfo[],
   day: DayInfo,
   html: string,
   headings: Heading[],
+  cs: { before: CsLessonInfo[]; after: CsLessonInfo[] },
 ): string {
   const depth = 1;
   const base = rel(depth);
@@ -170,7 +190,9 @@ export function lessonPage(
         <p class="lesson-source"><a href="${SITE.repoUrl}/tree/main/${day.folder}">在 GitHub 打開這一課的資料夾</a></p>
       </div>
     </header>
+    ${csNote(cs.before, "開始這一課之前，先讀這幾課電腦科學", base, "")}
     <div class="prose">${html}</div>
+    ${csNote(cs.after, "讀完這一課，可以接著讀電腦科學副線", base, " cs-note-after")}
     ${pager}
   </main>
 </div>`;
@@ -187,7 +209,11 @@ export function lessonPage(
 // ---------------------------------------------------------------------------
 // Home
 
-export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
+export function homePage(
+  days: DayInfo[],
+  problems: ProblemInfo[],
+  csLessons: CsLessonInfo[],
+): string {
   // One cell per day. The cells are a picture of the checkboxes below, so
   // they stay out of the tab order and away from screen readers.
   const trackCell = (day: DayInfo, weekStart: boolean): string => {
@@ -233,12 +259,31 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
     )
     .join("");
 
+  const csRows = csLessons
+    .map(
+      (lesson) =>
+        `<li><a href="cs/${lesson.slug}/"><span class="lc-id">${lesson.code}</span>${escapeHtml(lesson.title)}</a><span class="lc-when">${formatCsWhen(lesson.when)}</span></li>`,
+    )
+    .join("");
+  const firstCs = csLessons[0];
+  const startButton = firstCs
+    ? `<a class="button" href="cs/${firstCs.slug}/">${ICON_MARK}<span>從第 0 週開始</span></a>`
+    : `<a class="button" href="${days[0]?.slug ?? ""}/">${ICON_MARK}<span>從 Day 01 開始</span></a>`;
+  const csSection = firstCs
+    ? `<section class="side-track" aria-labelledby="cs-title">
+    <h2 id="cs-title">電腦科學</h2>
+    <p class="section-lead">開始 Day 01 之前，先用一週認識電腦怎麼運作，不用寫程式。之後每讀完幾天 TypeScript，再讀對應的副線課：面試常考，學 Rust 也用得到。</p>
+    <div class="lc-card" data-spot><ol class="lc-list">${csRows}</ol></div>
+    <p><a class="text-link" href="cs/">看電腦科學怎麼讀</a></p>
+  </section>`
+    : "";
+
   const body = `<main id="main" class="home" style="--last:${Math.max(1, days.length - 1)}">
   <section class="hero">
     <div class="hero-text">
       <h1 class="hero-title">看著程式<br>一步一步跑</h1>
-      <p class="hero-lead">三週、每天 1–3 小時。從只會寫簡單的 todolist 開始，寫到一個有型別、有分層、有測試，還接上資料庫與 HTTP API 的 Todo App。</p>
-      <p class="hero-actions"><a class="button" href="${days[0]?.slug ?? ""}/">${ICON_MARK}<span>從 Day 01 開始</span></a><a class="button button-ghost" href="#syllabus"><span>先看三週課綱</span></a></p>
+      <p class="hero-lead">從零開始：先用一週認識電腦怎麼運作，再用三週、每天 1–3 小時，寫出一個有型別、有分層、有測試，還接上資料庫與 HTTP API 的 Todo App。</p>
+      <p class="hero-actions">${startButton}<a class="button button-ghost" href="#syllabus"><span>先看三週課綱</span></a></p>
     </div>
     <figure class="player-slot hero-player" data-scene="day03-count-done" data-autoplay="true"><p class="player-loading">動畫載入中。</p></figure>
   </section>
@@ -265,6 +310,8 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
       <div><dt>TypeScript 設計規範</dt><dd><span class="goal-text">strict 設定、命名、<code>unknown</code> 與 <code>any</code>、泛型、discriminated union，以及用工具自動把關。</span><span class="goal-days">Day 07、17，每一課的「規範重點」</span></dd></div>
     </dl>
   </section>
+
+  ${csSection}
 
   <section class="syllabus" id="syllabus" aria-labelledby="syllabus-title">
     <h2 id="syllabus-title">三週課綱</h2>
@@ -301,6 +348,74 @@ export function homePage(days: DayInfo[], problems: ProblemInfo[]): string {
     page: "home",
     body,
     active: "home",
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Computer science track
+
+export function csIndexPage(
+  html: string,
+  title: string,
+  lessons: CsLessonInfo[],
+): string {
+  const rows = lessons
+    .map(
+      (lesson) => `<tr>
+      <td class="lc-id">${lesson.code}</td>
+      <td><a href="${lesson.slug}/">${escapeHtml(lesson.title)}</a></td>
+      <td>${formatCsWhen(lesson.when)}</td>
+      <td>${lesson.minutes ? `約 ${lesson.minutes} 分鐘` : ""}</td>
+    </tr>`,
+    )
+    .join("");
+  const body = `<main id="main" class="doc">
+  <h1>${escapeHtml(title)}</h1>
+  <div class="table-wrap"><table class="lc-table">
+    <thead><tr><th>課</th><th>主題</th><th>建議時機</th><th>時間</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>
+  <div class="prose">${html}</div>
+</main>`;
+  return page({ title, depth: 1, page: "cs", body, active: "cs" });
+}
+
+export function csLessonPage(
+  lessons: CsLessonInfo[],
+  lesson: CsLessonInfo,
+  html: string,
+): string {
+  const depth = 2;
+  const base = rel(depth);
+  const index = lessons.findIndex((item) => item.slug === lesson.slug);
+  const prev = lessons[index - 1];
+  const next = lessons[index + 1];
+  const back = (side: "prev" | "next"): string =>
+    `<a class="pager-${side}" href="${base}cs/"><span>回到</span>電腦科學</a>`;
+  const pager = `<nav class="pager" aria-label="上一課與下一課">
+    ${prev ? `<a class="pager-prev" href="${base}cs/${prev.slug}/"><span>上一課</span>${prev.code}：${escapeHtml(prev.title)}</a>` : back("prev")}
+    ${next ? `<a class="pager-next" href="${base}cs/${next.slug}/"><span>下一課</span>${next.code}：${escapeHtml(next.title)}</a>` : back("next")}
+  </nav>`;
+  const facts = [
+    lesson.chapter,
+    formatCsWhen(lesson.when),
+    lesson.minutes ? `約 ${lesson.minutes} 分鐘` : "",
+  ].filter((fact) => fact !== "");
+  const body = `<main id="main" class="doc">
+  <p class="crumb"><a href="${base}cs/">電腦科學</a></p>
+  <h1><span class="visually-hidden">${lesson.code}：</span>${escapeHtml(lesson.title)}</h1>
+  <ul class="facts"><li>${lesson.code}</li>${facts.map((fact) => `<li>${escapeHtml(fact)}</li>`).join("")}</ul>
+  <p class="lesson-source"><a href="${SITE.repoUrl}/tree/main/${lesson.folder}">在 GitHub 打開這一課</a></p>
+  <div class="prose">${html}</div>
+  ${pager}
+</main>`;
+  return page({
+    title: `${lesson.code}：${lesson.title}`,
+    description: lesson.lead ?? SITE.description,
+    depth,
+    page: `cs-${lesson.slug}`,
+    body,
+    active: "cs",
   });
 }
 

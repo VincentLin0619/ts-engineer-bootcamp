@@ -1441,6 +1441,32 @@ svg {
   color: var(--muted);
 }
 
+/* On a day page: computer science lessons to read before or after it. */
+.cs-note {
+  max-width: var(--measure);
+  margin: 0 0 1.75rem;
+  padding: 1rem 1.3rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--edge), var(--lift);
+  font-size: 0.95rem;
+}
+
+.cs-note-after {
+  margin: 2.5rem 0 0;
+}
+
+.cs-note-title {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.cs-note ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
 /* --------------------------------------------------------------- prose */
 
 .prose {
