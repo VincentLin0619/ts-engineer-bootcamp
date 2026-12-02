@@ -25,21 +25,21 @@
 
 ### 1. TypeScript 是什麼
 
-CS 05 說過，TypeScript 是「加上型別的 JavaScript」。CS 02 說過，型別（type）告訴電腦「這串位元要用什麼規則讀」。寫程式時，你可以把型別想成貼在每個值上的標籤，說明它是哪一種資料：文字、數字，還是真假值。
+CS 05 說過，TypeScript 是「加上型別的 JavaScript」。CS 02 說過，型別（type）告訴電腦「這串位元要用什麼規則讀」。寫程式時，型別說明一個值是哪一種資料：文字、數字，還是真假值。
 
-電腦實際執行的是 JavaScript。型別只在你寫程式、檢查程式時有用，執行前會被整個拿掉。所以同一支 `.ts` 檔案（副檔名 `.ts` 代表 TypeScript 程式）有兩條路可以走，就是 CS 05 最後那張圖的上半部：
+電腦實際執行的是 JavaScript。型別只在你寫程式、檢查程式時有用，執行前會被整個拿掉。所以同一支 `.ts` 檔案（副檔名 `.ts` 代表 TypeScript 程式）有兩條路可以走，就是 CS 05 最後那張圖裡，從 `hello.ts` 出發的那兩條路：
 
 ```mermaid
 flowchart LR
   A["hello.ts<br/>你寫的 TypeScript"] -->|"在終端機打指令"| B{"用哪個指令？"}
   B -->|"bun run"| C["拿掉型別標註<br/>變成 JavaScript"]
   C -->|"交給引擎"| D["執行程式"]
-  D -->|"把結果印出來"| E["終端機印出結果"]
+  D -->|"執行結束"| E["終端機印出結果"]
   B -->|"bun check"| F["檢查型別"]
   F -->|"檢查完"| G["列出型別錯誤<br/>不會執行程式"]
 ```
 
-在執行之前先檢查型別，叫做**型別檢查（type checking）**。重點：
+在執行之前先檢查型別，就是 CS 05 說的靜態型別檢查，這門課簡稱**型別檢查（type checking）**。重點：
 
 - `bun run` 只負責執行，**不會**幫你檢查型別。型別寫錯，它照樣跑。
 - `bun check` 只負責檢查型別，**不會**執行程式。
@@ -86,9 +86,11 @@ flowchart LR
 | `number`  | 數字（整數與小數都是） | `15`、`3.14`、`-2`    |
 | `boolean` | 真假值                 | `true`、`false`       |
 
-- `string`（字串）的名字來自「一串字元」。文字一定要用雙引號包起來，TypeScript 才知道 `"買牛奶"` 是一段文字，不是一個變數的名字。
+- `string`（字串）的名字來自「一串字元」。文字要用引號包起來，TypeScript 才知道 `"買牛奶"` 是一段文字，不是一個變數的名字。這門課用雙引號，步驟 3 會看到另一種用反引號的寫法。
 - `number` 就是 CS 02 講的浮點數，整數和小數都用它，所以 `0.1 + 0.2` 在這裡也不會剛好是 `0.3`。
 - `boolean` 就是 CS 03 的布林值，只有 `true`（真）和 `false`（假）兩個值。
+
+打程式之前先注意輸入法：程式裡的符號（引號、反引號、分號、括號、等號）都要用英文輸入法打。開著注音打出來的「；」「（」「＂」是全形符號，看起來很像，TypeScript 卻看不懂，`bun check` 會回報 `Invalid character`。Mac 按 Caps Lock 可以在注音和英文之間切換；只有引號裡面的中文字才用注音打。
 
 一行變數宣告可以拆成四個部分。最後的分號 `;` 代表「這一句結束了」，就像中文的句號：
 
@@ -126,6 +128,8 @@ flowchart TD
 
 以下每一步對應 `examples/` 裡的一個檔案。請在終端機裡執行指令，執行前先 `cd` 到課程資料夾，也就是 CS 06 最後走進去的 `ts-engineer-bootcamp`。課文說的「專案根目錄」，指的就是這個資料夾。
 
+如果本機學習模式還開著，那個終端機要留給它，不要在裡面打別的指令，也不要按 <kbd>Ctrl</kbd>+<kbd>C</kbd>。在終端機按 <kbd>⌘</kbd>+<kbd>N</kbd> 另開一個視窗，打 `cd ~/Desktop/ts-engineer-bootcamp`，再打下面的指令。要修改範例檔時，用 VS Code 打開課程資料夾來改；學習模式的編輯器只能改練習檔。
+
 ### 步驟 1：執行第一支程式
 
 檔案：[`examples/01-hello.ts`](examples/01-hello.ts)
@@ -134,7 +138,7 @@ flowchart TD
 bun run day-01-setup-variables-types/examples/01-hello.ts
 ```
 
-1. `console.log(...)` 會把括號裡的值印到終端機。`console` 指的是終端機，`log` 是記錄，先把它當成「印出來」的固定寫法。
+1. `console.log(...)` 會把括號裡的值印到終端機。`console` 原意是控制台，在 Bun 裡，它印出的東西會出現在終端機；`log` 是記錄。先把它當成「印出來」的固定寫法。
 2. `1 + 2` 是數字相加，結果是 `3`。
 3. `"1" + "2"` 是文字相接，結果是 `"12"`。同一個 `+`，遇到不同型別會做不同的事，這就是型別重要的原因。
 
@@ -162,8 +166,8 @@ bun run day-01-setup-variables-types/examples/03-basic-types.ts
 
 1. 前三行示範型別標註的寫法：`名稱: 型別 = 值`。
 2. 接著示範型別推論：沒寫型別，TypeScript 自己判斷。
-3. `typeof` 可以在執行時查出一個值的型別，結果是一段文字，例如 `"number"`。
-4. 樣板字串（template literal）是「留了空格可以填的句子」，像表單上的「＿＿先生／小姐您好」。它用反引號 `` ` `` 包起來（鍵盤左上角、數字 1 左邊那個鍵），裡面的 `${...}` 就是空格，會被換成變數的值。
+3. `typeof` 可以在執行時查出一個值的型別，結果是一段文字，例如 `"number"`；印出來時看不到引號，只會看到 `number`。
+4. 樣板字串（template literal）像一句留了空位的句子，例如「＿＿先生／小姐您好」，空位填上名字就完成了。它用反引號 `` ` `` 包起來（鍵盤左上角、數字 1 左邊那個鍵，要用英文輸入法），裡面的 `${...}` 就是空位，會被換成變數的值。
 5. 最後示範型別轉換（type conversion），也就是把一個值換成另一種型別：`Number("42")` 把文字轉成數字，`String(42)` 把數字轉成文字。
 
 > ▶ 動畫演示：[每個變數帶著什麼型別，以及 `let` 的變數怎麼重新指派](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#anim-day01-variables)
@@ -180,7 +184,7 @@ bun run day-01-setup-variables-types/examples/03-basic-types.ts
    bun run day-01-setup-variables-types/examples/04-type-errors.ts
    ```
 
-2. 把 `// @ts-expect-error` 那一行刪掉，然後檢查型別：
+2. 用 VS Code 打開這個檔案，把 `// @ts-expect-error` 那一行刪掉並存檔，然後檢查型別：
 
    ```bash
    bun check day-01-setup-variables-types/examples/04-type-errors.ts
@@ -203,19 +207,20 @@ bun run day-01-setup-variables-types/examples/03-basic-types.ts
 ## 規範重點
 
 - **預設用 `const`**，只有確定會重新指派時才用 `let`。讀程式的人看到 `const` 就知道這個值不會變。
-- **不要用 `var`**。它是舊語法，行為容易出錯。
+- **不要用 `var`**。它是舊的寫法，行為容易出錯。
 - **變數名稱用 camelCase**：第一個字小寫，之後每個字的開頭大寫，例如 `completedDays`、`courseName`。大寫字母像駱駝的駝峰，所以叫 camelCase。
 - **名稱要說明內容**。寫 `completedDays`，不要寫 `d` 或 `x`。
 - **能推論就不必標註**。`let count = 0` 已經夠清楚，不需要寫成 `let count: number = 0`。今天的範例為了教學才特別標註。
 
 ## 常見錯誤
 
-| 錯誤訊息                                                    | 原因                     | 修法                                    |
-| ----------------------------------------------------------- | ------------------------ | --------------------------------------- |
-| `TS2588: Cannot assign to 'x' because it is a constant.`    | 對 `const` 變數重新指派  | 確定會改變就改用 `let`                  |
-| `TS2322: Type 'string' is not assignable to type 'number'.` | 值的型別和變數的型別不符 | 給對的型別的值，或用 `Number(...)` 轉換 |
-| `TS2451: Cannot redeclare block-scoped variable 'x'.`       | 同一個名字宣告了兩次     | 重新指派時不要再寫 `let`                |
-| 算出 `"12"` 而不是 `3`                                      | 把文字當數字相加         | 先用 `Number(...)` 轉成數字             |
+| 錯誤訊息                                                    | 原因                                         | 修法                                    |
+| ----------------------------------------------------------- | -------------------------------------------- | --------------------------------------- |
+| `TS2588: Cannot assign to 'x' because it is a constant.`    | 對 `const` 變數重新指派                      | 確定會改變就改用 `let`                  |
+| `TS2322: Type 'string' is not assignable to type 'number'.` | 值的型別和變數的型別不符                     | 給對的型別的值，或用 `Number(...)` 轉換 |
+| `TS2451: Cannot redeclare block-scoped variable 'x'.`       | 同一個名字宣告了兩次                         | 重新指派時不要再寫 `let`                |
+| 算出 `"12"` 而不是 `3`                                      | 把文字當數字相加                             | 先用 `Number(...)` 轉成數字             |
+| `TS1127: Invalid character.`                                | 用注音輸入法打出了全形符號，例如「；」「（」 | 切換成英文輸入法，重打那個符號          |
 
 ## 練習
 

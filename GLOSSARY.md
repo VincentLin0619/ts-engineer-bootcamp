@@ -124,7 +124,7 @@
 
 ## 變數與基本型別
 
-- **型別檢查（type checking）**：在執行之前，檢查每個值的型別有沒有用錯。`bun check` 做的就是這件事。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **型別檢查（type checking）**：檢查每個值的型別有沒有用錯。TypeScript 用 `bun check` 在執行之前做，也就是靜態型別檢查。首次出現：[Day 01](day-01-setup-variables-types/README.md)
 - **變數（variable）**：替一個值取的名字，像貼在值上的名牌，之後叫這個名字就拿得到那個值。首次出現：[Day 01](day-01-setup-variables-types/README.md)
 - **宣告（declaration）**：第一次替一個值取名字，用 `const` 或 `let` 開頭。首次出現：[Day 01](day-01-setup-variables-types/README.md)
 - **關鍵字（keyword）**：TypeScript 保留下來、有特別意思的字，例如 `const`、`let`，不能拿來當名字。首次出現：[Day 01](day-01-setup-variables-types/README.md)
@@ -151,18 +151,18 @@
 - **介面（interface）**：描述物件有哪些屬性的另一種寫法，這門課到 Day 09 才會用到。首次出現：[Day 02](day-02-type-system/README.md)
 - **聯集型別（union type）**：用 `|` 接起來的型別，意思是「其中任何一種都可以」，例如 `string | number`。首次出現：[Day 02](day-02-type-system/README.md)
 - **字面值型別（literal type）**：只允許某一個值的型別，例如 `"high"`。幾個接起來就像選擇題的選項。首次出現：[Day 02](day-02-type-system/README.md)
-- **undefined**：表示「沒有值」的值，例如沒填的選用屬性、陣列裡空的位置。首次出現：[Day 02](day-02-type-system/README.md)
+- **undefined**：表示「沒有值」的值，例如沒填的選用屬性、超出陣列範圍的索引。首次出現：[Day 02](day-02-type-system/README.md)
 - **null**：寫程式的人刻意放的「空」，像在欄位上寫「無」。首次出現：[Day 02](day-02-type-system/README.md)
 - **選用屬性（optional property）**：名稱後面加 `?`、建立物件時可以不填的屬性，像表格上的選填欄位。首次出現：[Day 02](day-02-type-system/README.md)
 - **型別縮小（narrowing）**：用 `if` 檢查之後，TypeScript 把值可能的型別變少，例如從 `string | undefined` 變成 `string`。首次出現：[Day 02](day-02-type-system/README.md)
-- **陣列（array）**：排成一列的多個值，像一排有編號的置物櫃，型別寫成 `string[]`。首次出現：[Day 02](day-02-type-system/README.md)
+- **陣列（array）**：排成一列的多個值，像工作檯上連在一起、有編號的一排格子，型別寫成 `string[]`。首次出現：[Day 02](day-02-type-system/README.md)
 - **索引（index）**：陣列裡每一格的編號，從 0 開始。首次出現：[Day 02](day-02-type-system/README.md)
 - **元素（element）**：陣列裡放在某一格的值。首次出現：[Day 02](day-02-type-system/README.md)
 
 ## 流程控制與函式
 
 - **流程控制（control flow）**：決定程式接下來執行哪一段的寫法，例如判斷和重複。首次出現：[Day 03](day-03-control-flow-functions/README.md)
-- **if／else**：條件成立就執行一段程式，不成立就執行 `else` 那一段。首次出現：[Day 03](day-03-control-flow-functions/README.md)
+- **if／else**：條件成立就執行一段程式，不成立就執行 `else` 那一段（`if` 在 Day 02 先出現）。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **運算子（operator）**：做比較或計算的符號，例如 `===`、`>`、`&&`、`+`。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **比較運算（comparison）**：拿兩個值來比，結果是 `true` 或 `false`，例如 `age >= 18`。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **邏輯運算（logical operation）**：用 `&&`、`||`、`!` 把幾個 `boolean` 組合成一個，就是 AND、OR、NOT。首次出現：[Day 03](day-03-control-flow-functions/README.md)
@@ -171,13 +171,14 @@
 - **迴圈（loop）**：讓一段程式重複執行的寫法，例如 `for`、`for...of`、`while`。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **計數器（counter）**：迴圈裡記住「現在第幾圈」的變數，常取名為 `i`。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **無窮迴圈（infinite loop）**：條件永遠成立、停不下來的迴圈。在終端機按 Ctrl+C 中斷。首次出現：[Day 03](day-03-control-flow-functions/README.md)
-- **函式（function）**：有名字、可以重複使用的一段程式，像果汁機：放進參數，拿到回傳值。首次出現：[Day 03](day-03-control-flow-functions/README.md)
-- **參數（parameter）**：呼叫函式時放進去的值。首次出現：[Day 03](day-03-control-flow-functions/README.md)
+- **函式（function）**：有名字、可以重複使用的一段程式，像果汁機：放進材料，拿到回傳值。首次出現：[Day 03](day-03-control-flow-functions/README.md)
+- **參數（parameter）**：函式定義裡接收輸入的名字，例如 `add(first, second)` 的 `first`；呼叫時放進去的值會依序交給它。和 CS 06 指令後面的參數（argument）不是同一件事。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **回傳值（return value）**：函式用 `return` 交出來的結果。首次出現：[Day 03](day-03-control-flow-functions/README.md)
+- **本體（body）**：函式大括號裡的程式，呼叫時才會執行。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **呼叫（call）**：寫出函式名稱加上括號，例如 `add(2, 3)`，讓函式真的執行。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **void**：「不交出任何值」的回傳型別。首次出現：[Day 03](day-03-control-flow-functions/README.md)
-- **運算式（expression）**：算得出一個值的式子，例如 `value * 3`。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **箭頭函式（arrow function）**：用 `=>` 寫的函式，通常放進 `const`。首次出現：[Day 03](day-03-control-flow-functions/README.md)
+- **運算式（expression）**：算得出一個值的式子，例如 `value * 3`。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **預設參數（default parameter）**：呼叫時沒有傳值，就使用預設值的參數。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **作用域（scope）**：一個變數看得到的範圍：大括號裡面看得到外面，外面看不到裡面。首次出現：[Day 03](day-03-control-flow-functions/README.md)
 - **call stack（呼叫堆疊）**：記住「現在在哪個函式、做完要回到哪裡」的清單，像一疊盤子，最後放上去的最先拿走。首次出現：[Day 03](day-03-control-flow-functions/README.md)
