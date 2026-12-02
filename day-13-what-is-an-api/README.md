@@ -119,6 +119,8 @@ Content-Type: application/json        ← 標頭
 
 body 用的格式是 Day 11 學過的 JSON。物件不能直接放進網路，要先用 `JSON.stringify` 轉成文字，對方收到後再轉回值。
 
+> ▶ 插畫：[client 寫好 request 送到 server，server 新增資料後回一個 response](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-13/#story-day13-request-response)
+
 下圖是同一次一問一答，依時間順序：
 
 ```mermaid

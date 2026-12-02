@@ -325,13 +325,16 @@ export function homePage(
 
   <section class="how" aria-labelledby="how-title">
     <h2 id="how-title">每天怎麼上課</h2>
-    <ol class="how-steps">
+    <div class="how-layout">
+    <ol class="how-steps" data-story-sync="home-daily-routine">
       <li><strong>讀觀念說明</strong>，看懂每一張圖。</li>
       <li><strong>播放動畫</strong>：一步一步看程式怎麼執行，遇到「先猜猜看」就先想答案。</li>
       <li><strong>執行範例</strong>：在專案根目錄用 <code>bun run</code> 跑 <code>examples/</code> 裡的程式，改一個值再跑一次。</li>
       <li><strong>做練習</strong>：完成 <code>exercises/</code> 裡標著 TODO 的地方，用 <code>bun test day-NN</code> 檢查。也可以執行 <code>bun run study</code>，直接在網頁上寫、一鍵執行測試。</li>
       <li><strong>勾完自我檢查清單</strong>，再進入下一天。</li>
     </ol>
+    <figure class="story-slot story-bare how-story" id="story-home-daily-routine" data-story="home-daily-routine"><p class="player-loading">插畫載入中。</p></figure>
+    </div>
     <p class="how-setup">第一次使用：安裝 <a href="https://bun.com">Bun</a>，把 <a href="${SITE.repoUrl}">GitHub 上的專案</a> clone 下來，在根目錄執行 <code>bun install</code>。</p>
   </section>
 

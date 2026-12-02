@@ -29,6 +29,8 @@ CS 05 說過，TypeScript 是「加上型別的 JavaScript」。CS 02 說過，�
 
 電腦實際執行的是 JavaScript。型別只在你寫程式、檢查程式時有用，執行前會被整個拿掉。所以同一支 `.ts` 檔案（副檔名 `.ts` 代表 TypeScript 程式）有兩條路可以走，就是 CS 05 最後那張圖裡，從 `hello.ts` 出發的那兩條路：
 
+> ▶ 插畫：[同一個有型別錯誤的檔案，打 `bun run` 和打 `bun check` 各會發生什麼事](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#story-day01-run-vs-check)
+
 ```mermaid
 flowchart LR
   A["hello.ts<br/>你寫的 TypeScript"] -->|"在終端機打指令"| B{"用哪個指令？"}

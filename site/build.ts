@@ -417,6 +417,7 @@ async function build(): Promise<void> {
   }
 
   track("home", ["day03-count-done"]);
+  trackStories("home", ["home-daily-routine"]);
   await Bun.write(
     join(DIST, "index.html"),
     homePage(days, problems, csLessons),
