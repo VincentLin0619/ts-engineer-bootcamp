@@ -101,6 +101,19 @@ export function renderMarkdown(
     strikethrough: true,
   });
 
+  // CommonMark leaves `**` as literal text when the closing marker sits
+  // between a full-width punctuation mark and a letter, e.g. `**資料。**這樣`
+  // or `**型別（type）**來`. Stop the build so it never reaches a page.
+  const literalBold = html
+    .replace(/<pre[\s\S]*?<\/pre>/g, "")
+    .replace(/<code>[\s\S]*?<\/code>/g, "")
+    .match(/[^<>\n]{0,12}\*\*[^<>\n]{0,12}/);
+  if (literalBold) {
+    throw new Error(
+      `${context.sourcePath}：「${literalBold[0]}」裡的 ** 沒有變成粗體。把粗體結尾前的標點或（…）移到 ** 外面；要顯示 ** 這兩個字元本身，請放進反引號。`,
+    );
+  }
+
   // Title and the lead blockquote right under it.
   let title = "";
   html = html.replace(
