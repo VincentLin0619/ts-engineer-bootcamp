@@ -41,3 +41,16 @@
 - **UTF-8**：把 Unicode 編號存成位元組的規則，英文 1 個位元組、中文通常 3 個。現在的檔案和網頁大多用它。首次出現：[CS 02](cs/02-numbers-and-text/README.md)
 - **亂碼**：存檔和讀檔用了不同的編碼，讀出來變成不相干的字。首次出現：[CS 02](cs/02-numbers-and-text/README.md)
 - **型別（type）**：告訴電腦「這串位元要用什麼規則讀」，例如數字、文字、是或否。首次出現：[CS 02](cs/02-numbers-and-text/README.md)
+
+## 邏輯
+
+- **布林值（Boolean）**：只有真（true）和假（false）兩種值，對應位元的 1 和 0。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+- **真值表（truth table）**：把所有輸入的組合和對應的結果，列成一張表。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+- **AND（而且）**：兩個條件都是真，結果才是真。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+- **OR（或者）**：至少一個條件是真，結果就是真。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+- **NOT（不是）**：把真變成假、假變成真。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+- **短路求值（short-circuit evaluation）**：結果已經確定時，後面的條件就不再檢查。例如 AND 遇到第一個假就停。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+- **邏輯閘（logic gate）**：用電晶體做成的小電路，負責 AND、OR、NOT 這類判斷。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+- **XOR（互斥或，exclusive or）**：兩個輸入剛好一個是真，結果才是真；兩個一樣就是假。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+- **半加器（half adder）**：用一個 XOR 閘和一個 AND 閘做成的電路，把兩個位元相加，得到這一位和進位。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+- **De Morgan 定律（De Morgan's laws）**：「不是（A 而且 B）」等於「不是 A，或者不是 B」；「不是（A 或者 B）」等於「不是 A，而且不是 B」。首次出現：[CS 03](cs/03-boolean-logic/README.md)
