@@ -6,6 +6,7 @@
 // A running sum turns [1, 2, 3, 4] into [1, 3, 6, 10]: position i holds
 // the total of everything from position 0 up to and including position i.
 // Both functions return the same `sums`; only `steps` differs.
+// Do not change the array passed in.
 // A step is one run of the innermost loop body, as in exercise 01.
 
 export type RunningSum = { sums: number[]; steps: number };

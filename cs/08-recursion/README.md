@@ -49,6 +49,8 @@ console.log(countDolls(small)); // 1
 
 注意 `Doll` 型別的 `inside` 也是 `Doll`：型別裡面用到自己，和函式裡面呼叫自己是同一個想法。
 
+這裡用 `null` 表示「裡面沒有娃娃」。Day 02 建議平常只用 `undefined`；但這種一個接一個串下去的資料，教科書和 LeetCode 都習慣用 `null` 表示「沒有下一個」，副線跟著這個習慣，之後讀別人的程式比較順。
+
 ### 2. 遞迴的兩個必要條件
 
 每一個遞迴函式都由兩部分組成：
@@ -165,12 +167,12 @@ RangeError: Maximum call stack size exceeded.
       at countdown (…/forever.ts:3:3)
 ```
 
-錯誤訊息的意思是「call stack 超過最大的大小了」。下面那一長串 `at countdown`，就是 Day 03 講過的 call stack，全部都是同一個函式。這個狀況叫做**堆疊溢位（stack overflow）**。有名的程式問答網站 Stack Overflow，名字就是從這裡來的。
+Bun 會先印出出錯的那幾行程式，再印出上面這段。錯誤訊息的意思是「call stack 超過最大的大小了」。下面那一長串 `at countdown`，就是 Day 03 講過的 call stack，全部都是同一個函式。這個狀況叫做**堆疊溢位（stack overflow）**。有名的程式問答網站 Stack Overflow，名字就是從這裡來的。
 
 要帶走的重點：
 
 - 看到 `Maximum call stack size exceeded`，先檢查遞迴有沒有基底情況，以及每一步是不是真的往基底靠近。例如寫成 `countdown(n + 1)`，也會一路疊到滿。
-- 就算基底情況寫對了，太深的遞迴一樣會溢位。在作者的電腦上，用遞迴把 1 加到 50000 沒問題，加到 100000 就溢位了；確切的上限看電腦和函式而定。迴圈沒有這個問題，因為它不會疊盤子。
+- 就算基底情況寫對了，太深的遞迴一樣會溢位。在作者的電腦上，用遞迴把 1 加到 10000 沒問題，加到 100000 就溢位了；確切的上限看電腦和函式而定。迴圈沒有這個問題，因為它不會疊盤子。
 
 ### 5. 一層包一層的資料：資料夾樹
 
@@ -293,7 +295,7 @@ bun test cs/08
 - **`factorial(n)`**：回傳 `n` 的階乘，也就是 `n × (n − 1) × … × 1`。`n` 是 0 或正整數，`0` 的階乘是 `1`。
 - **`power(base, exponent)`**：回傳 `base` 自己乘自己 `exponent` 次的結果。`exponent` 是 0 或正整數，任何數的 0 次方都是 `1`。
 - **`repeatText(text, times)`**：回傳把 `text` 接連重複 `times` 次的文字，中間不加任何東西。`times` 是 `0` 時回傳空字串 `""`。
-- **`sumList(values)`**：回傳所有值的總和。用解構把陣列拆開：`const [first, ...rest] = values;`，總和就是 `first` 加上 `rest` 的總和。空陣列的總和是 `0`。不可以改動傳進來的陣列。
+- **`sumList(values)`**：回傳所有值的總和。用解構把陣列拆開：`const [first, ...rest] = values;`，總和就是 `first` 加上 `rest` 的總和。`first` 的型別是 `number | undefined`（陣列可能是空的，Day 04 教過），先用 `if` 檢查它是不是 `undefined`：是的話代表陣列是空的，總和是 `0`。不可以改動傳進來的陣列。
 
 ### 練習 2：`02-folder-tree.ts`（必修）
 
@@ -346,7 +348,7 @@ struct Doll {
 
 ## 學術背景
 
-遞迴最早是數學的工具。1889 年，義大利數學家 Giuseppe Peano 用遞迴的方式定義自然數：0 是自然數，每個自然數的「下一個」也是自然數。1930 年代，Kurt Gödel、Stephen Kleene 等人研究「哪些函數可以用遞迴定義」，這套遞迴函數理論後來被證明和 CS 00 的圖靈機能算的東西完全一樣，成為「什麼東西算得出來」的兩種等價說法。把遞迴帶進程式語言的關鍵人物是 John McCarthy：他在 1960 年發表論文〈Recursive Functions of Symbolic Expressions and Their Computation by Machine〉，提出 LISP 語言，讓函式呼叫自己成為寫程式的基本方法。數學歸納法則更早，法國數學家 Blaise Pascal 在 1654 年寫成的《論算術三角形》裡，已經清楚地用它來證明。
+遞迴最早是數學的工具。1889 年，義大利數學家 Giuseppe Peano 用遞迴的方式定義自然數：先定下第一個自然數，再規定每個自然數的「下一個」也是自然數。1930 年代，Kurt Gödel、Stephen Kleene 等人研究「哪些函數可以用遞迴定義」，這套遞迴函數理論後來被證明和 CS 00 的圖靈機能算的東西完全一樣，成為「什麼東西算得出來」的兩種等價說法。把遞迴帶進程式語言的關鍵人物是 John McCarthy：他在 1960 年發表論文〈Recursive Functions of Symbolic Expressions and Their Computation by Machine〉，提出 LISP 語言，讓函式呼叫自己成為寫程式的基本方法。數學歸納法則更早，法國數學家 Blaise Pascal 在 1654 年寫成的《論算術三角形》裡，已經清楚地用它來證明。
 
 ## 選讀
 

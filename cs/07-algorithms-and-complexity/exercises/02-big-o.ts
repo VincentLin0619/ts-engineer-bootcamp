@@ -7,6 +7,8 @@
 // function return the snippet's time complexity. `n` is the length of
 // `list` (or the number `n` itself in snippet D).
 
+// The ² in "O(n²)" is hard to type: copy it from this line, or let the
+// editor complete the text inside the quotes.
 export type Complexity = "O(1)" | "O(log n)" | "O(n)" | "O(n²)";
 
 // Snippet A

@@ -36,7 +36,9 @@ export function repeatText(text: string, times: number): string {
 
 // The total of every value. Take the list apart with destructuring:
 // `const [first, ...rest] = values;` then the total is `first` plus the
-// total of `rest`. An empty list adds up to 0.
+// total of `rest`. `first` may be undefined: check it with `if`. When it
+// is undefined the list is empty, and an empty list adds up to 0.
+// Do not change the array passed in.
 // sumList([3, 5, 2]) -> 10
 // sumList([]) -> 0
 export function sumList(values: readonly number[]): number {

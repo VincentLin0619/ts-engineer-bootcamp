@@ -52,7 +52,8 @@ export function prepend(head: ListNode | null, value: string): ListNode {
 // (or null for an empty array). Hint: build it back to front, starting
 // from null and calling `prepend` for the last value first. Or use
 // recursion as in CS 08: the head holds the first value, and its `next`
-// is the list built from the rest.
+// is the list built from the rest. Either way, a value read by index or
+// by destructuring may be undefined: check with `if` before using it.
 // fromArray(["甲", "乙", "丙"]) -> 甲 -> 乙 -> 丙
 // fromArray([]) -> null
 export function fromArray(values: readonly string[]): ListNode | null {
