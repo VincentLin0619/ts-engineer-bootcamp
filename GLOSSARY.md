@@ -61,7 +61,7 @@
 - **暫存器（register）**：CPU 裡面少數幾個很小、很快的格子。CPU 要先把數字放進這裡才能計算。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
 - **記憶體位址（memory address）**：記憶體每一格的編號，一格放一個位元組，常用十六進位寫，例如 `0x1000`。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
 - **程式計數器（program counter）**：CPU 裡的書籤，記住下一個要執行的指令在哪個位址。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
-- **跳轉指令（jump instruction）**：把程式計數器移到別的位址的指令。往前跳是判斷，往回跳是重複。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **跳轉指令（jump instruction）**：把程式計數器移到別的位址的指令。往下跳過幾個指令是判斷，跳回上面是重複。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
 - **核心（core）**：CPU 裡能各自執行指令的單位。一顆 CPU 通常有好幾個核心。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
 - **作業系統（operating system，OS）**：管理整台電腦的程式：安排誰用 CPU、分配記憶體、管理檔案和裝置。例如 macOS、Windows。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
 - **行程（process）**：正在執行的程式。作業系統替每個行程劃出自己的記憶體，彼此看不到。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
@@ -81,6 +81,7 @@
 - **組合語言（assembly language）**：替每個機器碼指令取一個英文短名稱的寫法，一行對應一個指令。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 - **高階語言（high-level language）**：接近人類寫法、不用管暫存器和位址的程式語言，例如 TypeScript、Rust。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 - **原始碼（source code）**：人用程式語言寫出來的程式文字。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **JavaScript 引擎（JavaScript engine）**：負責執行 JavaScript 的程式，瀏覽器和 Bun 裡都有，例如 Safari 和 Bun 用的 JavaScriptCore。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 - **編譯（compile）**：在執行之前，把整份原始碼翻譯成機器碼。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 - **編譯器（compiler）**：負責編譯的程式。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 - **直譯（interpret）**：執行時讀一句、翻一句、做一句。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
@@ -91,6 +92,12 @@
 - **NaN（Not a Number）**：JavaScript 算不出數字時得到的特殊值，意思是「不是數字」。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 - **執行環境（runtime）**：讓程式跑起來需要的那套軟體，例如讓 JavaScript 在瀏覽器以外執行的 Bun。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 - **垃圾回收（garbage collection）**：執行環境每隔一段時間自動清掉沒人再用的記憶體。JavaScript 有，Rust 沒有。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **JavaScript**：1995 年誕生的網頁程式語言，動態型別，每個瀏覽器都能執行。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **套件（package）**：別人寫好、可以下載來用的程式。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **Bun**：讓 JavaScript 和 TypeScript 在瀏覽器以外執行的執行環境，也是執行、測試、檢查型別、下載套件的工具組。這門課用它。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **TypeScript**：JavaScript 加上型別的程式語言，型別只在檢查時使用，執行前會被拿掉。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **Rust**：事先編譯成機器碼、型別檢查嚴格、不需要垃圾回收的程式語言。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
+- **伺服器（server）**：在網路另一端、負責回應手機或瀏覽器請求的程式。首次出現：[CS 05](cs/05-what-is-a-programming-language/README.md)
 
 ## 工程師的工具
 
@@ -98,6 +105,7 @@
 - **終端機（terminal）**：用打字輸入指令來操作電腦的 App。首次出現：[CS 06](cs/06-engineer-tools/README.md)
 - **提示字元（prompt）**：終端機裡表示「準備好了，請打指令」的那一行，macOS 以 `%` 結尾。首次出現：[CS 06](cs/06-engineer-tools/README.md)
 - **shell**：終端機裡聽懂你打的指令、幫你執行程式的程式。macOS 預設的是 zsh。首次出現：[CS 06](cs/06-engineer-tools/README.md)
+- **指令（command）**：在終端機裡請 shell 執行一個程式的那一行字，例如 `ls`、`cd Desktop`。和 CPU 的指令（instruction）不同。首次出現：[CS 06](cs/06-engineer-tools/README.md)
 - **參數（argument）**：接在指令後面、說明要處理什麼的文字，例如 `cd Desktop` 的 `Desktop`。首次出現：[CS 06](cs/06-engineer-tools/README.md)
 - **選項（option）**：以 `-` 開頭、改變指令做法的參數，例如 `ls -l` 的 `-l`。首次出現：[CS 06](cs/06-engineer-tools/README.md)
 - **目前所在的資料夾（working directory）**：終端機現在「站在」的資料夾，相對路徑從這裡算起。用 `pwd` 可以印出來。首次出現：[CS 06](cs/06-engineer-tools/README.md)

@@ -1654,8 +1654,7 @@ svg {
 
 /* A diagram may be wider than the text column, like a player: the extra
    width is what lets its words be drawn at a readable size. */
-.lesson .diagram,
-.doc .diagram {
+.lesson .diagram {
   width: min(64rem, calc(100vw - 2 * var(--gutter)));
 }
 
