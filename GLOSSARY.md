@@ -226,3 +226,8 @@
 - **先進先出（FIFO，first in, first out）**：最先放進去的最先拿出來，佇列的規則。首次出現：[CS 11](cs/11-stacks-and-queues/README.md)
 - **環狀緩衝區（ring buffer）**：尾巴接回開頭的陣列，前面空出來的格子可以重複使用，常用來做佇列。首次出現：[CS 11](cs/11-stacks-and-queues/README.md)
 - **後序（postfix）**：把運算子寫在兩個數字後面的寫法，例如 `3 4 +`，不需要括號，用一個堆疊就能算出來；也叫逆波蘭表示法。首次出現：[CS 11](cs/11-stacks-and-queues/README.md)
+- **選擇排序（selection sort）**：每次從還沒排的資料裡挑出最小的，放到前面；不管資料多亂都要比較 O(n²) 次。首次出現：[CS 12](cs/12-sorting-and-searching/README.md)
+- **插入排序（insertion sort）**：一次拿一個值，插進前面已經排好的部分，像整理手上的撲克牌；資料幾乎排好時特別快。首次出現：[CS 12](cs/12-sorting-and-searching/README.md)
+- **合併排序（merge sort）**：把資料拆成兩半各自排好，再把兩疊排好的合併成一疊；O(n log n)，要額外的記憶體。首次出現：[CS 12](cs/12-sorting-and-searching/README.md)
+- **分治法（divide and conquer）**：把大問題拆成幾個同樣的小問題，各自解決後再組合起來的策略。首次出現：[CS 12](cs/12-sorting-and-searching/README.md)
+- **穩定排序（stable sort）**：兩個值一樣大時，排序後仍維持原本先後順序的排序方法。首次出現：[CS 12](cs/12-sorting-and-searching/README.md)
