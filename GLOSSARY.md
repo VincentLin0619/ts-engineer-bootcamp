@@ -289,6 +289,7 @@
 - **相鄰矩陣（adjacency matrix）**：存圖的方法：一張「節點數 × 節點數」的表，相連填 1、不相連填 0。首次出現：[CS 16](cs/16-trees-and-graphs/README.md)
 - **廣度優先搜尋（breadth-first search，BFS）**：從起點一圈一圈往外找，用佇列記住下一個要看的節點；邊沒有權重時能找出最少步數。首次出現：[CS 16](cs/16-trees-and-graphs/README.md)
 - **深度優先搜尋（depth-first search，DFS）**：沿著一條路走到底再退回來試下一條路，用遞迴或堆疊；常用來判斷找不找得到、有沒有環。首次出現：[CS 16](cs/16-trees-and-graphs/README.md)
+- **B-tree**：每個節點放很多個排好的 key、所有葉節點都在同一層的樹，又矮又胖，一百萬筆只要三四層，資料庫用它存資料表與索引。首次出現：[CS 19](cs/19-how-databases-work/README.md)
 
 ## 記憶體管理
 
@@ -331,3 +332,15 @@
 - **死結（deadlock）**：好幾條執行緒各拿著別人要的鎖、互相等待，全部永遠停住。首次出現：[CS 18](cs/18-concurrency/README.md)
 - **資料競爭（data race）**：兩條執行緒同時讀寫同一塊記憶體、至少一條在寫、又沒有用鎖；Rust 在編譯時就擋下它。首次出現：[CS 18](cs/18-concurrency/README.md)
 - **號誌（semaphore）**：Dijkstra 提出的同步工具：一個計數器加上「拿」和「還」兩個動作；只有 0 和 1 兩種值時就是一把鎖。首次出現：[CS 18](cs/18-concurrency/README.md)
+
+## 資料庫
+- **全表掃描（full table scan）**：資料庫沒有索引可用時，從資料表的第一列看到最後一列，一列一列檢查條件，O(n)。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **查詢規劃器（query planner）**：資料庫裡負責替一句 SQL 挑做法的部分，挑出來的做法叫查詢計畫，用 `EXPLAIN QUERY PLAN` 可以看到。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **資料庫索引（database index）**：把某一欄的值另外排好存一份，記著每個值在哪一列，像書最後面的索引頁；查詢變快，但寫入變慢、占空間。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **頁（page）**：資料庫檔案切成的一塊塊固定大小的區塊，每次讀寫一整頁；SQLite 預設每頁 4,096 個位元組。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **覆蓋索引（covering index）**：查詢需要的欄全都在索引裡，連資料表都不用回去翻。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **交易（transaction）**：把好幾個步驟包成一起成功或一起失敗的一個單位，例如轉帳的扣款與入帳。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **COMMIT 與 ROLLBACK**：結束交易的兩種方式：COMMIT 讓交易裡的變更一起生效，ROLLBACK 取消它們、回到交易開始之前。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **ACID**：交易的四個保證：原子性（全做或全不做）、一致性（前後都守規則）、隔離性（同時進行也互不干擾）、持久性（成功之後停電也不會遺失）。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **先寫日誌（write-ahead logging，WAL）**：改資料之前先把要做的事寫進日誌，當機重開後照日誌補完或復原，讓交易不會只做一半。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **隔離等級（isolation level）**：同時進行的交易彼此隔開的嚴格程度，由寬鬆到嚴格有 Read Uncommitted、Read Committed、Repeatable Read、Serializable 四種。首次出現：[CS 19](cs/19-how-databases-work/README.md)
