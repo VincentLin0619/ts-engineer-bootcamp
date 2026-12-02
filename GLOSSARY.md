@@ -19,3 +19,14 @@
 - **CPU（中央處理器，central processing unit）**：電腦裡照著指令做計算的晶片。首次出現：[CS 00](cs/00-where-computers-come-from/README.md)
 - **記憶體（memory，也叫 RAM）**：放正在使用的程式和資料。速度快，但斷電後內容會消失。首次出現：[CS 00](cs/00-where-computers-come-from/README.md)
 - **儲存裝置（storage device，例如 SSD、硬碟）**：長期存放檔案，斷電也不會消失，但比記憶體慢。首次出現：[CS 00](cs/00-where-computers-come-from/README.md)
+
+## 資料的表示
+
+- **位元（bit）**：電腦裡最小的資料單位，只有 0 和 1 兩種狀態，就像一個開關。首次出現：[CS 01](cs/01-zeros-and-ones/README.md)
+- **十進位（decimal）**：平常用的數字寫法，每一位是 0 到 9，往左一位就乘以 10。首次出現：[CS 01](cs/01-zeros-and-ones/README.md)
+- **二進位（binary）**：只用 0 和 1 的數字寫法，往左一位就乘以 2。程式裡寫成 `0b1101`。首次出現：[CS 01](cs/01-zeros-and-ones/README.md)
+- **演算法（algorithm）**：一套照著做就一定能得到答案的步驟。首次出現：[CS 01](cs/01-zeros-and-ones/README.md)
+- **位元組（byte）**：8 個位元一組，有 256 種組合，是檔案大小的基本單位。首次出現：[CS 01](cs/01-zeros-and-ones/README.md)
+- **KB、MB、GB、TB**：容量單位，每 1,000 倍換一個。以 1,024 倍計算時寫成 KiB、MiB、GiB、TiB。首次出現：[CS 01](cs/01-zeros-and-ones/README.md)
+- **Mbps（bits per second）**：網路速度單位，每秒傳送多少百萬個位元。除以 8 就是每秒多少 MB。首次出現：[CS 01](cs/01-zeros-and-ones/README.md)
+- **十六進位（hexadecimal）**：每一位有 16 種（0–9、A–F）的數字寫法，一位剛好等於 4 個位元。程式裡寫成 `0xFF`。首次出現：[CS 01](cs/01-zeros-and-ones/README.md)
