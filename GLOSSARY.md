@@ -196,6 +196,12 @@
 - **共變（covariance）**：子型別的陣列也被當成父型別陣列的子型別，例如 `Dog[]` 可以當 `Animal[]`；寫入時可能出錯。首次出現：[CS 14](cs/14-type-systems/README.md)
 - **index signature**：`{ [key: string]: unknown }` 這種寫法，描述「屬性名稱可以是任何文字」的物件。首次出現：[CS 14](cs/14-type-systems/README.md)
 - **函式型別（function type）**：描述函式收什麼、回傳什麼的型別，例如 `(value: number) => number`。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **積型別（product type）**：每個欄位都要有值的型別，像每一題都要回答的點單，可能的值的數量是各欄位相乘。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **和型別（sum type）**：從幾種情況裡選一種的型別，每一種可以帶不同的資料，可能的值的數量是相加。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **代數資料型別（algebraic data type）**：用積型別和和型別組合出來的型別，就像代數用 × 和 + 組合數字。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **模式比對（pattern matching）**：先看資料是哪一種，再取出那一種的資料來處理，TypeScript 用 `switch` 來做。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **讓不合法的狀態寫不出來（make illegal states unrepresentable）**：設計型別時讓不合理的資料組合根本寫不出來，而不是等執行時才檢查。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **Option**：表示「可能沒有」的型別，不是「有一個值」就是「沒有」。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
 
 ## 流程控制與函式
 
@@ -289,6 +295,7 @@
 - **相鄰矩陣（adjacency matrix）**：存圖的方法：一張「節點數 × 節點數」的表，相連填 1、不相連填 0。首次出現：[CS 16](cs/16-trees-and-graphs/README.md)
 - **廣度優先搜尋（breadth-first search，BFS）**：從起點一圈一圈往外找，用佇列記住下一個要看的節點；邊沒有權重時能找出最少步數。首次出現：[CS 16](cs/16-trees-and-graphs/README.md)
 - **深度優先搜尋（depth-first search，DFS）**：沿著一條路走到底再退回來試下一條路，用遞迴或堆疊；常用來判斷找不找得到、有沒有環。首次出現：[CS 16](cs/16-trees-and-graphs/README.md)
+- **B-tree**：每個節點放很多個排好的 key、所有葉節點都在同一層的樹，又矮又胖，一百萬筆只要三四層，資料庫用它存資料表與索引。首次出現：[CS 19](cs/19-how-databases-work/README.md)
 
 ## 記憶體管理
 
@@ -331,3 +338,36 @@
 - **死結（deadlock）**：好幾條執行緒各拿著別人要的鎖、互相等待，全部永遠停住。首次出現：[CS 18](cs/18-concurrency/README.md)
 - **資料競爭（data race）**：兩條執行緒同時讀寫同一塊記憶體、至少一條在寫、又沒有用鎖；Rust 在編譯時就擋下它。首次出現：[CS 18](cs/18-concurrency/README.md)
 - **號誌（semaphore）**：Dijkstra 提出的同步工具：一個計數器加上「拿」和「還」兩個動作；只有 0 和 1 兩種值時就是一把鎖。首次出現：[CS 18](cs/18-concurrency/README.md)
+
+## 資料庫
+
+- **全表掃描（full table scan）**：資料庫沒有索引可用時，從資料表的第一列看到最後一列，一列一列檢查條件，O(n)。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **查詢規劃器（query planner）**：資料庫裡負責替一句 SQL 挑做法的部分，挑出來的做法叫查詢計畫，用 `EXPLAIN QUERY PLAN` 可以看到。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **資料庫索引（database index）**：把某一欄的值另外排好存一份，記著每個值在哪一列，像書最後面的索引頁；查詢變快，但寫入變慢、占空間。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **頁（page）**：資料庫檔案切成的一塊塊固定大小的區塊，每次讀寫一整頁；SQLite 預設每頁 4,096 個位元組。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **覆蓋索引（covering index）**：查詢需要的欄全都在索引裡，連資料表都不用回去翻。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **交易（transaction）**：把好幾個步驟包成一起成功或一起失敗的一個單位，例如轉帳的扣款與入帳。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **COMMIT 與 ROLLBACK**：結束交易的兩種方式：COMMIT 讓交易裡的變更一起生效，ROLLBACK 取消它們、回到交易開始之前。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **ACID**：交易的四個保證：原子性（全做或全不做）、一致性（前後都守規則）、隔離性（同時進行也互不干擾）、持久性（成功之後停電也不會遺失）。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **先寫日誌（write-ahead logging，WAL）**：改資料之前先把要做的事寫進日誌，當機重開後照日誌補完或復原，讓交易不會只做一半。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+- **隔離等級（isolation level）**：同時進行的交易彼此隔開的嚴格程度，由寬鬆到嚴格有 Read Uncommitted、Read Committed、Repeatable Read、Serializable 四種。首次出現：[CS 19](cs/19-how-databases-work/README.md)
+
+## 網路
+
+- **分層（layering）**：把網路傳送切成幾層，每一層只管自己的事，往下一層時在外面再包一層信封。首次出現：[CS 20](cs/20-networking/README.md)
+- **握手（handshake）**：正式傳資料之前，雙方先來回確認、講好規則的那幾個訊息。首次出現：[CS 20](cs/20-networking/README.md)
+- **IP 位址（IP address）**：網路上每台電腦的地址，例如 `172.66.147.243`。首次出現：[CS 20](cs/20-networking/README.md)
+- **網域名稱（domain name）**：給人記的電腦名稱，例如 `example.com`。首次出現：[CS 20](cs/20-networking/README.md)
+- **DNS（網域名稱系統，Domain Name System）**：把網域名稱換成 IP 位址的系統，像手機通訊錄。首次出現：[CS 20](cs/20-networking/README.md)
+- **TTL（time to live）**：一筆 DNS 答案最多可以被記住幾秒，時間到就要重新查。首次出現：[CS 20](cs/20-networking/README.md)
+- **IPv4／IPv6**：IP 位址的兩個版本，IPv4 用 32 個位元（約 43 億個，不夠用），IPv6 用 128 個位元。首次出現：[CS 20](cs/20-networking/README.md)
+- **封包（packet）**：資料在網路上被切成的一小包，每包都寫著寄件和收件的地址。首次出現：[CS 20](cs/20-networking/README.md)
+- **路由器（router）**：看收件地址決定封包下一站送哪裡的機器，家裡的 Wi-Fi 分享器就是一台。首次出現：[CS 20](cs/20-networking/README.md)
+- **TCP（Transmission Control Protocol）**：像掛號的傳送規則，先建立連線，用編號和重送保證資料完整、照順序送到。首次出現：[CS 20](cs/20-networking/README.md)
+- **三次握手（three-way handshake）**：TCP 開始傳資料前，雙方交換三個訊息確認彼此都在。首次出現：[CS 20](cs/20-networking/README.md)
+- **port（連接埠）**：0 到 65,535 的號碼，決定送到這台電腦的資料要交給哪一支程式，例如 HTTPS 用 443。首次出現：[CS 20](cs/20-networking/README.md)
+- **UDP（User Datagram Protocol）**：像平信的傳送規則，不握手、不保證送到，但比較快，用在視訊、遊戲、DNS。首次出現：[CS 20](cs/20-networking/README.md)
+- **TLS（Transport Layer Security）**：把傳送內容加密，並用憑證證明對方真的是那個網站。首次出現：[CS 20](cs/20-networking/README.md)
+- **憑證（certificate）**：證明「這台 server 真的是這個網域」的電子文件，由電腦信得過的機構簽名。首次出現：[CS 20](cs/20-networking/README.md)
+- **HTTPS**：放在 TLS 加密裡傳送的 HTTP，網址列會出現鎖頭。首次出現：[CS 20](cs/20-networking/README.md)
+- **`TextEncoder`**：JavaScript 內建的類別，把文字照 UTF-8 換成位元組，`.encode(文字).length` 就是位元組數。首次出現：[CS 20](cs/20-networking/README.md)
