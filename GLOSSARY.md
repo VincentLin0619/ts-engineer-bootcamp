@@ -196,6 +196,12 @@
 - **共變（covariance）**：子型別的陣列也被當成父型別陣列的子型別，例如 `Dog[]` 可以當 `Animal[]`；寫入時可能出錯。首次出現：[CS 14](cs/14-type-systems/README.md)
 - **index signature**：`{ [key: string]: unknown }` 這種寫法，描述「屬性名稱可以是任何文字」的物件。首次出現：[CS 14](cs/14-type-systems/README.md)
 - **函式型別（function type）**：描述函式收什麼、回傳什麼的型別，例如 `(value: number) => number`。首次出現：[CS 15](cs/15-programming-paradigms/README.md)
+- **積型別（product type）**：每個欄位都要有值的型別，像每一題都要回答的點單，可能的值的數量是各欄位相乘。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **和型別（sum type）**：從幾種情況裡選一種的型別，每一種可以帶不同的資料，可能的值的數量是相加。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **代數資料型別（algebraic data type）**：用積型別和和型別組合出來的型別，就像代數用 × 和 + 組合數字。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **模式比對（pattern matching）**：先看資料是哪一種，再取出那一種的資料來處理，TypeScript 用 `switch` 來做。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **讓不合法的狀態寫不出來（make illegal states unrepresentable）**：設計型別時讓不合理的資料組合根本寫不出來，而不是等執行時才檢查。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
+- **Option**：表示「可能沒有」的型別，不是「有一個值」就是「沒有」。首次出現：[CS 21](cs/21-algebraic-data-types/README.md)
 
 ## 流程控制與函式
 
