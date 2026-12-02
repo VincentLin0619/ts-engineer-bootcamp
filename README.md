@@ -16,7 +16,9 @@
 
 ## 開始之前
 
-需要安裝 [Bun](https://bun.com)（本課程以 1.4 版撰寫）。在專案根目錄執行一次：
+需要安裝 [Bun](https://bun.com)（本課程以 1.4 版撰寫）。沒用過終端機的話，先讀 [CS 06 — 工程師的工具](cs/06-engineer-tools/README.md)，它一步一步帶你裝好 Bun、VS Code 和 git，打開這門課。
+
+裝好 Bun 後，在專案根目錄執行一次：
 
 ```bash
 bun install
@@ -28,15 +30,17 @@ bun install
 
 ### 第 0 週：電腦科學基礎（Day 01 之前）
 
-還沒寫過程式的話，先讀這幾課。不用寫程式，每課 40–50 分鐘。
+還沒寫過程式的話，先讀這幾課。每課 40–60 分鐘，不用寫程式；最後一課帶你裝好工具、打開 Day 01。
 
-| 完成 | 課                                                 | 主題               |
-| ---- | -------------------------------------------------- | ------------------ |
-| ☐    | [CS 00](cs/00-where-computers-come-from/README.md) | 電腦從哪裡來       |
-| ☐    | [CS 01](cs/01-zeros-and-ones/README.md)            | 0 與 1             |
-| ☐    | [CS 02](cs/02-numbers-and-text/README.md)          | 數字與文字在電腦裡 |
-
-第 0 週其餘的課（布林邏輯、電腦怎麼執行程式、程式語言是什麼、工程師的工具）會陸續加入。
+| 完成 | 課                                                      | 主題               |
+| ---- | ------------------------------------------------------- | ------------------ |
+| ☐    | [CS 00](cs/00-where-computers-come-from/README.md)      | 電腦從哪裡來       |
+| ☐    | [CS 01](cs/01-zeros-and-ones/README.md)                 | 0 與 1             |
+| ☐    | [CS 02](cs/02-numbers-and-text/README.md)               | 數字與文字在電腦裡 |
+| ☐    | [CS 03](cs/03-boolean-logic/README.md)                  | 布林邏輯           |
+| ☐    | [CS 04](cs/04-how-computers-run-programs/README.md)     | 電腦怎麼執行程式   |
+| ☐    | [CS 05](cs/05-what-is-a-programming-language/README.md) | 程式語言是什麼     |
+| ☐    | [CS 06](cs/06-engineer-tools/README.md)                 | 工程師的工具       |
 
 ### 第 1 週：TypeScript 基礎與第一版 CRUD
 

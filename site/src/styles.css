@@ -1665,6 +1665,16 @@ svg {
   }
 }
 
+/* A doc page's column is centred (max-width 56rem, so 28rem is half of
+   it), and these wide boxes start at its left edge. Take away the empty
+   margin left of the column, so a box never runs past the window's
+   right edge. */
+.doc .diagram,
+.doc .player-slot,
+.doc .study-panel {
+  width: min(64rem, calc(100vw - 2 * var(--gutter) - max(0px, 50vw - 28rem)));
+}
+
 /* The drawing never shrinks below a readable size (main.ts sets its
    width); when it does not fit, this box scrolls sideways. */
 .diagram-scroll {
@@ -2117,8 +2127,8 @@ pre.mermaid g.node.shapeStore > path {
   margin: 1.5rem 0 2.25rem;
 }
 
-.lesson .player-slot,
-.doc .player-slot {
+/* .doc pages get their own width next to the .doc .diagram rule. */
+.lesson .player-slot {
   width: min(64rem, calc(100vw - 2 * var(--gutter)));
 }
 
