@@ -54,3 +54,21 @@
 - **XOR（互斥或，exclusive or）**：兩個輸入剛好一個是真，結果才是真；兩個一樣就是假。首次出現：[CS 03](cs/03-boolean-logic/README.md)
 - **半加器（half adder）**：用一個 XOR 閘和一個 AND 閘做成的電路，把兩個位元相加，得到這一位和進位。首次出現：[CS 03](cs/03-boolean-logic/README.md)
 - **De Morgan 定律（De Morgan's laws）**：「不是（A 而且 B）」等於「不是 A，或者不是 B」；「不是（A 或者 B）」等於「不是 A，而且不是 B」。首次出現：[CS 03](cs/03-boolean-logic/README.md)
+
+## 電腦怎麼執行程式
+
+- **指令（instruction）**：CPU 一次做的一個很小的動作，例如讀出一個數字、把兩個數字相加。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **暫存器（register）**：CPU 裡面少數幾個很小、很快的格子。CPU 要先把數字放進這裡才能計算。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **記憶體位址（memory address）**：記憶體每一格的編號，一格放一個位元組，常用十六進位寫，例如 `0x1000`。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **程式計數器（program counter）**：CPU 裡的書籤，記住下一個要執行的指令在哪個位址。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **跳轉指令（jump instruction）**：把程式計數器移到別的位址的指令。往前跳是判斷，往回跳是重複。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **核心（core）**：CPU 裡能各自執行指令的單位。一顆 CPU 通常有好幾個核心。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **作業系統（operating system，OS）**：管理整台電腦的程式：安排誰用 CPU、分配記憶體、管理檔案和裝置。例如 macOS、Windows。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **行程（process）**：正在執行的程式。作業系統替每個行程劃出自己的記憶體，彼此看不到。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **執行緒（thread）**：一個行程裡同時進行的一條工作。一個行程可以有好幾條。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **檔案系統（file system）**：作業系統用資料夾一層一層整理檔案的方式。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **根目錄（root directory）**：檔案系統最上層的資料夾，macOS 寫成 `/`。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **路徑（path）**：走到一個檔案的路線，資料夾之間用 `/` 隔開，例如 `/Users/amy/Desktop/notes.txt`。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **絕對路徑（absolute path）**：從根目錄開始寫的路徑。不管現在在哪裡，都指向同一個檔案。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **相對路徑（relative path）**：從目前所在的資料夾開始算的路徑。`.` 是這一層，`..` 是上一層。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
+- **副檔名（file extension）**：檔名最後的 `.txt`、`.md`、`.ts`，說明這是哪一種檔案。首次出現：[CS 04](cs/04-how-computers-run-programs/README.md)
