@@ -91,8 +91,11 @@ bun install
 | ☐    | [CS 13](cs/13-how-compilers-work/README.md)        | 編譯器在做什麼 | Day 07 之後 |
 | ☐    | [CS 14](cs/14-type-systems/README.md)              | 型別系統的原理 | Day 09 之後 |
 | ☐    | [CS 15](cs/15-programming-paradigms/README.md)     | 程式設計典範   | Day 10 之後 |
+| ☐    | [CS 16](cs/16-trees-and-graphs/README.md)          | 樹與圖         | Day 10 之後 |
+| ☐    | [CS 17](cs/17-memory-management/README.md)         | 記憶體管理     | Day 11 之後 |
+| ☐    | [CS 18](cs/18-concurrency/README.md)               | 並行           | Day 11 之後 |
 
-CS 16–21（樹與圖、記憶體管理、並行、資料庫、網路、代數資料型別）會在你讀到對應的那一天之前陸續加入，清單見 [`cs/`](cs/README.md)。
+CS 19–21（資料庫、網路、代數資料型別）會在你讀到對應的那一天之前陸續加入，清單見 [`cs/`](cs/README.md)。
 
 ```bash
 bun test cs/07   # 檢查某一課的練習
