@@ -246,7 +246,7 @@
 - **節點（node）**：鏈結串列裡的一格，裝著自己的值和指向下一個節點的參考。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
 - **頭（head）**：鏈結串列的第一個節點；記住它，就能順著找到所有節點。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
 - **指標（pointer）**：裡面存的是另一筆資料位址的值，像寫著下一個人座位號碼的紙條；TypeScript 的參考就是它替你管好的指標。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
-- **快取（cache）**：CPU 旁邊一塊很小、很快的記憶體，放最近用到和相鄰的資料，讓下次讀取更快。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
+- **快取（cache）**：把最近用到的資料先放在更快、更近的地方，下次就不用回到慢的地方拿；CPU 旁邊那一小塊很快的記憶體（CPU 快取）就是一例。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
 - **key（鍵）與 value（值）**：用來找東西的名字叫 key，找到的東西叫 value，例如用手機號碼（key）找包裹（value）。首次出現：[CS 10](cs/10-hash-tables/README.md)
 - **雜湊函式（hash function）**：把 key 算成格子編號的規則，同一個 key 永遠算出同一個編號；算出來的編號叫雜湊值。首次出現：[CS 10](cs/10-hash-tables/README.md)
 - **雜湊表（hash table）**：用雜湊函式加上一排格子存放 key 和 value 的資料結構，用 key 找東西平均只要 O(1)。首次出現：[CS 10](cs/10-hash-tables/README.md)
@@ -291,6 +291,7 @@
 - **深度優先搜尋（depth-first search，DFS）**：沿著一條路走到底再退回來試下一條路，用遞迴或堆疊；常用來判斷找不找得到、有沒有環。首次出現：[CS 16](cs/16-trees-and-graphs/README.md)
 
 ## 記憶體管理
+
 - **stack 區（stack）**：程式記憶體裡放每次函式呼叫的參數與區域變數的地方，call stack 就在這裡；函式 return 時整塊收回，很快但空間小。首次出現：[CS 17](cs/17-memory-management/README.md)
 - **堆疊框（stack frame）**：每呼叫一次函式，在 stack 最上面劃出的一塊，放這次呼叫的參數與區域變數，return 時整塊收回。首次出現：[CS 17](cs/17-memory-management/README.md)
 - **區域變數（local variable）**：在函式裡宣告的變數，只活在那一次呼叫裡。首次出現：[CS 17](cs/17-memory-management/README.md)
@@ -316,6 +317,7 @@
 - **借用（borrow）**：Rust 裡讓別人讀一個值、但不轉移擁有權的寫法，寫成 `&`。首次出現：[CS 17](cs/17-memory-management/README.md)
 
 ## 並行
+
 - **並行（concurrency）**：同一段時間裡，好幾件工作輪流往前推進，像一個爐台輪流炒三道菜；一個核心就做得到。首次出現：[CS 18](cs/18-concurrency/README.md)
 - **平行（parallelism）**：好幾件工作在同一刻真的一起執行，像三個爐台同時炒三道菜；需要好幾個核心。首次出現：[CS 18](cs/18-concurrency/README.md)
 - **情境切換（context switch）**：核心換一條執行緒來跑時，先存下目前這條做到哪裡，再載入下一條的狀態；換得太頻繁會浪費時間。首次出現：[CS 18](cs/18-concurrency/README.md)
