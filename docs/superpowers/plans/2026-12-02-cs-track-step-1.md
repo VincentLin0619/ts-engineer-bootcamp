@@ -33,10 +33,12 @@
 ### Task 1: 解析副線課程資訊
 
 **Files:**
+
 - Create: `site/src/cs-track.ts`
 - Test: `site/src/cs-track.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `type CsWhen = { kind: "before" | "after"; day: number }`
   - `type CsLessonInfo = { folder: string; slug: string; code: string; number: number; title: string; lead: string | undefined; chapter: string; when: CsWhen | undefined; minutes: number | undefined }`（`folder` 例 `cs/00-where-computers-come-from`，`slug` 例 `00-where-computers-come-from`，`code` 例 `CS 00`）
@@ -54,12 +56,14 @@
 ### Task 2: 網站產生副線頁面
 
 **Files:**
+
 - Modify: `site/build.ts`（discoverCsLessons、pageFor、輸出 `cs/`、`cs/<slug>/`、`glossary/`、頁數統計）
 - Modify: `site/src/templates.ts`（`csIndexPage`、`csLessonPage`、`lessonPage` 多一個 `cs: { before; after }` 參數、首頁副線區塊與 hero、導覽列「電腦科學」、頁尾「名詞表」、`active` 加 `"cs"`）
 - Modify: `site/src/styles.css`（`.cs-note` 提示卡）
 - Create（暫時）: `cs/README.md`、`GLOSSARY.md` 最小內容，讓建置有東西可轉（Task 3 寫完整內容）
 
 **Interfaces:**
+
 - Consumes: Task 1 全部。
 - Produces: 網址 `cs/`、`cs/<slug>/`、`glossary/`；課文相對連結 `cs/<folder>/README.md` → `cs/<slug>/`、`GLOSSARY.md` → `glossary/`、`cs/README.md` → `cs/`。
 
@@ -74,6 +78,7 @@
 ### Task 3: 撰寫規範與入口文件
 
 **Files:**
+
 - Create: `docs/cs-authoring-guide.md`
 - Modify: `docs/lesson-authoring-guide.md` §1（學員設定改成「完全沒寫過程式」，Day 01 前先讀第 0 週）、§5（白話規則、名詞表規則）
 - Modify: `CLAUDE.md`（指向副線規範與 `GLOSSARY.md`）
@@ -91,11 +96,11 @@
 
 每課一個 task，內容與段落依 spec 表格與 `docs/cs-authoring-guide.md`：
 
-| Task | 資料夾                              | 必含觀念                                                                                                         |
-| ---- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 4    | `cs/00-where-computers-come-from/`  | 輸入／處理／儲存／輸出；機械時代到電子時代的簡史；圖靈機與圖靈完備；馮紐曼架構；CPU、記憶體、儲存裝置的分工       |
-| 5    | `cs/01-zeros-and-ones/`             | 為什麼用兩種狀態；位元與 2ⁿ 種組合；二進位與換算；位元組與 KB／MB／GB（1000 與 1024）；十六進位與 `0x`           |
-| 6    | `cs/02-numbers-and-text/`           | 整數範圍與溢位；補數表示負數；浮點數與 `0.1 + 0.2`、整數存金額；ASCII、Unicode、UTF-8、Big5 亂碼；同一串位元的不同意思 |
+| Task | 資料夾                             | 必含觀念                                                                                                               |
+| ---- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 4    | `cs/00-where-computers-come-from/` | 輸入／處理／儲存／輸出；機械時代到電子時代的簡史；圖靈機與圖靈完備；馮紐曼架構；CPU、記憶體、儲存裝置的分工            |
+| 5    | `cs/01-zeros-and-ones/`            | 為什麼用兩種狀態；位元與 2ⁿ 種組合；二進位與換算；位元組與 KB／MB／GB（1000 與 1024）；十六進位與 `0x`                 |
+| 6    | `cs/02-numbers-and-text/`          | 整數範圍與溢位；補數表示負數；浮點數與 `0.1 + 0.2`、整數存金額；ASCII、Unicode、UTF-8、Big5 亂碼；同一串位元的不同意思 |
 
 每個 task 的步驟：
 

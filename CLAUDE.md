@@ -6,6 +6,7 @@
 - 課程撰寫規範與 Todo 主線規格：`docs/lesson-authoring-guide.md`
 - 網站動畫撰寫規範：`docs/animation-authoring-guide.md`
 - LeetCode 副線撰寫規範：`docs/leetcode-authoring-guide.md`
+- 電腦科學副線撰寫規範：`docs/cs-authoring-guide.md`；全站名詞表：`GLOSSARY.md`；整體規劃（含之後的 Rust 課）：`docs/superpowers/specs/2026-12-02-cs-track-and-rust-course-design.md`
 - 範本課程：`day-01-setup-variables-types/`
 
 新增或修改任何一天的課程前，先讀 `docs/lesson-authoring-guide.md`。主線專案的型別與函式簽名以該文件第 8 節為準，不可自行更名。
@@ -30,7 +31,7 @@
 
 網址：<https://vincentlin0619.github.io/ts-engineer-bootcamp/>。推送到 `main` 後，`.github/workflows/pages.yml` 會先跑 `bun run verify`，通過才建置並部署。
 
-- `site/build.ts` 把每一課的 README、`leetcode/` 與 `ROADMAP.md` 轉成網頁，輸出到 `site/dist/`（不進 git）。
+- `site/build.ts` 把每一課的 README、`cs/`、`leetcode/`、`ROADMAP.md` 與 `GLOSSARY.md` 轉成網頁，輸出到 `site/dist/`（不進 git）。
 - 動畫場景在 `site/src/client/player/scenes/`，檔名等於場景 id。課文用一行 `> ▶ 動畫演示：[…](…#anim-<id>)` 嵌入。
 - `bun site/check-scenes.ts [id…]` 驗證場景；`bun run site:check` 型別檢查；`bun run site:build` 建置；`bun run site:dev` 建置後在 `http://localhost:4321/` 預覽。
 - `bun run study` 本機學習模式：`site/study.ts` 在 `127.0.0.1:4322` 提供網站與 API，讓練習段落的 Monaco 編輯器讀寫 `exercises/*.ts`、執行 `bun test`／`bun check`。安全規則（路徑白名單、token、Host/Origin 檢查）集中在 `site/src/study-api.ts`，修改時同步更新 `site/src/study-api.test.ts`。
