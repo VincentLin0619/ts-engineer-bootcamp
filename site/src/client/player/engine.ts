@@ -481,11 +481,13 @@ export class Player {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && !this.#playing) this.#toggle();
-          if (!entry.isIntersecting && this.#playing) this.#pause();
+          // The ratio, not isIntersecting: that is true from the first pixel.
+          const inView = entry.intersectionRatio >= 0.5;
+          if (inView && !this.#playing) this.#toggle();
+          if (!inView && this.#playing) this.#pause();
         }
       },
-      { threshold: 0.5 },
+      { threshold: [0, 0.5] },
     );
     observer.observe(this.#root);
   }

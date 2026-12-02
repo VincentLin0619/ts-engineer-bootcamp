@@ -162,7 +162,7 @@ function mermaidTheme(): Record<string, unknown> {
 }
 
 /** The smallest a diagram is drawn, as a share of its natural size. */
-const SMALLEST_SCALE = { wide: 0.78, phone: 0.72 };
+const SMALLEST_SCALE = { wide: 0.78, phone: 0.78 };
 /** A small diagram may be drawn a little larger than its natural size. */
 const LARGEST_SCALE = 1.15;
 

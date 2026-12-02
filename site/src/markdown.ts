@@ -184,14 +184,23 @@ export function renderMarkdown(
     .replace(/<table>/g, '<div class="table-wrap"><table>')
     .replace(/<\/table>/g, "</table></div>");
 
-  // Self-check lists become real checkboxes that remember their state.
+  // Self-check lists become real checkboxes that remember their state. A
+  // one-line item is wrapped in a label, so tapping its text ticks the box
+  // (much easier on a phone) and the text names the box for screen readers.
   let checkIndex = 0;
+  const checkbox = (labelled: boolean): string => {
+    checkIndex += 1;
+    const name = labelled ? "" : ' aria-label="標記為已完成"';
+    return `<input type="checkbox" class="task-list-item-checkbox" name="check-${checkIndex}" data-check="${checkIndex}"${name}>`;
+  };
+  html = html.replace(
+    /<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled(?: checked)?>((?:(?!<\/?li|<ul|<ol|<p>)[\s\S])*)<\/li>/g,
+    (_match, text: string) =>
+      `<li class="task-list-item"><label>${checkbox(true)}${text}</label></li>`,
+  );
   html = html.replace(
     /<input type="checkbox" class="task-list-item-checkbox" disabled( checked)?>/g,
-    () => {
-      checkIndex += 1;
-      return `<input type="checkbox" class="task-list-item-checkbox" name="check-${checkIndex}" data-check="${checkIndex}" aria-label="標記為已完成">`;
-    },
+    () => checkbox(false),
   );
 
   return { title, lead, html, headings, animations, stories };

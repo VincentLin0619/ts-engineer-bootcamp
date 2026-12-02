@@ -237,7 +237,7 @@ export function homePage(
     const items = weekDays
       .map(
         (day) => `<li class="day">
-        <input type="checkbox" name="done-${day.slug}" data-progress="${day.slug}" aria-label="Day ${day.label} 已完成">
+        <label class="day-check"><input type="checkbox" name="done-${day.slug}" data-progress="${day.slug}" aria-label="Day ${day.label} 已完成"></label>
         <a href="${day.slug}/"><span class="day-num">${day.label}</span><span class="day-title">${escapeHtml(day.title)}</span></a>
         ${day.mainline ? `<span class="day-mainline">${escapeHtml(day.mainline)}</span>` : ""}
       </li>`,
