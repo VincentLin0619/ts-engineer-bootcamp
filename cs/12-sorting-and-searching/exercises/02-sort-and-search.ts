@@ -39,7 +39,8 @@ export function rankStudents(students: readonly Student[]): Student[] {
 // the middle value at Math.floor((left + right) / 2); if it is smaller
 // than target, the answer is to its right (left = middle + 1), otherwise
 // the answer is the middle or to its left (right = middle). At the end
-// left and right meet at the answer.
+// left and right meet at the answer. The middle value read by index may be
+// undefined: check it with `if` before comparing it.
 // Return the answer as `index`, and how many middle values you read as
 // `looks`. For 1000 values, `looks` is at most 10.
 // findInsertPosition([10, 20, 20, 30], 20) -> index 1

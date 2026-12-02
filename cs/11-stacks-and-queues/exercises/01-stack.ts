@@ -9,12 +9,12 @@
 
 // Type pieces of text, where the step "UNDO" takes back the most recent
 // piece still there (when nothing is left, "UNDO" does nothing). Return
-// the pieces that remain, joined in order into one string.
+// the pieces that remain, added together in order into one string.
 // undoTyping(["你好", "，", "世界", "UNDO", "台灣"]) -> "你好，台灣"
 // undoTyping(["a", "UNDO", "UNDO", "b"]) -> "b"
 // undoTyping([]) -> ""
 export function undoTyping(steps: readonly string[]): string {
-  // TODO: push the pieces, pop on "UNDO", then join what is left
+  // TODO: push the pieces, pop on "UNDO", then add up what is left
   throw new Error("TODO：尚未完成 undoTyping");
 }
 
@@ -27,6 +27,8 @@ export function undoTyping(steps: readonly string[]): string {
 // pops the right number first, then the left number, and pushes
 // left (operator) right. At the end exactly one number must be left: it
 // is the answer.
+// A value from `pop` or read by index may be undefined: check it with `if`
+// before using it.
 // Throw an Error when the expression is not valid: an operator finds
 // fewer than two numbers on the stack, or the stack does not end with
 // exactly one number.

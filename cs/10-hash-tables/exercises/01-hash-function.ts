@@ -29,7 +29,9 @@ export function hashText(text: string, bucketCount: number): number {
 // Make `bucketCount` empty buckets (an array of empty arrays), then put
 // each key, in order, at the end of the bucket hashText picks for it.
 // Keys that land in the same bucket stay in the order they came.
-// A bucket read by index may be undefined: check with `if` before using it.
+// Start with `const buckets: string[][] = [];` so TypeScript knows what the
+// buckets hold. A bucket read by index may be undefined: check with `if`
+// before using it.
 // placeKeys(["cat", "dog", "act"], 5)
 //   -> [[], [], ["cat", "act"], [], ["dog"]]
 //   ("cat" and "act" both sum to 312; "dog" sums to 314)

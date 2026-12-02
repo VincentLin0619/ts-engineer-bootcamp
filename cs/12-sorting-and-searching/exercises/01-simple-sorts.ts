@@ -5,8 +5,9 @@
 //
 // Sort from small to large by hand: do not use `sort` or `toSorted`.
 // Do not change the array passed in: copy it with [...values] first, or
-// build a new array. A value read by index may be undefined: check it
-// with `if` (or in the `while` condition) before comparing or moving it.
+// build a new array. A value read by index may be undefined: read it into
+// a variable first, then check that variable (with `if`, or in the `while`
+// condition) before comparing or moving it.
 
 // Selection sort. Work on a copy. For each position i from the first to
 // the last: find the position of the smallest value from i to the end,

@@ -110,7 +110,7 @@ export function renderMarkdown(
     .match(/[^<>\n]{0,12}\*\*[^<>\n]{0,12}/);
   if (literalBold) {
     throw new Error(
-      `${context.sourcePath} 有沒有變成粗體的 **：「${literalBold[0]}」。把粗體結尾前的標點或（…）移到 ** 外面。`,
+      `${context.sourcePath}：「${literalBold[0]}」裡的 ** 沒有變成粗體。把粗體結尾前的標點或（…）移到 ** 外面；要顯示 ** 這兩個字元本身，請放進反引號。`,
     );
   }
 

@@ -248,7 +248,7 @@ bun test cs/10
 
 - **`charCodeSum(text)`**：用 `for` 迴圈走過位置 0 到 `text.length - 1`，把每個位置的 `text.charCodeAt(i)` 加起來回傳。空字串回傳 `0`。
 - **`hashText(text, bucketCount)`**：回傳 `charCodeSum(text)` 除以 `bucketCount` 的餘數（用 `%`）。結果一定在 `0` 到 `bucketCount - 1` 之間，同一段文字永遠算出同一個數字。
-- **`placeKeys(keys, bucketCount)`**：先用迴圈做出 `bucketCount` 個空陣列（一個裝著空陣列的陣列），再依序把每個 key 放到 `hashText` 算出的那一格的最後面。同一格裡的 key 保持原本的順序。用索引取出的格子型別會多一個 `undefined`，使用之前先用 `if` 排除。
+- **`placeKeys(keys, bucketCount)`**：先寫 `const buckets: string[][] = [];`（讓 TypeScript 知道格子裡裝的是文字），用迴圈放進 `bucketCount` 個空陣列，再依序把每個 key 放到 `hashText` 算出的那一格的最後面。同一格裡的 key 保持原本的順序。用索引取出的格子型別會多一個 `undefined`，使用之前先用 `if` 排除。
 - **`countCollisions(keys, bucketCount)`**：依序放入每個 key，數出有幾個 key 落進「已經至少有一個 key」的格子。`keys` 裡的每個 key 都不一樣。沒有 key 時回傳 `0`。
 
 ### 練習 2：`02-map-and-set.ts`（必修）
@@ -264,14 +264,14 @@ bun test cs/10
 
 用鏈結法自己做一個雜湊表。`hashText` 已經寫好，和練習 1 的一樣。表格有兩個欄位：`buckets` 是一個裝著小陣列的陣列，每個小陣列放 `{ key, value }`；`size` 是總共存了幾筆。為了貼近雜湊表內部的做法，`setEntry` 會直接改動傳進來的表格。
 
-- **`createTable(bucketCount)`**：回傳一個有 `bucketCount` 個空格子、`size` 是 `0` 的表格。
+- **`createTable(bucketCount)`**：回傳一個有 `bucketCount` 個空格子、`size` 是 `0` 的表格。先寫 `const buckets: Entry[][] = [];`，讓 TypeScript 知道格子裡裝的是什麼。
 - **`setEntry(table, key, value)`**：用 `hashText` 找到格子（格數是 `table.buckets.length`）。那一格裡已經有這個 key，就改它的 `value`；沒有的話，在那一格最後面放一筆新的 `{ key, value }`，並把 `table.size` 加一。用索引取出的格子可能是 `undefined`，先用 `if` 排除。
 - **`getEntry(table, key)`**：回傳 key 對應的 value，沒有時回傳 `undefined`。只在 `hashText` 算出的那一格裡找。
-- **`grow(table)`**：回傳一個新的表格，格數是原本的兩倍，裝著原本所有的資料，`size` 也一樣。格數變了，`hashText` 算出的格子也會變，所以每一筆都要重新放一次。不可以改動原本的表格。
+- **`grow(table)`**：回傳一個新的表格，格數是原本的兩倍，裝著原本所有的資料，`size` 也一樣。格數變了，`hashText` 算出的格子也會變，所以每一筆都要重新放一次。不可以改動原本的表格，也不可以把原本的資料物件直接放進新表格：要做新的 `{ key, value }`（`setEntry` 會替你做）。
 
 ### 延伸挑戰（加練）
 
-1. 練習 1 的 `countCollisions(["cat", "act", "dog", "god"], 1000)` 是多少？櫃子再大，為什麼還是會碰撞？
+1. 練習 1 的 `countCollisions(["listen", "silent", "enlist"], 1000)` 是多少？櫃子再大，為什麼還是會碰撞？
 2. 把 `hashText` 改成「每加一個字之前，先把目前的總和乘以 31」，再算一次第 1 題。這是 Java 字串雜湊用的乘數。總和會變得很大，記得每一步都先 `% bucketCount`，避免數字超過 CS 02 講的「大約九千兆以內才精確」。
 3. 替練習 3 加一個 `loadFactor(table)`，回傳 `size` 除以格數。再寫一個 `setEntry` 的新版本：放入之後如果負載因子超過 0.75，就呼叫 `grow`，回傳新的表格。
 
@@ -308,7 +308,7 @@ println!("{:?}", stock.get("牛奶")); // Some(5)
 
 ## 學術背景
 
-雜湊的點子最早出現在 1953 年 1 月，IBM 的 Hans Peter Luhn 在一份公司內部備忘錄裡，提議把資料分到不同的「桶子」裡加快搜尋，同一桶的資料串在一起，就是第 3 節的鏈結法。第一篇公開發表的雜湊說明，是 Arnold Dumey 在 1956 年寫的文章，他也提到用除法取餘數來算位置。「hashing」這個字第一次正式出現在學術文獻，是 Robert Morris 1968 年的論文，在那之前大家常叫它 scatter storage（分散儲存）。今天幾乎每一種程式語言都內建雜湊表，資料庫的索引、快取、編譯器記錄變數名稱的表格，底下也常是它。
+雜湊的點子最早出現在 1953 年 1 月，IBM 的 Hans Peter Luhn 在一份公司內部備忘錄裡，提議把資料分到不同的「桶子」裡加快搜尋，同一桶的資料串在一起，就是第 3 節的鏈結法。第一篇公開發表的雜湊說明，是 Arnold Dumey 在 1956 年寫的文章，他也提到用除法取餘數來算位置。「hashing」原本是工程師之間的行話，Robert Morris 1968 年的論文〈Scatter Storage Techniques〉（分散儲存技術）讓它成為正式的學術用語。今天幾乎每一種程式語言都內建雜湊表，資料庫的索引、快取、編譯器記錄變數名稱的表格，底下也常是它。
 
 ## 選讀
 

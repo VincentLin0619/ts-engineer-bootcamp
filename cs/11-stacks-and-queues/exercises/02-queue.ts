@@ -26,7 +26,8 @@ export function enqueue(queue: Queue, item: string): void {
 
 // Take the item at the front of the queue and return it, or return
 // undefined when the queue is empty (head has reached items.length).
-// Read the item at `head`, then add 1 to `head`. Do not use `shift`.
+// Read the item at `head`, then add 1 to `head`. When the queue is empty,
+// leave `head` as it is. Do not use `shift`.
 // After enqueue "甲", "乙": dequeue -> "甲", dequeue -> "乙",
 // dequeue -> undefined
 export function dequeue(queue: Queue): string | undefined {
