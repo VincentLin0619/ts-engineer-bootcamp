@@ -203,3 +203,8 @@
 - **數學歸納法（mathematical induction）**：證明方法：第一步成立，而且每一步成立都能推出下一步成立，就全部成立，像推倒一整列骨牌。首次出現：[CS 08](cs/08-recursion/README.md)
 - **指數成長（exponential growth）**：每多一筆資料，步驟就變成好幾倍，比 O(n²) 還快得多，例如天真的遞迴費波那契。首次出現：[CS 08](cs/08-recursion/README.md)
 - **記憶化（memoization）**：把算過的答案記下來，下次遇到同樣的問題直接拿，不再重算。首次出現：[CS 08](cs/08-recursion/README.md)
+- **資料結構（data structure）**：資料在記憶體裡的排法，以及能對它做的操作；排法決定哪些事快、哪些事慢。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
+- **鏈結串列（linked list）**：資料分散存放，每個節點記著下一個節點在哪裡，像每個人手上有紙條寫著下一個人的座位。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
+- **節點（node）**：鏈結串列裡的一格，裝著自己的值和指向下一個節點的參考。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
+- **頭（head）**：鏈結串列的第一個節點；記住它，就能順著找到所有節點。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
+- **快取（cache）**：CPU 旁邊一塊很小、很快的記憶體，放最近用到和相鄰的資料，讓下次讀取更快。首次出現：[CS 09](cs/09-arrays-and-linked-lists/README.md)
