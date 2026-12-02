@@ -53,14 +53,17 @@ export type EasyCardFunctions = {
   balance: () => number;
 };
 
-// Closure version. Keep the balance in a `let` variable inside
-// createEasyCard, and return an object with exactly these three
-// functions, which all use that one variable; its type is
-// EasyCardFunctions above. The object has nothing else in it (the test
-// checks with Object.keys that it has only these three properties), so
-// the only way to read the balance is to call balance().
+// Closure version. Keep the money in a `let` variable inside
+// createEasyCard. Do not name that variable `balance`: the function that
+// reads it is called balance. Name it, for example, `money`. Return an
+// object written out in full, the same way as createStampCard in section 5
+// of the README: { topUp: (amount) => { ... }, pay: (amount) => { ... },
+// balance: () => money }. All three functions use that one variable; the
+// object's type is EasyCardFunctions above. The object has nothing else in
+// it (the test checks with Object.keys that it has only these three
+// properties), so the only way to read the balance is to call balance().
 export function createEasyCard(initialBalance: number): EasyCardFunctions {
-  // TODO: one `let`, then return { topUp, pay, balance }
+  // TODO: one `let money`, then return { topUp: ..., pay: ..., balance: ... }
   throw new Error("TODO：尚未完成 createEasyCard");
 }
 

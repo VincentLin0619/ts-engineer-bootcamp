@@ -4,7 +4,9 @@
 // own code, then run: bun test cs/13
 //
 // This file uses tokenize from exercise 01 and evaluate from exercise 02,
-// so finish those two first.
+// so finish those two first. The tests for the parse functions build their
+// own tokens and do not need exercises 01 and 02; only the tests for
+// calculate wait for them.
 //
 // The parser follows three rules, one function per rule:
 //   sum     = a product, then any number of ("+" or "-", a product)

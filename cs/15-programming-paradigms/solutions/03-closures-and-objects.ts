@@ -38,24 +38,24 @@ export type EasyCardFunctions = {
 
 export function createEasyCard(initialBalance: number): EasyCardFunctions {
   // Only the three functions below can see this variable.
-  let balance = initialBalance;
+  let money = initialBalance;
   return {
     topUp: (amount) => {
       if (amount <= 0) {
         throw new Error("金額必須大於 0");
       }
-      balance = balance + amount;
+      money = money + amount;
     },
     pay: (amount) => {
       if (amount <= 0) {
         throw new Error("金額必須大於 0");
       }
-      if (amount > balance) {
+      if (amount > money) {
         throw new Error("餘額不足");
       }
-      balance = balance - amount;
+      money = money - amount;
     },
-    balance: () => balance,
+    balance: () => money,
   };
 }
 

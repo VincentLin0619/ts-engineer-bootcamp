@@ -43,7 +43,7 @@ const text: string = "urgent";
 const level: Priority = text; // error: not every string is a Priority
 ```
 
-`bun check` 在終端機裡印出：
+`bun check` 在終端機裡印出（節錄）：
 
 ```text
 6 | const text: string = "urgent";
@@ -95,7 +95,7 @@ console.log(typeof null); // object
 console.log(typeof (() => 1)); // function
 ```
 
-陣列的名牌寫的也是 `object`；`null` 明明是「空」，名牌卻寫著 `object`。這是 JavaScript 第一版留下的錯誤：當時每個值存成「型別標籤＋值」，物件的標籤是 `0`，而 `null` 存成全部是 0 的位址，標籤剛好也是 `0`。後來有人提案改成 `typeof null === "null"`，但被否決了：網路上已經有太多程式依賴這個結果。所以檢查 `null` 要寫 `value === null`，檢查陣列要用第 7 節的 `Array.isArray`。
+陣列的名牌寫的也是 `object`；`null` 明明是「空」，名牌卻寫著 `object`。這是 JavaScript 第一版留下的錯誤，後來因為太多程式依賴這個結果，一直改不掉。所以檢查 `null` 要寫 `value === null`，檢查陣列要用第 7 節的 `Array.isArray`。
 
 動態型別的語言遇到型別不合的運算，有兩種選擇：報錯，或**自己偷偷把值換成別的型別再算**，後者叫做**隱含轉型（implicit coercion）**。下面是 JavaScript 直接執行的結果（換成 TypeScript，第一行和第三行會被 `bun check` 擋下）：
 
@@ -105,7 +105,7 @@ console.log("5" + 2); // 52: the number 2 is turned into text
 console.log("abc" * 2); // NaN: "abc" cannot become a number (CS 05)
 ```
 
-會這樣自作主張的語言常被叫做**弱型別（weak typing）**；不轉、直接報錯的叫做**強型別（strong typing）**。例如 Python 也是動態型別，但 `"5" + 2` 會直接停下來，回報 `TypeError: can only concatenate str (not "int") to str`。強弱沒有公認的嚴格定義，比較像程度的差別，而且和「什麼時候檢查」是兩件事：
+會這樣自作主張的語言常被叫做**弱型別（weak typing）**；不轉、直接報錯的叫做**強型別（strong typing）**。例如 Python 也是動態型別，但 `"5" + 2` 會直接報錯。強弱沒有公認的嚴格定義，比較像程度的差別，而且和「什麼時候檢查」是兩件事：
 
 | 語言       | 什麼時候檢查      | 會不會偷偷轉型                                 |
 | ---------- | ----------------- | ---------------------------------------------- |
@@ -116,12 +116,9 @@ console.log("abc" * 2); // NaN: "abc" cannot become a number (CS 05)
 
 ### 3. 型別推論：TypeScript 怎麼猜
 
-Day 01 說過，沒寫型別標註時，TypeScript 會從值判斷型別，這叫做**型別推論（type inference）**。它猜的時候會想：**這個變數之後還可能放什麼？**
+沒寫型別標註時，TypeScript 會從值判斷型別，這叫做**型別推論（type inference）**（Day 01）。它猜的時候會想：**這個變數之後還可能放什麼？** Day 02 步驟 2 看過：`const fixedSize = "S"` 推論出 `"S"`，`let anyText = "S"` 推論出 `string`。`let` 之後可能放別的文字，所以名單被放大，這叫做**型別放寬（widening）**。物件也一樣：
 
 ```ts
-const fixed = "high"; // type: "high", a const never changes
-let changing = "high"; // type: string, it may hold other text later
-
 const todo = { title: "買牛奶", priority: "high" };
 // type: { title: string; priority: string }, properties can change
 
@@ -129,16 +126,13 @@ const frozen = { title: "買牛奶", priority: "high" } as const;
 // type: { readonly title: "買牛奶"; readonly priority: "high" }
 ```
 
-- `const` 不能重新指派，所以得到最小的名單：只有 `"high"` 的 literal type。
-- `let` 之後可能放別的文字，名單放大成 `string`。這種推論時把名單放大的動作，叫做**型別放寬（widening）**。
-- 物件的屬性就算用 `const` 宣告也改得動，所以 `todo.priority` 也被放寬成 `string`。Day 07 的 `as const` 就是告訴 TypeScript：「這份資料不會變，請用最小的名單。」
-- 函式沒寫回傳型別時，TypeScript 從 `return` 的值推論；Day 07 的規範是匯出的函式仍然要寫出來。
-
-在 VS Code 裡把滑鼠移到變數名稱上，就看得到推論出來的型別。把它們交給只收 `Priority` 的 `setPriority(priority: Priority)`，`fixed` 和 `frozen.priority` 都通過，`changing` 和 `todo.priority` 被擋下，這就是 Day 07 遇過的錯誤：
+物件的屬性就算用 `const` 宣告也改得動，所以 `todo.priority` 被放寬成 `string`；Day 07 的 `as const` 是告訴 TypeScript「這份資料不會變，請用最小的名單」。把 `todo.priority` 交給只收 `Priority` 的 `setPriority(priority: Priority)` 會被擋下，`frozen.priority` 則會通過：
 
 ```text
 error: TS2345: Argument of type 'string' is not assignable to parameter of type 'Priority'.
 ```
+
+函式沒寫回傳型別時，TypeScript 從 `return` 的值推論，但 Day 07 的規範是匯出的函式仍然要寫出來。在 VS Code 裡把滑鼠移到名稱上，就看得到推論出來的型別。
 
 ### 4. 子型別：小名單放得進大名單
 
@@ -189,7 +183,7 @@ console.log(checkout(new LinePayment(), 100)); // LINE Pay 付款 100 元
 
 「走起來像鴨子、叫起來像鴨子，那它就是鴨子。」動態型別的語言在執行時這樣判斷，叫做**鴨子型別（duck typing）**；結構型別是在執行前用同樣的想法檢查。
 
-另一派是**名目型別（nominal typing）**：看名字，不看形狀。Java、Rust 都是這一派，類別要明寫「我遵守這份合約」（Java 寫 `implements`，Rust 寫 `impl`）才算數；兩個型別欄位一模一樣，名字不同就是不同的型別。這張圖比較兩派怎麼檢查同一個呼叫：
+另一派是**名目型別（nominal typing）**：看名字，不看形狀。Java、Rust 都是這一派，型別要明寫「我遵守這份合約」（Java 寫 `implements`，Rust 寫 `impl`）才算數；兩個型別欄位一模一樣，名字不同就是不同的型別。這張圖比較兩派怎麼檢查同一個呼叫：
 
 ```mermaid
 flowchart TD
@@ -223,7 +217,7 @@ const todo = fromOutside as Todo; // a claim, not a check
 console.log(todo.title.length);
 ```
 
-`bun check` 沒有任何錯誤，執行卻當掉了，因為那個物件根本沒有 `title`。終端機會先印出出錯的那幾行程式，關鍵的是這一行：
+`bun check` 沒有任何錯誤，執行卻當掉了，因為那個物件根本沒有 `title`（輸出節錄）：
 
 ```text
 TypeError: undefined is not an object (evaluating 'todo.title.length')
@@ -244,6 +238,8 @@ for (const dog of dogs) {
 }
 ```
 
+輸出（節錄）：
+
 ```text
 小黑：汪！
 TypeError: dog.bark is not a function. (In 'dog.bark()', 'dog.bark' is undefined)
@@ -251,7 +247,7 @@ TypeError: dog.bark is not a function. (In 'dog.bark()', 'dog.bark' is undefined
 
 Day 04 說過，陣列指派時只複製參考：`animals` 和 `dogs` 是同一個陣列，放進 `animals` 的貓其實放進了 `dogs`，而貓不會叫。把 `animals` 寫成 `readonly Animal[]` 就安全了，唯讀陣列不能 `push`（`TS2339: Property 'push' does not exist on type 'readonly Animal[]'`）。
 
-**漏洞四：型別在執行時被擦掉。** `bun run` 執行之前會先拿掉所有型別，這叫做**型別擦除（type erasure）**。例如 `const level: Priority = "high";` 實際執行的是 `const level = "high";`，`type Priority` 那一行整行消失（想親眼看，可以用 `bun build --no-bundle 檔名` 印出拿掉型別後的 JavaScript）。所以執行時沒辦法問「這個值是不是 `Priority`」：寫成 `value instanceof Priority` 會被擋下，回報 `TS2693: 'Priority' only refers to a type, but is being used as a value here.`，和 Day 09 常見錯誤表裡介面的那一則一樣。
+**漏洞四：型別在執行時被擦掉。** CS 13 第 4 節看過型別擦除：`bun run` 執行前會把型別全部拿掉，所以執行時沒辦法問「這個值是不是 `Priority`」，寫成 `value instanceof Priority` 也會被 `bun check` 擋下（`TS2693`，和 Day 09 常見錯誤表裡介面的那一則一樣）。
 
 型別只保護得了**你自己寫的程式**。檔案的內容、使用者填的表單、網路送來的資料，`bun check` 看不到，執行時也沒有型別把關。Day 06 的 `catch (error)` 拿到 `unknown` 也是同一個原因：`throw` 可以丟出任何值，TypeScript 無從得知。
 
@@ -362,7 +358,7 @@ bun test cs/14
   - `"add"`（2 個子節點）：兩個 number 得到 `"number"`，兩個 string 得到 `"string"`。其他情況丟出 `型別錯誤：add 的兩邊必須同為 number 或同為 string，拿到 <left> 和 <right>`。
   - `"equals"`（2 個子節點）：兩邊的型別必須相同，答案是 `"boolean"`。否則丟出 `型別錯誤：equals 的兩邊型別必須相同，拿到 <left> 和 <right>`。
   - `"if"`（3 個子節點：條件、成立時、不成立時）：條件必須是 `"boolean"`，否則丟出 `型別錯誤：if 的條件必須是 boolean，拿到 <type>`。兩個分支的型別必須相同，那個型別就是答案；否則丟出 `型別錯誤：if 的兩個分支型別必須相同，拿到 <then> 和 <else>`。
-  - 用 `switch` 依 `expr.kind` 分開處理，每個 `case` 都要 `return` 或 `throw`。每個子節點的型別用 `typeOf` 自己算（遞迴，CS 08），所以子節點裡的錯誤會原封不動地丟出來。`"if"` 先檢查條件，再檢查兩個分支。
+  - 用 `switch` 依 `expr.kind` 分開處理，每個 `case` 都要 `return` 或 `throw`（改用一串 `if` 的話，最後少了 `return` 或 `throw`，`bun check` 會回報 `TS2366`）。把每個 `case` 的內容包在 `{ }` 裡，例如 `case "add": { ... }`，每個 `case` 才能宣告自己的 `left` 和 `right`；Day 05 的 `examples/05-todo-cli.ts` 也是這樣寫。每個子節點的型別用 `typeOf` 自己算（遞迴，CS 08），所以子節點裡的錯誤會原封不動地丟出來。`"if"` 先檢查條件，再檢查兩個分支。
 
 ### 延伸挑戰（加練）
 
@@ -400,17 +396,17 @@ fn main() {
 ```
 
 - **介面要明寫**：Rust 的介面叫做 trait，要寫 `impl PaymentMethod for LinePayment` 明講「我遵守這份合約」，形狀一樣也不會自動算數。
-- **推論看得更遠**：TypeScript 只看宣告那一行，所以空陣列要寫成 `const result: string[] = []`。Rust 會往後看你怎麼用它：`let mut prices = Vec::new();` 之後寫 `prices.push(30);`，Rust 就知道這是放 `i32` 整數的 `Vec`。
+- **推論看整個函式**：`let mut prices = Vec::new();` 之後寫 `prices.push(30);`，Rust 會從整個函式怎麼用這個變數，推論出這是放 `i32` 整數的 `Vec`。TypeScript 也做得到一部分，但這門課的規範是空陣列一律寫出型別，例如 `const result: string[] = []`。
 - **沒有 `any`，也沒有 `null`**：可能沒有值的地方用 CS 11 看過的 `Option`（`Some` 或 `None`），編譯器會逼你處理 `None`。
 - **繞過檢查要明寫 `unsafe`**：編譯器無法確認安全的事，只能寫在 `unsafe` 區塊裡，讀程式的人一眼就看得到哪裡要特別小心。
 
 ## 學術背景
 
-型別的想法比電腦還早，起點是數學的危機。1901 年，英國哲學家 Bertrand Russell 發現集合論裡有個悖論，類似「村裡的理髮師只幫不自己剪頭髮的人剪頭髮，那他幫不幫自己剪？」。他的解法是把東西分成一層一層的**型別**，一個集合只能裝比它低一層的東西，「包含自己」這種話就寫不出來；1903 年先提出初版，1908 年發表完整的論文〈Mathematical Logic as Based on the Theory of Types〉。1940 年，CS 00 與 CS 05 提過的 Alonzo Church 把型別加進他的 lambda calculus，發表〈A Formulation of the Simple Theory of Types〉，用型別排除沒有意義的式子，成為程式語言型別系統最重要的數學源頭之一。1978 年，英國的 Robin Milner 發表〈A Theory of Type Polymorphism in Programming〉：他延伸 Roger Hindley 更早的方法，寫出不用標註就能自動推論型別的演算法，用在 ML 語言上，並證明了一句後來常被引用的話：通過型別檢查的程式，執行時不會「出錯」（well-typed programs cannot go wrong），也就是第 6 節說的健全。Milner 因為 ML 等貢獻，在 1991 年得到圖靈獎。
+型別的想法比電腦還早。1901 年，英國哲學家 Bertrand Russell 發現集合論裡有個由「一個集合包含自己」引起的悖論；1908 年他發表〈Mathematical Logic as Based on the Theory of Types〉，把東西分成一層一層的**型別**，讓這種說法寫不出來。1940 年，CS 00 與 CS 05 提過的 Alonzo Church 把型別加進他的 lambda calculus，發表〈A Formulation of the Simple Theory of Types〉，用型別排除沒有意義的式子，成為程式語言型別系統最重要的數學源頭之一。1978 年，英國的 Robin Milner 發表〈A Theory of Type Polymorphism in Programming〉：他延伸 Roger Hindley 更早的方法，寫出不用標註就能自動推論型別的演算法，用在 ML 語言上，並證明了一句後來常被引用的話：通過型別檢查的程式，執行時不會「出錯」（well-typed programs cannot go wrong），也就是第 6 節說的健全。Milner 因為 ML 等貢獻，在 1991 年得到圖靈獎。
 
 ## 選讀
 
-- TypeScript Handbook，〈Type Compatibility〉（英文）：官方說明結構型別怎麼比對物件與函式；最後的「A Note on Soundness」說明 TypeScript 在哪些地方刻意不健全。
+- TypeScript Handbook，〈Type Compatibility〉（英文）：官方說明結構型別怎麼比對物件與函式；開頭的「A Note on Soundness」說明 TypeScript 在哪些地方刻意不健全。
 - Luca Cardelli，〈Type Systems〉（英文，CRC 出版的電腦科學手冊其中一章）：第 1 節 Introduction 是文字說明，不需要數學背景，定義了執行錯誤、健全（type sound）、靜態與動態檢查這些名詞；後面是正式的數學，可以先跳過。
 
 ## 自我檢查清單

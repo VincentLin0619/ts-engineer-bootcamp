@@ -32,11 +32,16 @@ export type SyntaxNode = {
 // The answer the tree stands for. Use recursion (CS 08): a number node is
 // its own value (the base case); an operator node first evaluates `left`
 // and `right` by calling evaluate, then applies its operator to the two
-// answers. "/" is JavaScript's division, so 7 / 2 is 3.5. The tests check
-// that evaluate calls itself.
+// answers. Pick the operator with `switch (node.kind)`: one `case` per
+// operator, and `return` the answer right inside each case (`return` also
+// leaves the switch, so no `break` is needed; priorityLabel in Day 05's
+// examples/03-todo-store.ts is written this way). Four `if`s with no
+// `return` at the end give TS2366, because TypeScript cannot tell that a
+// chain of `if`s covers every operator. "/" is JavaScript's division, so
+// 7 / 2 is 3.5. The tests check that evaluate calls itself.
 // evaluate(the tree above) -> 7
 export function evaluate(node: SyntaxNode): number {
-  // TODO: base case, then two recursive calls
+  // TODO: base case, two recursive calls, then a switch
   throw new Error("TODO：尚未完成 evaluate");
 }
 

@@ -117,7 +117,7 @@ parser 怎麼知道乘法要長在下面？靠一組**句型規則**。這一課
 
 同一層的運算由左往右組：`8 - 3 - 2` 是 `(8 - 3) - 2`，等於 3；不是 `8 - (3 - 2)`，那會等於 7。
 
-token 的排列不符合規則，就是**語法錯誤（syntax error）**。下面是 `bun check` 檢查一個少了右括號的檔案。想自己試，在 `cs/13-how-compilers-work/` 裡新增 `try.ts`，打進課文裡的程式，再執行 `bun check cs/13-how-compilers-work/try.ts`。試完記得刪掉，否則整個專案的檢查會失敗。這一節和第 5 節的輸出都是這樣產生的，這裡的 `try.ts` 只有輸出裡看得到的那一行：
+token 的排列不符合規則，就是**語法錯誤（syntax error）**。想自己試，在 `cs/13-how-compilers-work/` 裡新增 `try.ts`，打進課文裡的程式，再執行 `bun check cs/13-how-compilers-work/try.ts`；試完記得刪掉，否則整個專案的檢查會失敗。這一節和第 5 節的輸出都是這樣跑出來的。這次 `try.ts` 裡只有一行，少了右括號：`const total = (1 + 2 * 3;`。輸出：
 
 ```text
 1 | const total = (1 + 2 * 3;
@@ -133,7 +133,7 @@ parser 讀到 `;` 時，規則說這裡應該是 `)`（`')' expected`）。倒�
 
 ### 4. 檢查意思：型別檢查
 
-「我喝了一張桌子」文法完全正確，意思卻不通，因為「喝」要的是飲料。型別檢查做的就是這件事：在語法樹上，**由下往上**算出每個節點的型別，再看每個地方要的型別和拿到的型別合不合。看這段程式：
+「我喝了一張桌子」文法完全正確，意思卻不通，因為「喝」要的是飲料。檢查程式的意思合不合理，叫做**語意分析（semantic analysis）**，例如用到的名稱有沒有宣告過、型別合不合；在 TypeScript 裡，最主要的就是型別檢查。型別檢查在語法樹上**由下往上**算出每個節點的型別，再看每個地方要的型別和拿到的型別合不合。看這段程式：
 
 ```ts
 function addTax(price: number): number {
@@ -179,9 +179,9 @@ console.log(title, estimatedMinutes, done);
 flowchart TD
   S["try.ts<br/>一段文字"] -->|"兩個指令都先做"| P["斷詞、分析結構"]
   P -->|"有語法錯誤"| X["兩個指令都停下來<br/>回報語法錯誤"]
-  P -->|"bun check"| C["型別檢查"]
+  P -->|"沒有語法錯誤：bun check"| C["型別檢查"]
   C -->|"列出型別錯誤"| R["結束，不執行"]
-  P -->|"bun run"| T["拿掉型別<br/>不檢查"]
+  P -->|"沒有語法錯誤：bun run"| T["拿掉型別<br/>不檢查"]
   T -->|"交給 JavaScriptCore"| E["執行程式"]
 ```
 
@@ -265,9 +265,9 @@ Found 2 errors in 1 file, checked 1 file [19.52ms]
 1 2 3 * +
 ```
 
-這正是 CS 11 的後序運算式，用一個堆疊就能算出 7。也就是說，CS 11 的 `evaluatePostfix` 是一台只認得這種指令的小機器，而「把樹寫成後序」就是一個迷你編譯器。Java 的位元組碼就是這種靠堆疊計算的指令。翻譯一次之後，要執行幾次都不用再讀原始碼、再建一次樹，這就是 CS 05 說的「編譯過的程式跑得快」。
+這正是 CS 11 的後序運算式，用一個堆疊就能算出 7。也就是說，CS 11 的 `evaluatePostfix` 是一台只認得這種指令的小機器，而「把樹寫成後序」就是一個迷你編譯器。翻譯一次之後，要執行幾次都不用再讀原始碼、再建一次樹，這就是 CS 05 說的「編譯過的程式跑得快」。
 
-那 Bun 用的 JavaScriptCore 引擎是哪一種？兩種都是。Bun 把型別拿掉之後，交給引擎的是 JavaScript 文字；引擎自己再斷詞、分析結構一次，接著把語法樹翻成**位元組碼（bytecode）**：給直譯器讀的簡化指令，比原始碼好處理，又不綁定任何一種 CPU。一開始由名叫 LLInt 的直譯器一個指令一個指令執行位元組碼，開始得快；同一段程式跑了很多次，引擎就在執行途中把它編譯成機器碼，也就是 CS 05 的即時編譯（JIT）。JavaScriptCore 有三層 JIT（Baseline、DFG、FTL），越後面的一層編譯得越久，產生的機器碼也越快，只留給跑得最頻繁的程式。直譯器開始得快，編譯器跑得快，現代的 JavaScript 引擎兩種都用。
+那 Bun 用的 JavaScriptCore 引擎是哪一種？兩種都是。Bun 把型別拿掉之後，交給引擎的是 JavaScript 文字；引擎自己再斷詞、分析結構一次，接著把語法樹翻成**位元組碼（bytecode）**：給直譯器讀的簡化指令，比原始碼好處理，又不綁定任何一種 CPU。引擎先直譯位元組碼，開始得快；常跑的程式再即時編譯成機器碼，也就是 CS 05 的即時編譯（JIT），跑得快。直譯器開始得快，編譯器跑得快，現代的 JavaScript 引擎兩種都用。
 
 ## 這門課裡哪裡出現過
 
@@ -309,13 +309,13 @@ bun test cs/13
 
 在語法樹上走一遍。樹裡每個節點都用同一種物件型別 `SyntaxNode`：數字節點的 `kind` 是 `"number"`，數字放在 `value`，沒有 `left`、`right`；運算節點的 `kind` 是 `"+"`、`"-"`、`"*"` 或 `"/"`，`value` 是 `0`，它要計算的兩棵小樹放在 `left` 和 `right`。`left`、`right` 是選用屬性，型別包含 `undefined`：使用之前先用 `if (node.left !== undefined)` 檢查。運算節點少了 `left` 或 `right` 就是壞掉的樹：`evaluate` 和 `toText` 遇到它要丟出 `Error`，訊息是 `語法樹不完整`。
 
-- **`evaluate(node)`**：算出這棵樹代表的答案。用遞迴（CS 08）：數字節點的答案就是它的 `value`（基底情況）；運算節點先呼叫 `evaluate` 算出 `left` 和 `right`，再把自己的運算套在兩個答案上。`/` 就是 JavaScript 的除法，`7 / 2` 是 `3.5`。測試會檢查 `evaluate` 有呼叫自己。
+- **`evaluate(node)`**：算出這棵樹代表的答案。用遞迴（CS 08）：數字節點的答案就是它的 `value`（基底情況）；運算節點先呼叫 `evaluate` 算出 `left` 和 `right`，再把自己的運算套在兩個答案上。挑運算子時用 `switch (node.kind)`，每種運算子一個 `case`，在 `case` 裡直接 `return` 答案（`return` 也會離開 `switch`，所以不用寫 `break`；Day 05 `examples/03-todo-store.ts` 的 `priorityLabel` 就是這樣寫的）。寫成四個 `if`、最後沒有 `return`，會得到 `TS2366`，因為 TypeScript 看不出一連串的 `if` 已經涵蓋每一種運算子。`/` 就是 JavaScript 的除法，`7 / 2` 是 `3.5`。測試會檢查 `evaluate` 有呼叫自己。
 - **`countNodes(node)`**：樹裡有幾個節點，包括這個節點、`left` 底下的所有節點和 `right` 底下的所有節點。少了 `left` 或 `right` 時，只數存在的節點（`countNodes` 不丟出錯誤）。
 - **`toText(node)`**：把樹寫回文字。數字節點就是它的數字；運算節點是 `(`、left 的文字、空白、運算子、空白、right 的文字、`)` 依序接起來，所以每個運算都有自己的一對括號，例如 `(1 + (2 * 3))`。
 
 ### 練習 3：`03-calculator.ts`（加練）
 
-用第 3 節的三條句型規則寫出 parser，再把三站接成計算機。這個檔案會用到練習 1 的 `tokenize` 和練習 2 的 `evaluate`，先完成它們。檔案已經寫好游標 `Cursor`：`position` 是下一個要讀的 token 的索引。`peek(cursor)` 看下一個 token，不移動游標；`next(cursor)` 拿出下一個 token，並把游標往後移一格；沒有 token 了，兩個都回傳 `undefined`（`next` 也不移動）。每個 parse 函式從游標讀 token、把游標移過它讀掉的部分，回傳那一段的語法樹。運算節點是 `{ kind: 運算子, value: 0, left, right }`，數字節點是 `{ kind: "number", value: 數字 }`。語法錯誤丟出 `Error`，訊息是下面四種之一：`語法錯誤：算式不完整`（`parseAtom` 已經沒有 token 可讀）、`語法錯誤：不應該出現「x」`（`parseAtom` 讀到的 token x 是運算子或 `)`）、`語法錯誤：缺少「)」`（讀完 `(` 和一個算式之後，下一個 token 不是 `)`）、`語法錯誤：多出了「x」`（`parse` 讀完一個算式，卻還剩下 token x）。
+用第 3 節的三條句型規則寫出 parser，再把三站接成計算機。這個檔案會用到練習 1 的 `tokenize` 和練習 2 的 `evaluate`，先完成它們。`parse` 開頭的函式的測試自己準備 token，不需要練習 1、2；只有 `calculate` 的測試要等練習 1、2 完成才會通過。檔案已經寫好游標 `Cursor`：`position` 是下一個要讀的 token 的索引。`peek(cursor)` 看下一個 token，不移動游標；`next(cursor)` 拿出下一個 token，並把游標往後移一格；沒有 token 了，兩個都回傳 `undefined`（`next` 也不移動）。每個 parse 函式從游標讀 token、把游標移過它讀掉的部分，回傳那一段的語法樹。運算節點是 `{ kind: 運算子, value: 0, left, right }`，數字節點是 `{ kind: "number", value: 數字 }`。語法錯誤丟出 `Error`，訊息是下面四種之一：`語法錯誤：算式不完整`（`parseAtom` 已經沒有 token 可讀）、`語法錯誤：不應該出現「x」`（`parseAtom` 讀到的 token x 是運算子或 `)`）、`語法錯誤：缺少「)」`（讀完 `(` 和一個算式之後，下一個 token 不是 `)`）、`語法錯誤：多出了「x」`（`parse` 讀完一個算式，卻還剩下 token x）。
 
 - **`parseSum(cursor)`**：算式。先用 `parseProduct` 讀一個項。接著只要下一個 token（用 `peek` 看）是 `+` 或 `-`：用 `next` 跳過它，再讀一個項，做出一個運算節點，`left` 是到目前為止讀到的整棵樹，`right` 是新讀的項。這樣 `8 - 3 - 2` 會變成 `(8 - 3) - 2`。下一個 token 是別的或沒有了，就停下來回傳這棵樹；那個 token 不讀，留給呼叫你的函式。在同一個條件裡檢查 `peek` 到的 token 不是 `undefined`、而且它的 `text` 是 `"+"` 或 `"-"`，TypeScript 才會讓這個 `text` 當成節點的 `kind`。
 - **`parseProduct(cursor)`**：項。和 `parseSum` 一樣，只是把 `parseProduct` 換成 `parseAtom`，把 `+`、`-` 換成 `*`、`/`。
@@ -333,7 +333,7 @@ bun test cs/13
 
 **問：編譯器從原始碼到可以執行，大概經過哪幾個階段？**
 
-回答重點：詞法分析（tokenizer 把文字切成 token）、語法分析（parser 照文法建出 AST）、語意分析（型別檢查等）、產生程式碼（機器碼或位元組碼，中間通常還有最佳化）。語法錯誤在第二步就被擋下，型別錯誤在第三步。
+回答重點：詞法分析（tokenizer 把文字切成 token）、語法分析（parser 照文法建出 AST）、語意分析（型別檢查等）、產生程式碼（機器碼或位元組碼）。語法錯誤在第二步就被擋下，型別錯誤在第三步。
 
 **問：什麼是抽象語法樹（AST）？運算的優先順序怎麼表現在樹上？**
 
@@ -364,7 +364,7 @@ error[E0308]: mismatched types
 
 ## 學術背景
 
-1951 到 1952 年，Grace Hopper 為 UNIVAC I 電腦寫了 A-0 系統，當時就把它叫做 compiler（編譯器）。它把一串用編號指定的現成程式片段，連同它們的參數，轉換成機器碼；做的事比今天的編譯器簡單，比較接近把零件組裝起來。讓人相信「機器翻出來的程式也能跑得快」的，是 IBM 的 John Backus 帶領的團隊：他們在 1957 年 4 月交出第一個 FORTRAN 編譯器，產生的機器碼幾乎和人手寫的一樣快，高階語言從此開始被廣泛使用。1959 年，Backus 又提出一套描述語法規則的寫法；1960 年發表的 ALGOL 60 報告用它寫下整個語言的語法，報告的編輯 Peter Naur 擴充了這套寫法，後來被稱為 BNF（Backus–Naur form）。第 3 節的三條句型規則，就是 BNF 想表達的東西；今天的程式語言規格書，仍然用從它演變出來的寫法描述語法。
+1951 到 1952 年，Grace Hopper 為 UNIVAC I 電腦寫了 A-0 系統，當時就把它叫做 compiler（編譯器），不過它做的事比今天的編譯器簡單，比較接近把現成的程式片段組裝起來。讓人相信「機器翻出來的程式也能跑得快」的，是 IBM 的 John Backus 帶領的團隊：他們在 1957 年 4 月交出第一個 FORTRAN 編譯器，產生的機器碼幾乎和人手寫的一樣快。1960 年的 ALGOL 60 報告，用 Backus 前一年提出的寫法描述整個語言的語法。這套寫法後來叫做 BNF（Backus–Naur form），名字裡的 Naur 是那份報告的編輯 Peter Naur。第 3 節的三條句型規則，就是 BNF 想表達的東西。
 
 ## 選讀
 

@@ -48,7 +48,11 @@ export function argAt(expr: Expr, index: number): Expr {
 //   The two branches must have the same type, and that type is the
 //   answer. Otherwise it throws
 //   "型別錯誤：if 的兩個分支型別必須相同，拿到 <then> 和 <else>".
-// Use a `switch` on expr.kind in which every case returns or throws.
+// Use a `switch` on expr.kind in which every case returns or throws (with
+// a chain of `if`s instead, the missing return or throw at the end makes
+// `bun check` report TS2366). Wrap the body of each case in { }, for
+// example case "add": { ... }, so that each case can declare its own
+// `left` and `right`; Day 05's examples/05-todo-cli.ts does the same.
 // Work out the type of each child with typeOf itself (recursion, CS 08),
 // so an error inside a child is thrown as it is. For "if", check the
 // condition before the branches.

@@ -86,7 +86,7 @@ SELECT SUM(price) FROM orders WHERE size = 'L';
 | ---- | -------------------------------------- | --------------------------------------------- |
 | 封裝 | 資料鎖在物件裡，只留下會檢查規則的方法 | Day 08 的 `#` 私有成員與 getter               |
 | 多型 | 同一個呼叫，由物件自己決定怎麼做       | Day 09 的 `PaymentMethod` 與 `method.pay()`   |
-| 繼承 | 子類別拿到父類別全部的屬性與方法       | Day 10 的 `extends` 與自訂錯誤類別            |
+| 繼承 | 子類別拿到父類別的屬性與方法           | Day 10 的 `extends` 與自訂錯誤類別            |
 | 組合 | 把別的物件放在自己的私有欄位裡使用     | Day 10 的 `TodoService` 持有 `TodoRepository` |
 
 同一個大杯總價，用物件導向寫（`Drink` 沿用第 2 節的型別）：
@@ -246,12 +246,12 @@ class StampCard {
 
 // Closure version: the data hides in a variable only these functions see.
 function createStampCard(): { addStamp: () => void; stamps: () => number } {
-  let stamps = 0;
+  let points = 0;
   return {
     addStamp: () => {
-      stamps = stamps + 1;
+      points = points + 1;
     },
-    stamps: () => stamps,
+    stamps: () => points,
   };
 }
 
@@ -263,14 +263,12 @@ console.log(classCard.stamps, closureCard.stamps()); // 1 1
 console.log(Object.keys(closureCard)); // [ "addStamp", "stamps" ]
 ```
 
-`Object.keys(物件)` 會列出物件上所有屬性的名字。closure 版的物件上只有兩個函式，點數本身不在物件上，外面拿不到。
+`Object.keys(物件)` 會列出物件上所有屬性的名字。closure 版的物件上只有兩個函式，存點數的 `points` 不在物件上，外面拿不到。
 
-| 比較         | `#` 私有成員                       | closure                   |
-| ------------ | ---------------------------------- | ------------------------- |
-| 資料放在哪裡 | 實例的 `#stamps`                   | 函式裡的 `let stamps`     |
-| 外面怎麼讀   | getter：`card.stamps`，不加括號    | 呼叫函式：`card.stamps()` |
-| 方法有幾份   | 類別上一份，所有實例共用（Day 08） | 每張卡各自做一組新的函式  |
-| `instanceof` | 可以判斷是不是 `StampCard`         | 不行，它只是一般的物件    |
+| 比較         | `#` 私有成員                    | closure                   |
+| ------------ | ------------------------------- | ------------------------- |
+| 資料放在哪裡 | 實例的 `#stamps`                | 函式裡的 `let points`     |
+| 外面怎麼讀   | getter：`card.stamps`，不加括號 | 呼叫函式：`card.stamps()` |
 
 ### 6. 混著用：什麼時候用哪一種
 
@@ -287,11 +285,11 @@ console.log(Object.keys(closureCard)); // [ "addStamp", "stamps" ]
 ```mermaid
 flowchart LR
   U["使用者"] -->|"打字：done 1"| C["CLI（cli.ts）<br/>prompt、console.log<br/>副作用集中在這裡"]
-  C -->|"complete(1)"| S["TodoService<br/>不碰輸入輸出"]
+  C -->|"① complete(1)"| S["TodoService<br/>不碰輸入輸出"]
   S -->|"findById、save"| R["Repository<br/>讀寫資料"]
-  C -->|"交給它一筆 todo"| F["formatTodo<br/>純函式"]
+  C -->|"② 交給它一筆 todo"| F["formatTodo<br/>純函式"]
   F -->|"回傳一行文字"| C
-  C -->|"印出那一行"| U
+  C -->|"③ 印出那一行"| U
 ```
 
 重點：
@@ -360,7 +358,7 @@ bun test cs/15
 兩種寫法：
 
 - **`class EasyCard`**：建構子收 `initialBalance` 當作一開始的餘額，存在名為 `#balance` 的私有欄位裡，測試會檢查。`balance` 是 getter，讀的時候不加括號；`topUp`、`pay` 是方法。
-- **`createEasyCard(initialBalance)`**：closure 版。在函式裡用一個 `let` 變數存餘額，回傳剛好有三個函式的物件 `{ topUp, pay, balance }`，三個函式共用那一個變數；型別是檔案裡的 `EasyCardFunctions`。物件裡沒有其他東西（測試會用 `Object.keys` 檢查只有這三個屬性），所以要知道餘額只能呼叫 `balance()`。
+- **`createEasyCard(initialBalance)`**：closure 版。在函式裡用一個 `let` 變數存錢，這個變數不要叫 `balance`，因為讀它的那個函式叫 `balance`，例如改叫 `money`。照第 5 節 `createStampCard` 的寫法，把物件完整寫出來：`{ topUp: (amount) => { … }, pay: (amount) => { … }, balance: () => money }`，三個函式共用那一個變數；物件的型別是檔案裡的 `EasyCardFunctions`。物件裡沒有其他東西（測試會用 `Object.keys` 檢查只有這三個屬性），所以要知道餘額只能呼叫 `balance()`。
 
 後半部是 CS 08 的記憶化：
 
@@ -370,7 +368,7 @@ bun test cs/15
 
 1. 把練習 1 的 `completeTodo` 故意改成「不純」的版本：直接寫 `todo.done = true`，再回傳原本的陣列。先猜哪幾個測試會失敗，再跑跑看，說出原因。
 2. 用練習 2 的 `compose` 和 `makeMultiplier`，做出「先乘 3、再加 1」的函式；再用 `pipeline` 做一次。哪一種寫法的順序和資料流過的順序一樣？
-3. 用練習 3 的 `memoize` 包住 CS 08 天真的遞迴費波那契 `fib`，第一次 `run(30)` 還是很慢。為什麼？`fib` 裡面呼叫自己的那兩次，有經過 `run` 嗎？要怎麼改，遞迴裡的呼叫才會用到記住的答案？
+3. 用練習 3 的 `memoize` 包住 CS 08 天真的遞迴費波那契 `fib`，第一次 `run(40)` 還是很慢，要等 CS 08 表格裡那 3 億多次呼叫跑完；第二次 `run(40)` 才立刻回來。為什麼第一次沒有變快？`fib` 裡面呼叫自己的那兩次，有經過 `run` 嗎？要怎麼改，遞迴裡的呼叫才會用到記住的答案？
 
 ## 面試會怎麼問
 
@@ -406,7 +404,7 @@ println!("{}", total); // 20
 
 ## 學術背景
 
-函數式的源頭比電腦還早。1930 年代，美國數學家 Alonzo Church 提出 λ 演算（lambda calculus），整套理論只有「定義函式」和「呼叫函式」；CS 00 提過，他在 1936 年用它得到和圖靈相同的結論。1958 年，John McCarthy 在美國 MIT 開始設計 Lisp，把這套想法帶進程式語言。1964 年，英國的 Peter Landin 在論文〈The Mechanical Evaluation of Expressions〉裡用 closure 這個詞，稱呼「函式加上它記住的環境」。物件導向則來自挪威：Ole-Johan Dahl 和 Kristen Nygaard 在挪威計算中心設計的 Simula 67，有了類別、子類別和繼承，被認為是第一個物件導向語言，兩人因此得到 2001 年的圖靈獎。1970 年代，Alan Kay 在 Xerox PARC 帶領團隊做出 Smalltalk，「物件導向」這個詞也是他取的，他在 2003 年得到圖靈獎。CS 05 提過，John Backus 因為 FORTRAN 得到 1977 年的圖靈獎；他在得獎演講〈Can Programming Be Liberated from the von Neumann Style?〉裡，反過來批評當時的主流語言都繼承了馮紐曼電腦「一次搬一個字」的寫法：用變數模仿記憶體的格子，一格一格地改。包括他自己做的 FORTRAN，也是這種寫法。他在演講裡提出了一種函數式的寫法，影響了後來的函數式語言研究。
+函數式的源頭比電腦還早。1930 年代，美國數學家 Alonzo Church 提出 λ 演算（lambda calculus），整套理論只有「定義函式」和「呼叫函式」；CS 00 提過，他在 1936 年用它得到和圖靈相同的結論。1958 年，John McCarthy 在美國 MIT 開始設計 Lisp，把這套想法帶進程式語言。1964 年，英國的 Peter Landin 在論文〈The Mechanical Evaluation of Expressions〉裡用 closure 這個詞，稱呼「函式加上它記住的環境」。物件導向則來自挪威：Ole-Johan Dahl 和 Kristen Nygaard 在挪威計算中心設計的 Simula 67，有了類別、子類別和繼承，被認為是第一個物件導向語言，兩人因此得到 2001 年的圖靈獎。1970 年代，Alan Kay 在 Xerox PARC 帶領團隊做出 Smalltalk，「物件導向」這個詞也是他取的，他在 2003 年得到圖靈獎。CS 05 提過的 John Backus，在 1977 年圖靈獎的得獎演講〈Can Programming Be Liberated from the von Neumann Style?〉裡，批評主流語言用變數模仿記憶體的格子、一次搬一格資料，主張改用函數式的寫法。
 
 ## 選讀
 
