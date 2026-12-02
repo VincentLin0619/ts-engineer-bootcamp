@@ -121,3 +121,22 @@
 - **clone（複製）**：把一整個 repo 連同歷史，從 GitHub 下載到自己的電腦。首次出現：[CS 06](cs/06-engineer-tools/README.md)
 - **push（推送）**：把自己電腦上新的 commit 上傳到 GitHub。首次出現：[CS 06](cs/06-engineer-tools/README.md)
 - **pull（拉取）**：把 GitHub 上新的 commit 下載到自己的電腦。首次出現：[CS 06](cs/06-engineer-tools/README.md)
+
+## 變數與基本型別
+
+- **型別檢查（type checking）**：在執行之前，檢查每個值的型別有沒有用錯。`bun check` 做的就是這件事。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **變數（variable）**：替一個值取的名字，像貼在值上的名牌，之後叫這個名字就拿得到那個值。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **宣告（declaration）**：第一次替一個值取名字，用 `const` 或 `let` 開頭。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **關鍵字（keyword）**：TypeScript 保留下來、有特別意思的字，例如 `const`、`let`，不能拿來當名字。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **指派（assign）**：用 `=` 把右邊的值交給左邊的名字。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **重新指派（reassign）**：讓同一個名字改指向新的值。只有 `let` 宣告的變數可以。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **字串（string）**：文字資料，用引號包起來，例如 `"買牛奶"`。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **型別標註（type annotation）**：在名字後面寫 `: 型別`，明講這個變數放什麼型別的值。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **型別推論（type inference）**：沒寫型別標註時，TypeScript 從值自己判斷出型別。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **註解（comment）**：`//` 後面寫給人看的說明，電腦執行時會跳過。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **console.log**：把括號裡的值印到終端機的寫法。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **樣板字串（template literal）**：用反引號包起來、可以用 `${...}` 填入值的文字。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **型別轉換（type conversion）**：把一個值換成另一種型別，例如 `Number("42")` 把文字換成數字。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **錯誤代碼（error code）**：TypeScript 錯誤訊息開頭的編號，例如 `TS2322`，可以拿去搜尋。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **camelCase**：名稱的寫法：第一個字小寫，之後每個字的開頭大寫，例如 `completedDays`。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+- **測試（test）**：自動拿幾個例子去跑你的程式、檢查答案對不對的另一支程式。全部通過會顯示 `pass`。首次出現：[Day 01](day-01-setup-variables-types/README.md)
