@@ -193,11 +193,11 @@ bun run day-01-setup-variables-types/examples/03-basic-types.ts
 3. 你會看到這則錯誤。讀法如下：
 
    ```text
-   error TS2322: Type 'string' is not assignable to type 'number'.
-         │            │                                   │
-         │            │                                   └─ 變數要的型別
-         │            └─ 你給的值的型別
-         └─ 錯誤代碼，可以拿去搜尋
+   error: TS2322: Type 'string' is not assignable to type 'number'.
+          │            │                                   │
+          │            │                                   └─ 變數要的型別
+          │            └─ 你給的值的型別
+          └─ 錯誤代碼，可以拿去搜尋
    ```
 
 4. 看完把那一行註解加回去，讓專案恢復成可通過檢查的狀態。
