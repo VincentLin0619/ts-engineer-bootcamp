@@ -4,6 +4,7 @@
 
 import { posix } from "node:path";
 import { escapeHtml, highlightLines, toLanguage } from "./highlight.ts";
+import { replaceMarkers } from "./markers.ts";
 import { isExercisePath } from "./study-api.ts";
 
 export type Heading = { id: string; text: string; level: 2 | 3 };
@@ -17,6 +18,8 @@ export type RenderedDoc = {
   headings: Heading[];
   /** Ids of every animation embedded on the page. */
   animations: string[];
+  /** Ids of every story illustration embedded on the page. */
+  stories: string[];
 };
 
 export type LinkContext = {
@@ -133,15 +136,10 @@ export function renderMarkdown(
     },
   );
 
-  // Animation markers: > ▶ 動畫演示：[text](<site>/<page>/#anim-<id>)
-  const animations: string[] = [];
-  html = html.replace(
-    /<blockquote>\s*<p>▶[\s\S]*?#anim-([a-z0-9-]+)"[\s\S]*?<\/blockquote>\n?/g,
-    (_match, id: string) => {
-      animations.push(id);
-      return `<figure class="player-slot" id="anim-${id}" data-scene="${id}"><p class="player-loading">動畫載入中。沒有出現的話，請確認瀏覽器允許 JavaScript。</p></figure>\n`;
-    },
-  );
+  // Animation and story markers, see markers.ts.
+  const markers = replaceMarkers(html);
+  html = markers.html;
+  const { animations, stories } = markers;
 
   // Code blocks (including Mermaid).
   html = html.replace(
@@ -196,5 +194,5 @@ export function renderMarkdown(
     },
   );
 
-  return { title, lead, html, headings, animations };
+  return { title, lead, html, headings, animations, stories };
 }

@@ -1,5 +1,5 @@
 // Browser entry point: theme switch, Mermaid diagrams, self-check lists,
-// course progress and the animation players.
+// course progress, the animation players and the story illustrations.
 
 import {
   attachDiagramAnimators,
@@ -14,6 +14,7 @@ import {
 import { Player } from "./player/engine.ts";
 import { sceneLoaders } from "./player/scenes/registry.generated.ts";
 import { readStore, writeStore } from "./store.ts";
+import { storyLoaders } from "./story/scenes/registry.generated.ts";
 import { findPracticeSpot } from "./study/anchor.ts";
 
 const MERMAID_URL =
@@ -364,6 +365,34 @@ async function mountPlayers(): Promise<void> {
   );
 }
 
+// --- story illustrations --------------------------------------------------
+
+async function mountStories(): Promise<void> {
+  const roots = document.querySelectorAll<HTMLElement>("[data-story]");
+  if (roots.length === 0) return;
+  // The player has its own chunk: pages without an illustration skip it.
+  const { StoryPlayer } = await import("./story/player.ts");
+  await Promise.all(
+    Array.from(roots).map(async (root) => {
+      const id = root.dataset.story ?? "";
+      const load = storyLoaders[id];
+      if (!load) {
+        root.textContent = `找不到插畫「${id}」。`;
+        return;
+      }
+      try {
+        const module = await load();
+        new StoryPlayer(root, module.default, {
+          sync: document.querySelector(`[data-story-sync="${id}"]`),
+        });
+      } catch (error) {
+        root.textContent = "插畫載入失敗，請重新整理頁面。";
+        throw error;
+      }
+    }),
+  );
+}
+
 // --- mobile navigation -----------------------------------------------------
 
 function setupNavigation(): void {
@@ -427,3 +456,4 @@ setupChecklists();
 setupStudyMode();
 void renderDiagrams();
 void mountPlayers();
+void mountStories();
