@@ -9,6 +9,15 @@
 import { animate, cubicBezier, type JSAnimation } from "animejs";
 import { formatNote } from "../player/render.ts";
 import { el, iconButton, MOTION, reducedMotion, setIcon } from "../ui.ts";
+import {
+  type Box,
+  between,
+  CLOSE_UP_ASPECT,
+  CLOSE_UP_BELOW,
+  CLOSE_UP_SCALE,
+  shot,
+  union,
+} from "./camera.ts";
 import { type Built, buildActor, floorLine, svg } from "./characters.ts";
 import {
   beatDuration,
@@ -27,6 +36,8 @@ const ENTER = cubicBezier(0.2, 0.7, 0.2, 1);
 const MOVE = cubicBezier(0.65, 0, 0.35, 1);
 /** How much a `pulse` change grows the actor at its peak. */
 const PULSE = 0.1;
+/** How long the close-up camera takes to reach a new shot, in ms. */
+const CAMERA_MS = 700;
 /** Shown before the first beat, when the illustration has not started. */
 const IDLE_TEXT = "捲到這裡會自動播放，也可以點數字跳到那一步。";
 
@@ -58,6 +69,15 @@ export class StoryPlayer {
   /** Bumped on every cancel, so a stale callback does nothing. */
   #token = 0;
   #measuredWidth = -1;
+  readonly #stage = svg("svg", { class: "story-svg" }) as SVGSVGElement;
+  readonly #stageBox = el("div", "story-stage");
+  /** Narrow screen: show a readable window of the stage (camera.ts). */
+  #closeUp = false;
+  /** What each beat's close-up keeps in view; measured on first use. */
+  #focus: (Box | undefined)[] | undefined;
+  /** The part of the stage on screen now (the SVG viewBox). */
+  #view: Box = { x: 0, y: 0, w: 0, h: 0 };
+  #camera: JSAnimation | undefined;
 
   constructor(
     root: HTMLElement,
@@ -105,12 +125,10 @@ export class StoryPlayer {
     title.textContent = scene.title;
     const desc = svg("desc", { id: descId });
     desc.textContent = scene.alt;
-    const stage = svg("svg", {
-      class: "story-svg",
-      viewBox: `0 0 ${width} ${height}`,
-      role: "img",
-      "aria-labelledby": `${titleId} ${descId}`,
-    });
+    const stage = this.#stage;
+    stage.setAttribute("role", "img");
+    stage.setAttribute("aria-labelledby", `${titleId} ${descId}`);
+    this.#setView({ x: 0, y: 0, w: width, h: height });
     stage.append(title, desc);
     const floor = scene.floor === undefined ? height - 30 : scene.floor;
     if (floor !== null) stage.append(floorLine(width, floor));
@@ -120,7 +138,7 @@ export class StoryPlayer {
       this.#layer.append(built.root);
     }
     stage.append(this.#layer);
-    const stageBox = el("div", "story-stage");
+    const stageBox = this.#stageBox;
     stageBox.append(stage);
 
     const list = el("ol", "story-beats");
@@ -250,6 +268,7 @@ export class StoryPlayer {
     }
     this.#setCaption(beat.caption);
     this.#markBeats();
+    this.#aim(index, animated);
   }
 
   /** Animates one change of the current beat. */
@@ -416,6 +435,7 @@ export class StoryPlayer {
         this.#index = -1;
         this.#applyFrame(this.#frames[0]);
         this.#markBeats();
+        this.#aim(-1, false);
         const fadeIn = animate(this.#layer, {
           opacity: [0, 1],
           duration: MOTION.base,
@@ -449,6 +469,108 @@ export class StoryPlayer {
     observer.observe(this.#root);
   }
 
+  // --- close-up camera -----------------------------------------------------
+
+  /** Turns the close-up camera on or off for the card's current width. */
+  #frame(): void {
+    const width = this.#scene.width ?? STAGE.width;
+    const shown = this.#stageBox.clientWidth;
+    this.#closeUp = shown > 0 && shown / width < CLOSE_UP_BELOW;
+    this.#stageBox.classList.toggle("is-close", this.#closeUp);
+    this.#camera?.cancel();
+    this.#camera = undefined;
+    this.#setView(this.#shotFor(this.#index));
+  }
+
+  /** Moves the camera to the shot for beat `index` (-1: the start). */
+  #aim(index: number, animated: boolean): void {
+    const target = this.#shotFor(index);
+    this.#camera?.cancel();
+    this.#camera = undefined;
+    if (!animated || !this.#closeUp || reducedMotion()) {
+      this.#setView(target);
+      return;
+    }
+    const from = { ...this.#view };
+    const proxy = { p: 0 };
+    this.#camera = animate(proxy, {
+      p: 1,
+      duration: CAMERA_MS,
+      ease: MOVE,
+      onUpdate: () => this.#setView(between(from, target, proxy.p)),
+      onComplete: () => this.#setView(target),
+    });
+  }
+
+  /** The part of the stage to show for beat `index`. */
+  #shotFor(index: number): Box {
+    const stage = {
+      width: this.#scene.width ?? STAGE.width,
+      height: this.#scene.height ?? STAGE.height,
+    };
+    if (!this.#closeUp) return { x: 0, y: 0, w: stage.width, h: stage.height };
+    // The start is a wide shot; a beat without a focus keeps the last one.
+    const focus = this.#focusBoxes();
+    let box: Box | undefined;
+    for (let at = index; at >= 0 && !box; at -= 1) box = focus[at];
+    const minWidth = this.#stageBox.clientWidth / CLOSE_UP_SCALE;
+    return shot(box, stage, minWidth, CLOSE_UP_ASPECT);
+  }
+
+  /**
+   * Where each beat's focus actors end up (and start, if they travel), in
+   * stage units. Each actor's own outline is measured once; reading it
+   * changes nothing on screen.
+   */
+  #focusBoxes(): (Box | undefined)[] {
+    if (this.#focus) return this.#focus;
+    const outlines = new Map<string, Box>();
+    for (const [id, built] of this.#actors) {
+      const box = built.root.getBBox();
+      if (box.width > 0 || box.height > 0) {
+        outlines.set(id, { x: box.x, y: box.y, w: box.width, h: box.height });
+      }
+    }
+    // Not drawn yet: show the whole stage and measure again next time.
+    if (outlines.size === 0) return [];
+    this.#focus = this.#scene.beats.map((beat, index) => {
+      const before = this.#frames[index];
+      const after = this.#frames[index + 1];
+      if (!before || !after) return undefined;
+      const picked = beat.focus !== undefined;
+      const ids = beat.focus ?? beat.changes.map((change) => change.actor);
+      let box: Box | undefined;
+      for (const id of new Set(ids)) {
+        const outline = outlines.get(id);
+        const end = after.get(id);
+        if (!outline || !end) continue;
+        const start = before.get(id);
+        const travels = start && (start.x !== end.x || start.y !== end.y);
+        for (const state of travels ? [end, start] : [end]) {
+          // An actor leaving the picture is not worth following.
+          if (!state || (!picked && state.opacity < 0.05)) continue;
+          box = union(box, {
+            x: state.x + outline.x * state.scale,
+            y: state.y + outline.y * state.scale,
+            w: outline.w * state.scale,
+            h: outline.h * state.scale,
+          });
+        }
+      }
+      return box;
+    });
+    return this.#focus;
+  }
+
+  #setView(box: Box): void {
+    this.#view = box;
+    const round = (value: number): number => Math.round(value * 100) / 100;
+    this.#stage.setAttribute(
+      "viewBox",
+      `${round(box.x)} ${round(box.y)} ${round(box.w)} ${round(box.h)}`,
+    );
+  }
+
   // --- fixed height --------------------------------------------------------
 
   /**
@@ -477,6 +599,7 @@ export class StoryPlayer {
       const width = Math.round(entries[0]?.contentRect.width ?? 0);
       if (width === this.#measuredWidth) return;
       this.#measuredWidth = width;
+      this.#frame();
       this.#reserve();
     }).observe(this.#root);
     // A web font that arrives late can change where a caption wraps.

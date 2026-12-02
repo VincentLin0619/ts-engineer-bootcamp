@@ -105,6 +105,7 @@ const scene: StoryScene = {
     {
       caption:
         "打 `bun run`：先拿掉型別標註、變成 JavaScript，再交給引擎執行。",
+      focus: ["term", "engine"],
       changes: [
         {
           actor: "term",
@@ -124,6 +125,7 @@ const scene: StoryScene = {
     {
       caption:
         "程式照樣跑完，還印出不合理的 `three1`：`bun run` 不會檢查型別。",
+      focus: ["term", "engine"],
       changes: [
         { actor: "js", opacity: 0, scale: 0.6 },
         { actor: "term", text: { l2: "three1" }, at: "with" },
@@ -134,6 +136,7 @@ const scene: StoryScene = {
     {
       caption:
         "改打 `bun check`：TypeScript 讀這個檔案、比對型別，不執行程式。",
+      focus: ["term", "skipped"],
       changes: [
         { actor: "huh", opacity: 0, scale: 0.6 },
         { actor: "js", x: 178, y: 74, scale: 1, dur: 10, at: "with" },
@@ -152,6 +155,7 @@ const scene: StoryScene = {
     {
       caption:
         "它列出錯在哪裡：`TS2322` 是錯誤代碼，`:13:1` 是第 13 行第 1 個字。",
+      focus: ["term"],
       changes: [
         { actor: "lens", opacity: 0 },
         {

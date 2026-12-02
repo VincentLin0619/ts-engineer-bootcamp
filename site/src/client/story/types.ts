@@ -125,6 +125,11 @@ export type Beat = {
   /** One sentence in Traditional Chinese. Code in backticks. */
   caption: string;
   changes: Change[];
+  /**
+   * Actors the close-up camera keeps in view on a narrow screen. Default:
+   * every actor this beat changes (see story/camera.ts).
+   */
+  focus?: string[];
 };
 
 export type StoryScene = {

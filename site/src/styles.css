@@ -3572,6 +3572,17 @@ pre.mermaid g.node.shapeStore > path {
   height: auto;
 }
 
+/* A narrow card would shrink the drawing until its words are unreadable.
+   Instead the stage gets a taller shape and a camera shows part of it at a
+   readable size, moving to what changes in each beat (story/camera.ts). */
+.story-stage.is-close {
+  aspect-ratio: 6 / 5;
+}
+
+.story-stage.is-close .story-svg {
+  height: 100%;
+}
+
 .story-side {
   display: flex;
   flex-direction: column;

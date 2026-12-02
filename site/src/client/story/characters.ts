@@ -230,7 +230,7 @@ function draw(spec: ActorSpec, g: SVGGElement): void {
             height: 18,
             rx: 9,
           }),
-          slot("badge", r - 43, t + 20.5, 11.5, "mono", "middle"),
+          slot("badge", r - 43, t + 20.5, 12.5, "mono", "middle"),
         ),
         ...range(rows).map((row) =>
           slot(`l${row + 1}`, l + 12, t + 52 + row * 22, 13, "mono"),

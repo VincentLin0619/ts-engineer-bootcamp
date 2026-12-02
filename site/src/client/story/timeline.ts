@@ -240,6 +240,10 @@ export function validateStory(scene: StoryScene): string[] {
       );
     }
     if (beat.changes.length === 0) problems.push(`${where}畫面上沒有任何變化`);
+    for (const id of beat.focus ?? []) {
+      if (!specs.has(id))
+        problems.push(`${where}的 focus 用到不存在的角色「${id}」`);
+    }
     for (const change of beat.changes) {
       const spec = specs.get(change.actor);
       if (!spec) {
