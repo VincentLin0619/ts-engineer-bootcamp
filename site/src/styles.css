@@ -1621,6 +1621,8 @@ svg {
 /* The whole line is the label: tapping the text ticks the box. */
 .task-list-item > label {
   display: block;
+  /* One line still makes a target at least 32px tall. */
+  padding-block: 0.15rem;
   cursor: pointer;
 }
 
@@ -2818,7 +2820,7 @@ pre.mermaid g.node.shapeStore > path {
   top: 0.1rem;
   left: 0.35rem;
   line-height: 1;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--faint);
 }
 
