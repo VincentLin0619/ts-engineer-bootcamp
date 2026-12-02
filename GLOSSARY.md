@@ -140,3 +140,21 @@
 - **錯誤代碼（error code）**：TypeScript 錯誤訊息開頭的編號，例如 `TS2322`，可以拿去搜尋。首次出現：[Day 01](day-01-setup-variables-types/README.md)
 - **camelCase**：名稱的寫法：第一個字小寫，之後每個字的開頭大寫，例如 `completedDays`。首次出現：[Day 01](day-01-setup-variables-types/README.md)
 - **測試（test）**：自動拿幾個例子去跑你的程式、檢查答案對不對的另一支程式。全部通過會顯示 `pass`。首次出現：[Day 01](day-01-setup-variables-types/README.md)
+
+## 型別系統
+
+- **物件（object）**：把相關的值組成一個值，像一張填好的表。首次出現：[Day 02](day-02-type-system/README.md)
+- **屬性（property）**：物件裡的一個欄位，由名稱和值組成，用點號讀取，例如 `book.title`。首次出現：[Day 02](day-02-type-system/README.md)
+- **物件型別（object type）**：規定一個物件要有哪些屬性、各是什麼型別，像一張空白表格。首次出現：[Day 02](day-02-type-system/README.md)
+- **型別別名（type alias）**：用 `type` 替一個型別取的名字，例如 `type Todo = { ... }`。首次出現：[Day 02](day-02-type-system/README.md)
+- **PascalCase**：每個字的開頭都大寫的寫法，例如 `Todo`、`Priority`，用在型別的名稱。首次出現：[Day 02](day-02-type-system/README.md)
+- **介面（interface）**：描述物件有哪些屬性的另一種寫法，這門課到 Day 09 才會用到。首次出現：[Day 02](day-02-type-system/README.md)
+- **聯集型別（union type）**：用 `|` 接起來的型別，意思是「其中任何一種都可以」，例如 `string | number`。首次出現：[Day 02](day-02-type-system/README.md)
+- **字面值型別（literal type）**：只允許某一個值的型別，例如 `"high"`。幾個接起來就像選擇題的選項。首次出現：[Day 02](day-02-type-system/README.md)
+- **undefined**：表示「沒有值」的值，例如沒填的選用屬性、陣列裡空的位置。首次出現：[Day 02](day-02-type-system/README.md)
+- **null**：寫程式的人刻意放的「空」，像在欄位上寫「無」。首次出現：[Day 02](day-02-type-system/README.md)
+- **選用屬性（optional property）**：名稱後面加 `?`、建立物件時可以不填的屬性，像表格上的選填欄位。首次出現：[Day 02](day-02-type-system/README.md)
+- **型別縮小（narrowing）**：用 `if` 檢查之後，TypeScript 把值可能的型別變少，例如從 `string | undefined` 變成 `string`。首次出現：[Day 02](day-02-type-system/README.md)
+- **陣列（array）**：排成一列的多個值，像一排有編號的置物櫃，型別寫成 `string[]`。首次出現：[Day 02](day-02-type-system/README.md)
+- **索引（index）**：陣列裡每一格的編號，從 0 開始。首次出現：[Day 02](day-02-type-system/README.md)
+- **元素（element）**：陣列裡放在某一格的值。首次出現：[Day 02](day-02-type-system/README.md)
