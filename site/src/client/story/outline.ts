@@ -84,11 +84,34 @@ export function outline(spec: ActorSpec, state?: ActorState): Box {
     case "arrow": {
       const x = Math.min(0, spec.dx);
       const y = Math.min(0, spec.dy);
-      return {
+      const line = {
         x: x - 6,
         y: y - 6,
         w: Math.abs(spec.dx) + 12,
         h: Math.abs(spec.dy) + 12,
+      };
+      const text = spec.kind === "arrow" ? textOf(state, "t") : "";
+      if (spec.kind !== "arrow" || text === "") return line;
+      // The label, placed by the same rule as characters.ts draws it.
+      const level = Math.abs(spec.dx) >= Math.abs(spec.dy);
+      const side = spec.side ?? (level ? "above" : "left");
+      const width = textWidth(text, 13, false);
+      const cx =
+        spec.dx / 2 + (side === "left" ? -12 : side === "right" ? 12 : 0);
+      const cy =
+        spec.dy / 2 +
+        (side === "above" ? -12 : side === "below" ? 12 : 0) +
+        4.5;
+      const left =
+        side === "left" ? cx - width : side === "right" ? cx : cx - width / 2;
+      const label = { x: left, y: cy - 11, w: width, h: 15 };
+      const minX = Math.min(line.x, label.x);
+      const minY = Math.min(line.y, label.y);
+      return {
+        x: minX,
+        y: minY,
+        w: Math.max(line.x + line.w, label.x + label.w) - minX,
+        h: Math.max(line.y + line.h, label.y + label.h) - minY,
       };
     }
     case "box":
