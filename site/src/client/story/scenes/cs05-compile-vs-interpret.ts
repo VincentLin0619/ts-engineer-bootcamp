@@ -1,0 +1,238 @@
+// CS 05, 「翻譯的兩種方式：編譯與直譯」: the same source code down two
+// roads. On the left the compiler translates the whole file first and
+// leaves a machine-code file the CPU runs directly every time; on the right
+// the interpreter reads one sentence, translates it and has it done, again
+// on every run. Words follow the diagram under the illustration.
+
+import type { StoryScene } from "../types.ts";
+
+// Centre y of the three sentences drawn in the source file.
+const LINE = [58, 72, 86] as const;
+
+const scene: StoryScene = {
+  id: "cs05-compile-vs-interpret",
+  title: "編譯與直譯",
+  alt: "上面是你寫的原始碼。左邊的路是編譯：編譯器先把整份翻好，產生一個機器碼檔案，之後每次執行都由 CPU 直接執行，跑得快。右邊的路是直譯：直譯器讀一句、翻一句、做一句，每次執行都重新翻，開始得快，跑得比較慢。",
+  height: 360,
+  floor: null,
+  actors: [
+    {
+      id: "src",
+      kind: "file",
+      x: 240,
+      y: 54,
+      w: 150,
+      rows: 2,
+      text: { name: "原始碼" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "src-lines",
+      kind: "lines",
+      x: 232,
+      y: 72,
+      w: 100,
+      widths: [0.9, 0.6, 0.8],
+      opacity: 0,
+    },
+    // The whole file, picked up by the compiler at once.
+    { id: "all", kind: "bar", x: 232, y: 72, w: 112, h: 42, opacity: 0 },
+    // One sentence, picked up by the interpreter.
+    { id: "one", kind: "bar", x: 232, y: LINE[0], w: 112, h: 12, opacity: 0 },
+    // Left road: compile.
+    {
+      id: "to-comp",
+      kind: "arrow",
+      x: 178,
+      y: 104,
+      dx: -40,
+      dy: 30,
+      opacity: 0,
+    },
+    {
+      id: "comp-how",
+      kind: "label",
+      x: 154,
+      y: 110,
+      size: 13,
+      anchor: "end",
+      text: { t: "編譯：先整份翻好" },
+      opacity: 0,
+    },
+    {
+      id: "comp",
+      kind: "box",
+      icon: "gear",
+      x: 112,
+      y: 160,
+      w: 132,
+      text: { t: "編譯器" },
+      opacity: 0,
+    },
+    {
+      id: "bin",
+      kind: "file",
+      x: 112,
+      y: 214,
+      w: 120,
+      rows: 0,
+      tint: "iris",
+      text: { name: "機器碼" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "to-cpu1",
+      kind: "arrow",
+      x: 112,
+      y: 242,
+      dx: 0,
+      dy: 30,
+      text: { t: "之後每次執行" },
+      opacity: 0,
+    },
+    {
+      id: "cpu1",
+      kind: "box",
+      icon: "cube",
+      x: 112,
+      y: 300,
+      w: 150,
+      text: { t: "CPU 直接執行" },
+      opacity: 0,
+    },
+    {
+      id: "fast",
+      kind: "label",
+      x: 112,
+      y: 344,
+      size: 13,
+      text: { t: "跑得快" },
+      opacity: 0,
+    },
+    // Right road: interpret.
+    {
+      id: "to-interp",
+      kind: "arrow",
+      x: 302,
+      y: 104,
+      dx: 40,
+      dy: 30,
+      opacity: 0,
+    },
+    {
+      id: "interp-how",
+      kind: "label",
+      x: 326,
+      y: 110,
+      size: 13,
+      anchor: "start",
+      text: { t: "直譯：讀一句翻一句" },
+      opacity: 0,
+    },
+    {
+      id: "interp",
+      kind: "box",
+      icon: "gear",
+      x: 368,
+      y: 160,
+      w: 132,
+      text: { t: "直譯器" },
+      opacity: 0,
+    },
+    {
+      id: "to-cpu2",
+      kind: "arrow",
+      x: 368,
+      y: 188,
+      dx: 0,
+      dy: 84,
+      text: { t: "每次執行都重新翻" },
+      opacity: 0,
+    },
+    {
+      id: "cpu2",
+      kind: "box",
+      icon: "cube",
+      x: 368,
+      y: 300,
+      w: 120,
+      text: { t: "CPU 執行" },
+      opacity: 0,
+    },
+    {
+      id: "slow",
+      kind: "label",
+      x: 368,
+      y: 344,
+      size: 13,
+      text: { t: "開始得快，跑得比較慢" },
+      opacity: 0,
+    },
+  ],
+  beats: [
+    {
+      caption: "你寫的原始碼要翻譯成機器碼，CPU 才能執行。",
+      changes: [
+        { actor: "src", opacity: 1, scale: 1 },
+        { actor: "src-lines", opacity: 1 },
+      ],
+    },
+    {
+      caption: "編譯：編譯器先把整份翻好，產生一個機器碼檔案。",
+      changes: [
+        { actor: "all", opacity: 1 },
+        { actor: "to-comp", opacity: 1, tone: "active" },
+        { actor: "comp-how", opacity: 1, at: "with" },
+        { actor: "comp", opacity: 1 },
+        { actor: "comp", tone: "active", pulse: true },
+        { actor: "bin", opacity: 1, scale: 1 },
+        { actor: "to-comp", tone: "none", at: "with" },
+      ],
+    },
+    {
+      caption: "之後每次執行，CPU 直接執行機器碼檔案，跑得快。",
+      changes: [
+        { actor: "all", opacity: 0 },
+        { actor: "comp", tone: "none", at: "with" },
+        { actor: "to-cpu1", opacity: 1, tone: "active" },
+        { actor: "cpu1", opacity: 1 },
+        { actor: "cpu1", tone: "active", pulse: true },
+        { actor: "fast", opacity: 1, at: "with" },
+        { actor: "to-cpu1", tone: "none", at: "with" },
+      ],
+    },
+    {
+      caption: "直譯：直譯器讀一句、翻一句，CPU 就做一句，邊讀邊做。",
+      focus: ["src", "interp"],
+      changes: [
+        { actor: "cpu1", tone: "none" },
+        { actor: "to-interp", opacity: 1, tone: "active", at: "with" },
+        { actor: "interp-how", opacity: 1, at: "with" },
+        { actor: "interp", opacity: 1 },
+        { actor: "one", opacity: 1 },
+        { actor: "interp", tone: "active", pulse: true, at: "with" },
+        { actor: "one", y: LINE[1], dur: 420, at: 1500 },
+        { actor: "interp", pulse: true, at: "with" },
+        { actor: "one", y: LINE[2], dur: 420, at: 2200 },
+        { actor: "interp", pulse: true, at: "with" },
+        { actor: "to-interp", tone: "none", at: "with" },
+      ],
+    },
+    {
+      caption: "每次執行都重新翻：開始得快，跑得比較慢。",
+      focus: ["interp", "cpu2"],
+      changes: [
+        { actor: "one", y: LINE[0], dur: 420 },
+        { actor: "to-cpu2", opacity: 1, tone: "active", at: "with" },
+        { actor: "cpu2", opacity: 1 },
+        { actor: "cpu2", tone: "active", pulse: true },
+        { actor: "slow", opacity: 1, at: "with" },
+        { actor: "to-cpu2", tone: "none", at: "with" },
+      ],
+    },
+  ],
+};
+
+export default scene;

@@ -1,0 +1,280 @@
+// Day 08, 「為什麼需要類別」: the ways to change a title. Week 1 (top): any
+// code can call renameTodo(), which checks the rule, but the TodoData
+// object's title is public, so `todo.title = ""` skips the check. Today
+// (bottom): the class keeps #title inside, and the only way in is
+// todo.rename(), which checks first. The tinted area is the class.
+
+import type { StoryScene } from "../types.ts";
+
+// Centre x of the checking function and the data in both halves.
+const INSIDE = 368;
+// The lower half sits this far below the upper half.
+const TODAY = 180;
+
+const scene: StoryScene = {
+  id: "day08-encapsulation",
+  title: "改標題有幾條路",
+  alt: '上半是第 1 週：程式的任何地方呼叫 renameTodo()，先經過 validateTitle() 檢查規則，再改 TodoData 物件；但 title 是公開的，todo.title = "" 可以直接繞過檢查。下半是今天：類別 Todo 把 #title 鎖在裡面，外面只能呼叫 todo.rename()，一定經過 validateTitle()，只剩一條路。',
+  height: 360,
+  floor: null,
+  actors: [
+    // Week 1: data and functions apart.
+    {
+      id: "week1-title",
+      kind: "label",
+      x: 16,
+      y: 18,
+      size: 14,
+      anchor: "start",
+      text: { t: "第 1 週：資料與函式分開" },
+      opacity: 0,
+    },
+    {
+      id: "anywhere-1",
+      kind: "box",
+      icon: "file",
+      x: 92,
+      y: 56,
+      w: 168,
+      text: { t: "程式的任何地方" },
+      opacity: 0,
+    },
+    {
+      id: "call-1",
+      kind: "arrow",
+      x: 180,
+      y: 56,
+      dx: 94,
+      dy: 0,
+      text: { t: "renameTodo()" },
+      opacity: 0,
+    },
+    {
+      id: "check-1",
+      kind: "box",
+      icon: "fn",
+      x: INSIDE,
+      y: 56,
+      w: 180,
+      text: { t: "validateTitle()" },
+      opacity: 0,
+    },
+    {
+      id: "write-1",
+      kind: "arrow",
+      x: INSIDE,
+      y: 82,
+      dx: 0,
+      dy: 24,
+      opacity: 0,
+    },
+    {
+      id: "data-1",
+      kind: "box",
+      icon: "cube",
+      x: INSIDE,
+      y: 132,
+      w: 180,
+      text: { t: "TodoData 物件" },
+      opacity: 0,
+    },
+    {
+      id: "data-1-note",
+      kind: "label",
+      x: INSIDE,
+      y: 174,
+      size: 13,
+      text: { t: "title 是公開的" },
+      opacity: 0,
+    },
+    {
+      id: "bypass",
+      kind: "arrow",
+      x: 120,
+      y: 84,
+      dx: 154,
+      dy: 44,
+      tint: "love",
+      opacity: 0,
+    },
+    {
+      id: "bypass-label",
+      kind: "label",
+      x: 236,
+      y: 100,
+      size: 13,
+      text: { t: "繞過檢查" },
+      opacity: 0,
+    },
+    {
+      id: "bypass-code",
+      kind: "label",
+      x: 180,
+      y: 132,
+      size: 13,
+      mono: true,
+      text: { t: 'todo.title = ""' },
+      opacity: 0,
+    },
+    // Today: the class keeps the data inside.
+    {
+      id: "week2-title",
+      kind: "label",
+      x: 16,
+      y: 18 + TODAY,
+      size: 14,
+      anchor: "start",
+      text: { t: "今天：類別把資料鎖在裡面" },
+      opacity: 0,
+    },
+    {
+      id: "class-area",
+      kind: "bar",
+      x: INSIDE,
+      y: 270,
+      w: 204,
+      h: 160,
+      opacity: 0,
+    },
+    {
+      id: "class-label",
+      kind: "label",
+      x: 276,
+      y: 204,
+      size: 13,
+      anchor: "start",
+      mono: true,
+      text: { t: "class Todo" },
+      opacity: 0,
+    },
+    {
+      id: "anywhere-2",
+      kind: "box",
+      icon: "file",
+      x: 92,
+      y: 56 + TODAY,
+      w: 168,
+      text: { t: "程式的任何地方" },
+      opacity: 0,
+    },
+    {
+      id: "call-2",
+      kind: "arrow",
+      x: 180,
+      y: 56 + TODAY,
+      dx: 94,
+      dy: 0,
+      text: { t: "todo.rename()" },
+      opacity: 0,
+    },
+    {
+      id: "check-2",
+      kind: "box",
+      icon: "fn",
+      x: INSIDE,
+      y: 56 + TODAY,
+      w: 180,
+      text: { t: "validateTitle()" },
+      opacity: 0,
+    },
+    {
+      id: "write-2",
+      kind: "arrow",
+      x: INSIDE,
+      y: 82 + TODAY,
+      dx: 0,
+      dy: 24,
+      opacity: 0,
+    },
+    {
+      id: "data-2",
+      kind: "box",
+      icon: "cube",
+      x: INSIDE,
+      y: 132 + TODAY,
+      w: 180,
+      text: { t: "#title" },
+      opacity: 0,
+    },
+    {
+      id: "data-2-note",
+      kind: "label",
+      x: 258,
+      y: 137 + TODAY,
+      size: 13,
+      anchor: "end",
+      text: { t: "只有類別內部碰得到" },
+      opacity: 0,
+    },
+  ],
+  beats: [
+    {
+      caption: "第 1 週：程式的任何地方都能呼叫 `renameTodo()` 來改標題。",
+      focus: ["call-1", "check-1"],
+      changes: [
+        { actor: "week1-title", opacity: 1 },
+        { actor: "anywhere-1", opacity: 1, at: "with" },
+        { actor: "call-1", opacity: 1, tone: "active" },
+        { actor: "check-1", opacity: 1, tone: "active" },
+      ],
+    },
+    {
+      caption: "它先用 `validateTitle()` 檢查規則，再改 `TodoData` 物件。",
+      changes: [
+        { actor: "call-1", tone: "none" },
+        { actor: "check-1", tone: "none", at: "with" },
+        { actor: "write-1", opacity: 1, at: "with" },
+        { actor: "data-1", opacity: 1 },
+        { actor: "data-1-note", opacity: 1, at: "with" },
+      ],
+    },
+    {
+      caption: '但 `title` 是公開的：任何一行寫 `todo.title = ""` 就繞過檢查。',
+      focus: ["bypass", "bypass-code"],
+      changes: [
+        { actor: "bypass", opacity: 1, tone: "error" },
+        { actor: "bypass-label", opacity: 1, at: "with" },
+        { actor: "bypass-code", opacity: 1, at: "with" },
+        { actor: "data-1", tone: "error" },
+      ],
+    },
+    {
+      caption: "今天：類別把資料和守護資料的函式放在同一個地方。",
+      focus: ["class-area"],
+      changes: [
+        { actor: "week2-title", opacity: 1 },
+        { actor: "class-area", opacity: 1, at: "with" },
+        { actor: "class-label", opacity: 1, at: "with" },
+      ],
+    },
+    {
+      caption:
+        "外面只能呼叫 `todo.rename()`，它一樣先用 `validateTitle()` 檢查。",
+      focus: ["call-2", "check-2"],
+      changes: [
+        { actor: "anywhere-2", opacity: 1 },
+        { actor: "call-2", opacity: 1, tone: "active" },
+        { actor: "check-2", opacity: 1, tone: "active" },
+      ],
+    },
+    {
+      caption: "檢查通過才改 `#title`：它只有類別內部碰得到。",
+      changes: [
+        { actor: "call-2", tone: "none" },
+        { actor: "check-2", tone: "none", at: "with" },
+        { actor: "write-2", opacity: 1, at: "with" },
+        { actor: "data-2", opacity: 1, tone: "ok" },
+        { actor: "data-2-note", opacity: 1, at: "with" },
+      ],
+    },
+    {
+      caption: "第 1 週有兩條路，其中一條不經過檢查；類別只留下一條路。",
+      changes: [
+        { actor: "bypass", pulse: true },
+        { actor: "call-2", tone: "ok", pulse: true },
+      ],
+    },
+  ],
+};
+
+export default scene;

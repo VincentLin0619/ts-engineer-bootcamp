@@ -38,6 +38,8 @@ Day 01 學了兩個指令：`bun run` 執行程式，`bun check` 檢查型別。
 
 三站都過了，程式才算「讀懂」。接下來有兩條路：**編譯器**把樹翻譯成另一種程式（機器碼，或者像 TypeScript 變成 JavaScript）；**直譯器**直接照著樹做，算出結果。
 
+> ▶ 插畫：[原始碼一站一站往下走：斷詞、分析結構、型別檢查，最後編譯或直譯](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/13-how-compilers-work/#story-cs13-pipeline)
+
 ```mermaid
 flowchart TD
   A["原始碼<br/>一段文字"] -->|"tokenizer：斷詞"| B["一串 token"]
@@ -76,6 +78,8 @@ tokenizer 遇到規則裡沒有的字元，就會報錯。Day 01 提醒過：開
 
 parser 照著語言的規則，把一串 token 組成這樣的樹，叫做**抽象語法樹（abstract syntax tree，AST）**，簡稱語法樹。`1 + 2 * 3` 的語法樹：
 
+> ▶ 插畫：[parser 一步步組出 `1 + 2 * 3` 的語法樹，再由下往上算出 7](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/13-how-compilers-work/#story-cs13-syntax-tree)
+
 ```mermaid
 flowchart TD
   P["+"] -->|"左邊"| A["1"]
@@ -88,6 +92,8 @@ flowchart TD
 - 「先乘除後加減」就藏在樹的形狀裡：乘法長在下面，所以先算。
 
 加上括號，`(1 + 2) * 3` 的樹變成：
+
+> ▶ 插畫：[加上括號，`(1 + 2) * 3` 的加法長到下面，算出 9，括號不留在樹上](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/13-how-compilers-work/#story-cs13-syntax-tree-parens)
 
 ```mermaid
 flowchart TD
@@ -174,6 +180,8 @@ console.log(title, estimatedMinutes, done);
 原本的 `const title: string = "買牛奶";` 少了 `: string`，註解也不見了。真正交給引擎執行的就是這段 JavaScript。所以 Day 01 的 `04-type-errors.ts` 明明有型別錯誤，`bun run` 還是照跑，印出 `three1`：型別錯了，Bun 根本不知道，因為它沒檢查。
 
 語法錯誤就不一樣了。Bun 得先讀懂程式，才知道哪些部分是型別、要拿掉，所以連 `bun run` 也會停下來。拿第 3 節少了右括號的 `try.ts` 執行 `bun run`，會看到 `error: Expected ")" but found ";"`，同樣指著第 1 行第 25 欄。這則訊息來自 Bun 自己的 parser，所以沒有 `TS` 開頭的代碼。
+
+> ▶ 插畫：[`bun check` 和 `bun run` 遇到語法錯誤、型別錯誤時各走哪條路](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/13-how-compilers-work/#story-cs13-check-vs-run)
 
 ```mermaid
 flowchart TD

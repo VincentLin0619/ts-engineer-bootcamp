@@ -87,6 +87,8 @@ async function makeCoffee(): Promise<string> {
 
 下圖是呼叫 `makeCoffee()` 再 `await` 它的時候，主程式、函式與 runtime 依序做的事。runtime 是執行程式的環境，在這門課就是 Bun：
 
+> ▶ 插畫：[呼叫 makeCoffee() 立刻拿到 Promise，等 runtime 計時完才取出「熱拿鐵」](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-11/#story-day11-await-coffee)
+
 ```mermaid
 sequenceDiagram
   participant M as 主程式
@@ -111,6 +113,8 @@ sequenceDiagram
 ### 4. event loop：一次只做一件事
 
 JavaScript 只有一個 call stack（Day 03），同一時間只能執行一件工作。等待結束的工作會先進入佇列（queue）排隊。下圖說明它們怎麼回到 call stack：
+
+> ▶ 插畫：[等待交給 runtime，做完排進佇列，call stack 空了再由 event loop 取出](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-11/#story-day11-event-loop-cycle)
 
 ```mermaid
 flowchart LR

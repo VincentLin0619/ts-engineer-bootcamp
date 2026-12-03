@@ -62,6 +62,8 @@ flowchart LR
 
 用 `let` 宣告的變數可以**重新指派（reassign）**：把名牌撕下來，貼到另一個值上。下圖是 `completedDays` 從 0 改成 1：
 
+> ▶ 插畫：[名牌 `completedDays` 從值 0 撕下來，貼到值 1 上](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#story-day01-let-reassign)
+
 ```mermaid
 flowchart LR
   subgraph s1["let completedDays = 0"]
@@ -74,6 +76,8 @@ flowchart LR
 ```
 
 用 `const` 宣告的變數不能重新指派，名牌一貼上就撕不下來：
+
+> ▶ 插畫：[`courseName` 鎖定在一個值上，想改指向別的值會被 `bun check` 擋下](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#story-day01-const-lock)
 
 ```mermaid
 flowchart LR
@@ -116,6 +120,8 @@ let completedDays = 0; // TypeScript infers: number
 ### 4. 型別檢查怎麼保護你
 
 當你把一個值指派給變數，TypeScript 會比對「值的型別」和「變數的型別」：
+
+> ▶ 插畫：[`bun check` 比對 `"three"` 和 `completedDays` 的型別，不符合就回報 `TS2322`](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#story-day01-type-check)
 
 ```mermaid
 flowchart TD

@@ -62,6 +62,8 @@ class VipMember extends Member {
 
 假設想讓 Service 能存取資料，有兩種做法：繼承 Repository，或是用組合（composition），也就是把 Repository 放在自己的私有欄位裡。下圖並排比較兩者：
 
+> ▶ 插畫：[組合只露出 `add()`；繼承連 `create()`、`save()`、`delete()` 都公開](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-10/#story-day10-composition-vs-inheritance)
+
 ```mermaid
 flowchart TB
   %% icon: r contract
@@ -105,6 +107,8 @@ export class TodoNotFoundError extends Error {
 ### 4. 分層架構與相依方向
 
 分層架構（layered architecture）把程式依「負責的事情」切成幾層，每一層只和緊鄰的下一層說話。下圖是今天完成的主線，箭頭代表「誰需要知道誰」：
+
+> ▶ 插畫：[CLI、Service、Repository 一層一層長出來，`implements` 往上指](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-10/#story-day10-layer-dependencies)
 
 ```mermaid
 flowchart TD
@@ -174,6 +178,8 @@ classDiagram
 ### 6. 一個指令怎麼穿過各層
 
 使用者輸入 `done 1` 之後，各層依序做了什麼：
+
+> ▶ 插畫：[`done 1` 往下穿過各層再回來，找不到時錯誤怎麼回到 CLI](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-10/#story-day10-done-through-layers)
 
 ```mermaid
 sequenceDiagram

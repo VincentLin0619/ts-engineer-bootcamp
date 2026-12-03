@@ -111,6 +111,8 @@ console.log(hasDuplicate(["小王子", "三體", "哈利波特"])); // false
 
 這張圖是這個找法的流程：
 
+> ▶ 插畫：[在照書名排好的書架上找書：每看一次正中間那一本，就丟掉一半，直到找到或範圍裡沒有書](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/07-algorithms-and-complexity/#story-cs07-binary-search)
+
 ```mermaid
 flowchart TD
   A["書已經照書名排好<br/>範圍是整排書架"] -->|"開始找"| B["看範圍正中間那一本"]
@@ -144,6 +146,8 @@ log n 的白話意思是：「`n` 一直除以 2，要除幾次才會變成 1」
 - `Math.log2(n)`：算出 `n` 要除以 2 幾次才會變成 1。例如 `Math.log2(1024)` 是 `10`，因為 1024 除以 2 十次剛好是 1。`n` 不是 2 的次方時，結果會帶小數，例如 `Math.log2(1000000)` 約是 19.93，所以上面的表寫「約 20」。
 
 看一段程式的 Big-O，可以照這張圖一題一題問自己：
+
+> ▶ 插畫：[拿到一段程式，依序問「有迴圈嗎」「圈數和 n 有關嗎」「裡面還有迴圈嗎」，問出它的 Big-O](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/07-algorithms-and-complexity/#story-cs07-big-o-questions)
 
 ```mermaid
 flowchart TD
@@ -185,6 +189,8 @@ LeetCode 副線每一題的複雜度表都有「時間」和「額外的記憶�
 - **快的做法**：第 4 格的總和，其實就是「第 3 格的總和」再加上第 4 個數。上一格算過的不用重算，每一格只加一次，`n` 格就是 `n` 步，O(n)。
 
 這張圖說明快的做法怎麼沿用上一格的結果：
+
+> ▶ 插畫：[把 `[1, 2, 3, 4]` 累加成 `[1, 3, 6, 10]`：每一格沿用上一格的總和，只再加一次](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/07-algorithms-and-complexity/#story-cs07-running-sum)
 
 ```mermaid
 flowchart LR

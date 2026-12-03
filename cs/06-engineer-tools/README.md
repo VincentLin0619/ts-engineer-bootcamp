@@ -59,6 +59,8 @@ amy@MacBook-Air ~ %
 
 按下 <kbd>Enter</kbd> 之後發生的事，就是 CS 04 學過的東西：
 
+> ▶ 插畫：[打 ls 按下 Enter 之後，shell、作業系統和 ls 各做了什麼](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/06-engineer-tools/#story-cs06-enter-ls)
+
 ```mermaid
 flowchart TD
   T["你打 ls<br/>按下 Enter"] -->|"shell 讀到這一行"| SH["shell 找到<br/>叫做 ls 的程式"]
@@ -174,6 +176,8 @@ git 的幾個名詞：
 
 建立一個存檔點要兩步：先用 `git add` 挑出「這次要存哪些改動」，放進**準備區（staging area）**；再用 `git commit` 真正建立存檔點。
 
+> ▶ 插畫：[改好的檔案怎麼變成存檔點，上傳到 GitHub，再下載到另一台電腦](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/06-engineer-tools/#story-cs06-git-save-points)
+
 ```mermaid
 flowchart LR
   E["改檔案<br/>在編輯器裡存檔"] -->|"git add：挑出要存的改動"| S["準備區<br/>這次要存的改動"]
@@ -207,6 +211,8 @@ git config --global user.email "你的 email"
 ### 6. 打開這門課
 
 最後一步：把課程放到你的電腦上，打開本機學習模式。
+
+> ▶ 插畫：[從打開終端機到點開 Day 01 的五個指令](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/06-engineer-tools/#story-cs06-open-course)
 
 ```mermaid
 flowchart TD

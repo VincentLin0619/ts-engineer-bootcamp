@@ -61,6 +61,8 @@ class CashPayment implements PaymentMethod {
 
 下圖是同一個函式 `checkout(method, 100)` 被呼叫兩次的過程：
 
+> ▶ 插畫：[同一行 `method.pay(100)`，`method` 換成另一個實例，結果就不同](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-09/#story-day09-checkout-polymorphism)
+
 ```mermaid
 sequenceDiagram
   participant C as checkout(method, 100)
@@ -87,6 +89,8 @@ sequenceDiagram
 把參數的型別寫成介面（`TodoRepository`），不要寫成某一個類別（`InMemoryTodoRepository`）。這樣函式只依賴合約，任何遵守合約的類別都可以傳進來，包括還沒寫出來的。
 
 下圖顯示誰依賴誰。實線是「使用」，虛線是「實作」：
+
+> ▶ 插畫：[`printAll()` 只認得合約，三個實作都 `implements` 同一份介面](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-09/#story-day09-program-to-interface)
 
 ```mermaid
 flowchart TD
@@ -204,6 +208,8 @@ classDiagram
 - 合約只和 `Todo` 類別打交道。裡面用什麼格式存，是實作自己的事。
 
 Repository 交出去的每一個 `Todo` 都是用 `Todo.fromData()` 新建立的**複本**。改了複本之後，要呼叫 `save()` 才會存回去：
+
+> ▶ 插畫：[`findById(1)` 交出複本，改完要 `save()` 才會存回 `rows`](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-09/#story-day09-copy-then-save)
 
 ```mermaid
 sequenceDiagram

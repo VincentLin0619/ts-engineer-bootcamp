@@ -10,6 +10,8 @@
 
 ## 階段總覽
 
+> ▶ 插畫：[三週之後，一站一站走過五個階段，並持續累積基礎](https://vincentlin0619.github.io/ts-engineer-bootcamp/roadmap/#story-roadmap-stages)
+
 ```mermaid
 flowchart TD
   P1["第一階段（已完成）<br/>TypeScript、CRUD、物件導向"] --> P2["第二階段<br/>前端基礎"]

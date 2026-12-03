@@ -30,6 +30,8 @@ Day 13 用 `curl -v` 看過 HTTP 的一問一答，不過那時 server 就在自
 
 在瀏覽器打開 `https://example.com` 時，這幾位依序出場：
 
+> ▶ 插畫：[打開 example.com：DNS、TCP、TLS 都準備好，才送出 HTTP](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/20-networking/#story-cs20-open-url)
+
 ```mermaid
 sequenceDiagram
   participant B as 你的瀏覽器
@@ -97,6 +99,8 @@ curl -v --http1.1 https://example.com
 
 TLS 夾在應用層和傳輸層之間：HTTP 的文字先鎖進箱子，再交給 TCP。
 
+> ▶ 插畫：[HTTP 文字一層包一層信封送出去，對方從外層一層一層拆開](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/20-networking/#story-cs20-layering)
+
 ```mermaid
 flowchart TD
   A["HTTP 文字<br/>GET / HTTP/1.1 …"] -->|"交給傳輸層<br/>套上 TCP 標頭"| B["TCP 標頭 + HTTP"]
@@ -141,6 +145,8 @@ example.com.    47    IN    A    172.66.147.243
 
 TTL 從 52 變成 47，代表回答的 DNS 伺服器沒有重新去查，而是從自己的快取拿出答案。倒數到 0 之後，它才會再去問一次。所以網站換了 IP 之後，舊的答案最久會被用到 TTL 結束。
 
+> ▶ 插畫：[先看快取，沒有或過期了才問 DNS 伺服器](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/20-networking/#story-cs20-dns-cache)
+
 ```mermaid
 flowchart TD
   A["要連 example.com"] -->|"先看快取"| B{"快取裡有<br/>而且 TTL 還沒到 0？"}
@@ -175,6 +181,8 @@ IP 只負責「盡量送」。要保證送到、照順序，是上一層 TCP 的
 1. **先建立連線**：開始傳資料之前，雙方先交換三個訊息確認彼此都在，叫做**三次握手（three-way handshake）**。就像寄掛號前，先和收件人確認一次：「我要寄了，你收得到嗎？」「收得到，你那邊準備好了嗎？」「好了，開始寄。」
 2. **序號（sequence number）**：每一段資料都編號，收件的一方照號碼排好，亂序到達也沒關係；收到兩次的，丟掉多的那份。
 3. **確認與重送**：收件的一方會回覆「我收到哪裡了」，叫做**確認（ACK，acknowledgement）**。傳送的一方等不到某一段的確認，就重送一次。
+
+> ▶ 插畫：[TCP 三次握手，第 1 段遺失之後重送](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/20-networking/#story-cs20-tcp-retransmit)
 
 ```mermaid
 sequenceDiagram

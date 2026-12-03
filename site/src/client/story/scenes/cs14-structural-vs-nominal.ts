@@ -1,0 +1,273 @@
+// CS 14, 「結構型別與名目型別」: one call, `checkout(method: PaymentMethod)`,
+// checked two ways. TypeScript (structural) asks whether the value has
+// `name` and `pay` with the right types: yes passes whatever its name, a
+// missing `pay` is TS2741. Java and Rust (nominal) ask whether the class
+// says it follows PaymentMethod: written passes, unwritten fails even with
+// the same shape.
+
+import type { StoryScene } from "../types.ts";
+
+const TS_X = 120;
+const NOMINAL_X = 360;
+const ROW = { ask: 142, out: 230 } as const;
+const LANE_TOP = 74;
+
+const scene: StoryScene = {
+  id: "cs14-structural-vs-nominal",
+  title: "同一個呼叫，兩派怎麼檢查",
+  alt: "上面是把一個值交給 checkout(method: PaymentMethod)。左邊是 TypeScript 的結構型別：問「有 name 和 pay、型別也對嗎？」，有就通過，不管它叫什麼名字；缺了 pay 就擋下，錯誤 TS2741。右邊是 Java、Rust 的名目型別：問「類別有明寫遵守 PaymentMethod 嗎？」，有寫就通過；沒寫就擋下，形狀一樣也不行。",
+  floor: null,
+  actors: [
+    {
+      id: "call",
+      kind: "card",
+      x: 240,
+      y: 38,
+      w: 300,
+      rows: 1,
+      text: { tag: "把一個值交給", r1: "checkout(method: PaymentMethod)" },
+    },
+    // TypeScript: structural typing.
+    {
+      id: "ts-name",
+      kind: "label",
+      x: TS_X - 12,
+      y: LANE_TOP + 6,
+      size: 13,
+      anchor: "end",
+      text: { t: "TypeScript" },
+      opacity: 0,
+    },
+    {
+      id: "to-shape",
+      kind: "arrow",
+      x: TS_X,
+      y: LANE_TOP,
+      dx: 0,
+      dy: 42,
+      text: { t: "結構型別" },
+      opacity: 0,
+    },
+    {
+      id: "shape",
+      kind: "box",
+      icon: "branch",
+      x: TS_X,
+      y: ROW.ask,
+      w: 184,
+      text: { t: "有 name 和 pay？" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "to-pass",
+      kind: "arrow",
+      x: TS_X - 20,
+      y: ROW.ask + 28,
+      dx: -36,
+      dy: 32,
+      side: "left",
+      text: { t: "有" },
+      opacity: 0,
+    },
+    {
+      id: "pass",
+      kind: "box",
+      icon: "check",
+      x: TS_X - 60,
+      y: ROW.out,
+      w: 96,
+      text: { t: "通過" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "pass-note",
+      kind: "label",
+      x: TS_X - 60,
+      y: ROW.out + 40,
+      size: 13,
+      text: { t: "不管它叫什麼名字" },
+      opacity: 0,
+    },
+    {
+      id: "to-missing",
+      kind: "arrow",
+      x: TS_X + 20,
+      y: ROW.ask + 28,
+      dx: 36,
+      dy: 32,
+      side: "right",
+      text: { t: "缺了 pay" },
+      opacity: 0,
+    },
+    {
+      id: "missing",
+      kind: "box",
+      icon: "alert",
+      x: TS_X + 60,
+      y: ROW.out,
+      w: 96,
+      tone: "error",
+      text: { t: "擋下" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "missing-note",
+      kind: "label",
+      x: TS_X + 60,
+      y: ROW.out + 40,
+      size: 13,
+      mono: true,
+      text: { t: { text: "TS2741", tone: "error" } },
+      opacity: 0,
+    },
+    // Java and Rust: nominal typing.
+    {
+      id: "nominal-name",
+      kind: "label",
+      x: NOMINAL_X + 12,
+      y: LANE_TOP + 6,
+      size: 13,
+      anchor: "start",
+      text: { t: "Java、Rust" },
+      opacity: 0,
+    },
+    {
+      id: "to-declared",
+      kind: "arrow",
+      x: NOMINAL_X,
+      y: LANE_TOP,
+      dx: 0,
+      dy: 42,
+      side: "right",
+      text: { t: "名目型別" },
+      opacity: 0,
+    },
+    {
+      id: "declared",
+      kind: "box",
+      icon: "branch",
+      x: NOMINAL_X,
+      y: ROW.ask,
+      w: 168,
+      text: { t: "有明寫遵守嗎？" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "to-written",
+      kind: "arrow",
+      x: NOMINAL_X - 20,
+      y: ROW.ask + 28,
+      dx: -36,
+      dy: 32,
+      side: "left",
+      text: { t: "有寫" },
+      opacity: 0,
+    },
+    {
+      id: "written",
+      kind: "box",
+      icon: "check",
+      x: NOMINAL_X - 60,
+      y: ROW.out,
+      w: 96,
+      text: { t: "通過" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "to-unwritten",
+      kind: "arrow",
+      x: NOMINAL_X + 20,
+      y: ROW.ask + 28,
+      dx: 36,
+      dy: 32,
+      side: "right",
+      text: { t: "沒寫" },
+      opacity: 0,
+    },
+    {
+      id: "unwritten",
+      kind: "box",
+      icon: "alert",
+      x: NOMINAL_X + 60,
+      y: ROW.out,
+      w: 96,
+      tone: "error",
+      text: { t: "擋下" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "unwritten-note",
+      kind: "label",
+      x: NOMINAL_X + 60,
+      y: ROW.out + 40,
+      size: 13,
+      text: { t: "形狀一樣也不行" },
+      opacity: 0,
+    },
+  ],
+  beats: [
+    {
+      caption:
+        "TypeScript 是結構型別：只看有沒有 `name` 和 `pay`、型別對不對。",
+      changes: [
+        { actor: "to-shape", opacity: 1, tone: "active" },
+        { actor: "ts-name", opacity: 1, at: "with" },
+        { actor: "shape", opacity: 1, scale: 1 },
+      ],
+    },
+    {
+      caption: "有，就通過，不管它叫什麼名字：沒寫 `implements` 的類別也行。",
+      changes: [
+        { actor: "to-shape", tone: "none" },
+        { actor: "to-pass", opacity: 1, tone: "active", at: "with" },
+        { actor: "pass", opacity: 1, scale: 1, tone: "ok" },
+        { actor: "pass-note", opacity: 1 },
+      ],
+    },
+    {
+      caption:
+        "缺了 `pay` 就擋下，錯誤是 `TS2741`：Property 'pay' is missing。",
+      changes: [
+        { actor: "to-pass", tone: "none" },
+        { actor: "to-missing", opacity: 1, tone: "active", at: "with" },
+        { actor: "missing", opacity: 1, scale: 1 },
+        { actor: "missing-note", opacity: 1 },
+      ],
+    },
+    {
+      caption: "Java、Rust 是名目型別：看類別有沒有明寫遵守 `PaymentMethod`。",
+      changes: [
+        { actor: "to-missing", tone: "none" },
+        { actor: "to-declared", opacity: 1, tone: "active", at: "with" },
+        { actor: "nominal-name", opacity: 1, at: "with" },
+        { actor: "declared", opacity: 1, scale: 1 },
+      ],
+      focus: ["to-declared", "nominal-name", "declared"],
+    },
+    {
+      caption: "有寫才通過：Java 寫 `implements`，Rust 寫 `impl`。",
+      changes: [
+        { actor: "to-declared", tone: "none" },
+        { actor: "to-written", opacity: 1, tone: "active", at: "with" },
+        { actor: "written", opacity: 1, scale: 1, tone: "ok" },
+      ],
+    },
+    {
+      caption: "沒寫就擋下：看名字、不看形狀，兩個型別形狀一模一樣也不行。",
+      changes: [
+        { actor: "to-written", tone: "none" },
+        { actor: "to-unwritten", opacity: 1, tone: "active", at: "with" },
+        { actor: "unwritten", opacity: 1, scale: 1 },
+        { actor: "unwritten-note", opacity: 1 },
+      ],
+    },
+  ],
+};
+
+export default scene;

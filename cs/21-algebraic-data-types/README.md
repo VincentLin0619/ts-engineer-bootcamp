@@ -57,6 +57,8 @@ type Payment =
 
 下面這張圖是點一杯飲料的流程。甜度和冰塊兩題依序都要回答（積），付款方式只會走其中一條路（和）：
 
+> ▶ 插畫：[點一杯飲料：甜度而且冰塊都要選，付款方式只選一種](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/21-algebraic-data-types/#story-cs21-order-flow)
+
 ```mermaid
 flowchart TD
   A["點一杯飲料"] -->|"一定要選"| B["甜度：5 種選一種"]
@@ -106,6 +108,8 @@ console.log(
 
 「先看是哪一種，再取出那一種的資料」這個動作，叫做**模式比對（pattern matching）**。TypeScript 用 `switch` 加型別縮小來做；Rust、OCaml 這類語言（學術背景會介紹它們的祖先 ML）有內建的 `match`。下面這張圖是 `switch` 的每個 `case` 裡，`payment` 被縮小成什麼：
 
+> ▶ 插畫：[`switch` 看標籤，每個 `case` 裡 `payment` 被縮小成哪一種](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/21-algebraic-data-types/#story-cs21-switch-narrowing)
+
 ```mermaid
 flowchart TD
   A["payment 是 Payment<br/>三種之一，還不知道是哪一種"] -->|"看標籤"| B{"switch (payment.kind)"}
@@ -126,6 +130,8 @@ error: TS2345: Argument of type '{ kind: "easycard"; cardId: string; balance: nu
 ### 4. 讓不合法的狀態寫不出來
 
 假設想幫待辦事項記下完成的時間。直覺的寫法是加一個選用屬性：`{ title: string; done: boolean; doneAt?: string }`。可是這樣一來，`{ title: "買牛奶", done: false, doneAt: "2026-12-01" }` 也能通過 `bun check`，而它說不通：沒完成，卻有完成時間。`done` 有 2 種，`doneAt` 有「有」和「沒有」2 種，形狀共 2 × 2 = 4 種，其中只有 2 種合理：
+
+> ▶ 插畫：[`done` 和 `doneAt` 的四種組合，改成和型別後只剩兩種](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/21-algebraic-data-types/#story-cs21-illegal-states)
 
 ```mermaid
 flowchart TD
@@ -221,6 +227,8 @@ type Expr =
 ```
 
 `Expr` 的定義裡用到 `Expr` 自己，這叫做遞迴的和型別。`(1 + 2) * -3` 是一棵這樣的樹，箭頭上寫的是屬性名稱：
+
+> ▶ 插畫：[`(1 + 2) * -3` 一層一層長成運算式樹](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/21-algebraic-data-types/#story-cs21-expr-tree)
 
 ```mermaid
 flowchart TD

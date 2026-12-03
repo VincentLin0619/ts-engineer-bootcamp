@@ -58,6 +58,8 @@ Day 04 用 `toSorted` 排過分數，CS 07 說排序是 O(n log n)、二分搜�
 | 1    | 2 4 5        | 5、4、2    | 1 2 4 5   |
 | 3    | 1 2 4 5      | 5、4       | 1 2 3 4 5 |
 
+> ▶ 插畫：[拿起 1 和 3，比它大的牌往右挪，再把它插進手上排好的牌裡](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/12-sorting-and-searching/#story-cs12-insertion-sort)
+
 ```mermaid
 flowchart TD
   A["拿起下一張牌"] -->|"放在手上的最右邊"| B{"左邊那張<br/>比它大嗎？"}
@@ -81,6 +83,8 @@ flowchart TD
 3. 把兩疊排好的牌**合併**成一疊。
 
 基底情況是只剩 0 或 1 張牌：一張牌本來就是排好的。這叫做**合併排序（merge sort）**。這種「拆成小問題、各自解決、再組合起來」的策略叫做**分治法（divide and conquer）**。
+
+> ▶ 插畫：[`4 2 5 1` 一層一層拆到只剩一張，再兩兩合併成 `1 2 4 5`](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/12-sorting-and-searching/#story-cs12-merge-sort-tree)
 
 ```mermaid
 flowchart TD
@@ -192,6 +196,8 @@ for (const student of ranked) {
 | 3    | 5     | 4          | 40       | 40 不比 25 小，答案在這裡或左邊：right = 4 |
 | 3    | 4     | 3          | 30       | 30 不比 25 小：right = 3                   |
 | 3    | 3     |            |          | left 和 right 碰在一起，答案是 3           |
+
+> ▶ 插畫：[在 `[10, 20, 20, 30, 40]` 裡用 `left`、`right` 一次砍掉一半，找到 25 的插入位置](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/12-sorting-and-searching/#story-cs12-binary-search)
 
 ```mermaid
 flowchart TD

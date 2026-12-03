@@ -31,6 +31,8 @@ CS 01 說過，演算法是一套照著做就一定能得到答案的步驟。�
 3. 有的話，拿起下一張。如果它的分數比「目前最高」還高，就改記這個分數。
 4. 回到第 2 步。
 
+> ▶ 插畫：[照著步驟一張一張看考卷，找出最高分](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/05-what-is-a-programming-language/#story-cs05-exam-max)
+
 ```mermaid
 flowchart TD
   A["拿起第一張<br/>分數記成「目前最高」"] -->|"開始一張一張看"| Q{"還有下一張嗎？"}
@@ -81,6 +83,8 @@ CPU 只看得懂 CS 04 那種很小的指令，而且每個指令都是一串 0 
 - **編譯（compile）**：先請翻譯社把整本食譜翻好、印成中文版，廚師以後直接照中文版做。負責翻譯的程式叫做**編譯器（compiler）**。
 - **直譯（interpret）**：請一位口譯員站在廚師旁邊，讀一句、翻一句，廚師做一句。負責的程式叫做**直譯器（interpreter）**。
 
+> ▶ 插畫：[同一份原始碼，編譯先整份翻好，直譯讀一句做一句](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/05-what-is-a-programming-language/#story-cs05-compile-vs-interpret)
+
 ```mermaid
 flowchart TD
   SRC["你寫的原始碼"] -->|"編譯：先整份翻好"| C["編譯器<br/>產生一個機器碼檔案"]
@@ -127,6 +131,8 @@ JavaScript 跑到這一行時其實檢查過了，只是它選擇自作主張：
 
 靜態型別把這種錯誤攔在執行之前。但要記得，`bun run` 只負責執行，不做型別檢查，型別寫錯也照跑；要跑 `bun check` 才會看到上面那個錯誤。這就是 Day 01 要同時學這兩個指令的原因。
 
+> ▶ 插畫：[3 乘以文字 abc：JavaScript 算出 NaN，TypeScript 執行前就報錯](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/05-what-is-a-programming-language/#story-cs05-js-vs-ts)
+
 ```mermaid
 flowchart LR
   L["一行程式<br/>3 乘以文字 abc"] -->|"JavaScript：直接執行"| J["算出 NaN<br/>繼續往下跑"]
@@ -148,6 +154,8 @@ flowchart LR
 - **Rust**：2015 年推出 1.0。它的編譯器在執行之前把整份程式編譯成機器碼，型別檢查非常嚴格。
 
 CS 00 提過，TypeScript 的執行方式和 Rust 不太一樣。差別就在這張圖：
+
+> ▶ 插畫：[hello.ts 和 main.rs 各自怎麼變成 CPU 執行的指令](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/05-what-is-a-programming-language/#story-cs05-ts-vs-rust)
 
 ```mermaid
 flowchart TD

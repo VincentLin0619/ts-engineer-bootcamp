@@ -80,6 +80,8 @@
 
 這帶來一條工程師的基本規則：**金額不要用小數存**。把 123.45 元存成 12345 分（整數），計算完再除以 100 顯示。整數的加減不會有誤差。
 
+> ▶ 插畫：[要存一個數字：先看有沒有小數，再看是不是金額](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/02-numbers-and-text/#story-cs02-store-number)
+
 ```mermaid
 flowchart TD
   A["要存一個數字"] -->|"開始判斷"| Q{"有小數嗎？"}
@@ -113,6 +115,8 @@ Unicode 只規定「哪個字是幾號」。真正存進檔案時，要把編號
 
 UTF-8 的聰明之處：英文字只用 1 個位元組，而且和 ASCII 完全一樣，所以舊的英文檔案不用改；其他文字用 2 到 4 個位元組。一般的中文字是 3 個位元組，這就是上一課說「一個中文字約 3 B」的原因。
 
+> ▶ 插畫：[打一個「中」：查 Unicode 編號，用 UTF-8 換成三個位元組，寫進檔案](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/02-numbers-and-text/#story-cs02-utf8-save)
+
 ```mermaid
 flowchart LR
   A["你打了一個字<br/>中"] -->|"查 Unicode 對照表"| B["編號<br/>U+4E2D"]
@@ -123,6 +127,8 @@ flowchart LR
 ### 5. 亂碼：用錯規則讀回來
 
 存檔時用一套規則，讀檔時卻用另一套，就會出現**亂碼**。
+
+> ▶ 插畫：[同一個 UTF-8 檔案，用 UTF-8 讀是「你好」，用 Big5 讀變成亂碼](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/02-numbers-and-text/#story-cs02-mojibake)
 
 ```mermaid
 flowchart TD
@@ -137,6 +143,8 @@ flowchart TD
 ### 6. 同一串位元，不同的意思
 
 把前面的東西放在一起，你會發現一件重要的事：`0100 0001` 這個位元組，當成整數是 65，當成文字是 `A`，當成顏色的亮度是 255 裡的 65，偏暗。**位元本身沒有意思，要看你用什麼規則去讀。**
+
+> ▶ 插畫：[同一個位元組 0100 0001，當成整數、文字、亮度讀，意思都不一樣](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/02-numbers-and-text/#story-cs02-same-bits)
 
 ```mermaid
 flowchart TD

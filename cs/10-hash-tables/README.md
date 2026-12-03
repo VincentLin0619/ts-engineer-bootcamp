@@ -65,6 +65,8 @@ console.log(hashText("milk", 10)); // 9
 
 `"milk"` 四個字的編號是 109、105、108、107，加起來 429，除以 10 餘 9，所以放第 9 格。
 
+> ▶ 插畫：[milk 交給雜湊函式，算出第 9 格，直接走過去比對 key](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/10-hash-tables/#story-cs10-hash-lookup)
+
 ```mermaid
 flowchart LR
   K["key<br/>milk"] -->|"交給雜湊函式"| H["編號加起來<br/>109+105+108+107 = 429"]
@@ -87,6 +89,8 @@ flowchart LR
 
 最常見的解法是**每一格放一個小陣列**，碰撞的就排在同一格裡。取貨時先算出格子，再在那一格裡一個一個比對 key。這叫做**鏈結法（separate chaining）**，名字來自早期用 CS 09 的鏈結串列串起同一格的東西；現在也常用小陣列。
 
+> ▶ 插畫：[cat、act、eggs 都排在第 2 格；找 act 時先算出格子，再一個一個比對](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/10-hash-tables/#story-cs10-collision-chaining)
+
 ```mermaid
 flowchart LR
   T["10 格的櫃子"] -->|"第 2 格"| B2["cat → act → eggs<br/>三個 key 排在一起"]
@@ -105,6 +109,8 @@ flowchart LR
 「每一格平均放幾個」有個名字，叫做**負載因子（load factor）**：放了幾個除以幾格。10 格放了 7 個，負載因子就是 0.7。放得越多，每一格越擠，比對的次數就越多。所以雜湊表會盯著這個數字，太擠時就**換一個大一倍的櫃子**，把每個東西重新算格子、重新放一次。例如 Java 的 `HashMap` 預設在負載因子超過 0.75 時擴大。
 
 重新放一次要 O(n)，但它很少發生：櫃子每次大一倍，要再放滿一倍的東西才需要下一次。平均分攤到每一次放入，還是 O(1)。這和 CS 09 講的 `push` 一樣：偶爾搬家，平均起來還是很快。
+
+> ▶ 插畫：[放入新的 key 後看負載因子，太擠就換大一倍的櫃子，每個 key 重新放](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/10-hash-tables/#story-cs10-resize)
 
 ```mermaid
 flowchart TD

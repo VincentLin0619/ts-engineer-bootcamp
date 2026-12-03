@@ -42,6 +42,8 @@ function firstItem<TItem>(items: readonly TItem[]): TItem | undefined
 
 下圖是同一個宣告被呼叫兩次時，空格各自被填成什麼：
 
+> ▶ 插畫：[同一個 `firstItem` 呼叫兩次，空格 `TItem` 各自填成什麼](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-17/#story-day17-generic-fill)
+
 ```mermaid
 flowchart LR
   D["宣告一次<br/>firstItem&lt;TItem&gt;(items: TItem[])"]
@@ -92,6 +94,8 @@ type Result<TValue, TError> =
 ```
 
 `Result` 用來表達「可能失敗的結果」：成功就帶著 `value`，失敗就帶著 `error`。下圖是檢查判別屬性之後，TypeScript 怎麼縮小型別：
+
+> ▶ 插畫：[`if (result.ok)` 的兩邊，`result` 各自縮小成什麼](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-17/#story-day17-result-if-ok)
 
 ```mermaid
 flowchart TD
@@ -156,6 +160,8 @@ switch (command.kind) {
 ### 7. 總複習：最終架構
 
 下圖是三週完成的 Todo App。每個方塊是 `examples/todo/` 裡的一個檔案，括號是它出現的那一天：
+
+> ▶ 插畫：[Todo App 的最終架構，一層一層長出來](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-17/#story-day17-final-architecture)
 
 ```mermaid
 flowchart TD

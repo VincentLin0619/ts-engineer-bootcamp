@@ -54,6 +54,8 @@ console.log(plates); // [ "紅盤" ]
 
 為什麼頂端放在最後面，不放在最前面？CS 09 說過：在陣列最後面加或拿，其他格都不用動，是 O(1)；在最前面加或拿，後面每一格都要挪位子，是 O(n)。頂端放在最後面，push、pop、peek 三個操作都是 O(1)。
 
+> ▶ 插畫：[空的堆疊依序 push 紅盤、藍盤、綠盤，再 pop 兩次：最後放進去的最先被拿走](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/11-stacks-and-queues/#story-cs11-stack-push-pop)
+
 ```mermaid
 flowchart LR
   A["空的堆疊"] -->|"push 紅盤"| B["紅"]
@@ -107,6 +109,8 @@ takeOrder：接住了「茶葉沒了」
 
 `makeDrink` 的第二行沒有印出來，因為錯誤經過它的時候，它的盤子直接被拿走了。
 
+> ▶ 插畫：[`brewTea` 丟出錯誤，錯誤沿著 call stack 往下交，一路 pop 到有 `catch` 的 `takeOrder`](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/11-stacks-and-queues/#story-cs11-throw-unwinds-stack)
+
 ```mermaid
 flowchart TD
   A["call stack 由下往上<br/>takeOrder、makeDrink、brewTea"] -->|"brewTea 丟出錯誤"| B["pop 掉 brewTea"]
@@ -134,6 +138,8 @@ console.log(line); // [ "阿明", "小華" ]
 問題出在 CS 09 學過的事：拿走第 0 格之後，後面每一個值都要往前挪一格。排隊的人越多，挪得越久，是 O(n)。真實的排隊也是這樣：最前面的人走了，後面每個人都要往前走一步。
 
 換個做法：**人不動，店員動**。每個人站在原地，店員記住「現在輪到第幾個」，叫完一個就往後看一個。用程式寫，就是多記一個數字 `head`，代表隊伍最前面在陣列的哪一格：
+
+> ▶ 插畫：[dequeue 只讀出 `items[head]` 再把 `head` 加一，排隊的人都不用挪](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/11-stacks-and-queues/#story-cs11-queue-head)
 
 ```mermaid
 flowchart LR
@@ -171,6 +177,8 @@ console.log("2：先去旁邊等");
 ```
 
 `setTimeout` 的意思是「等一下再執行這個函式」，最後的 `0` 是等幾毫秒。明明是等 0 毫秒，為什麼「3」還是最後才印？因為 `setTimeout` 不會馬上執行那個函式，而是把它放進一個**佇列**排隊。JavaScript 要先把目前這段程式跑完、call stack 清空了，才會從佇列的最前面拿出下一件工作來做。負責「一直從佇列拿工作出來做」的機制，就是 Day 11 會教的 **event loop**。
+
+> ▶ 插畫：[`setTimeout` 的函式先去佇列排隊，等目前的程式跑完、call stack 清空才執行](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/11-stacks-and-queues/#story-cs11-event-loop-queue)
 
 ```mermaid
 flowchart TD

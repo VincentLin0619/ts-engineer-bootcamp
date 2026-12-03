@@ -72,6 +72,8 @@ import { formatPrice, TAX_RATE } from "./01-price-utils.ts";
 
 拆檔案的原則是「一個模組負責一件事」。下面這張圖是今天 `examples/todo/` 的相依關係：箭頭從「使用的人」指向「被使用的檔案」，虛線代表只匯入型別。
 
+> ▶ 插畫：[Todo 拆成五個模組：誰使用誰，箭頭都往下走](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-06/#story-day06-module-deps)
+
 ```mermaid
 flowchart TD
   cli["cli.ts<br/>指令迴圈、prompt、console.log"] --> store["store.ts<br/>CRUD 函式"]
@@ -123,6 +125,8 @@ try {
 ```
 
 這張圖說明在 CLI 輸入 `add`（沒有標題）時，錯誤怎麼從最深的函式回到 `catch`：
+
+> ▶ 插畫：[輸入 `add` 沒有標題時，錯誤怎麼從 `validateTitle` 一路往上被 `catch` 接住](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-06/#story-day06-error-bubbles-up)
 
 ```mermaid
 flowchart TD
@@ -176,6 +180,8 @@ test("空陣列時回傳 1", () => {
 ```
 
 這張圖說明每個測試都長一樣的三個步驟，稱為 Arrange-Act-Assert：
+
+> ▶ 插畫：[一個測試的三個步驟 Arrange、Act、Assert，以及 pass 與 fail](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-06/#story-day06-arrange-act-assert)
 
 ```mermaid
 flowchart LR

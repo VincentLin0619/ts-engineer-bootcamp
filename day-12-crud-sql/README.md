@@ -89,6 +89,8 @@ erDiagram
 
 CRUD 的四個動作各對應一個 SQL 動詞。下圖是 `TodoRepository` 的方法與 SQL 的對應：
 
+> ▶ 插畫：[TodoRepository 的每個方法各執行哪一句 SQL](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-12/#story-day12-crud-verbs)
+
 ```mermaid
 flowchart LR
   C["C 新增<br/>create()"] --> I["INSERT INTO todos (title, done, priority)<br/>VALUES (?, ?, ?)"]
@@ -188,6 +190,8 @@ db.query("SELECT id, title FROM todos WHERE title = ?").all(userInput)
 
 下圖是今天的分層架構。和昨天相比，只多了 `SqliteTodoRepository` 與它的資料庫檔案：
 
+> ▶ 插畫：[由上往下的分層，三個實作輪流換上，上面幾層都不用改](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-12/#story-day12-three-repositories)
+
 ```mermaid
 flowchart TD
   CLI["cli.ts<br/>讀指令、印結果"] --> SVC["TodoService<br/>商業規則"]
@@ -206,6 +210,8 @@ flowchart TD
 - SQL 只出現在 `SqliteTodoRepository` 裡。CLI 與 `TodoService` 完全不知道有資料庫。
 
 下圖是在 CLI 輸入 `done 1` 之後，各層依序做的事：
+
+> ▶ 插畫：[輸入 done 1 之後，各層依序往下呼叫、再把結果往上交回](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-12/#story-day12-complete-flow)
 
 ```mermaid
 sequenceDiagram

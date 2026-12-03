@@ -62,6 +62,8 @@ console.log(countDolls(small)); // 1
 
 這張圖是每一個遞迴函式都會走的流程：
 
+> ▶ 插畫：[`countDolls(中)` 走一遍遞迴的每一步：檢查、變小一號、呼叫自己、等答案、組出答案、交回去](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/08-recursion/#story-cs08-recursion-steps)
+
 ```mermaid
 flowchart TD
   A["收到一個問題"] -->|"先檢查"| B{"已經是最小的問題嗎？"}
@@ -115,6 +117,8 @@ countdown(3);
 Day 03 把 call stack 比喻成一疊盤子：呼叫函式時，疊一個盤子上去；函式 `return` 時，從最上面拿走。遞迴也完全照這個規則走，只是疊上去的每個盤子都是同一個函式。
 
 這張圖說明 `countDolls(大)` 執行時，call stack 怎麼長高又縮回來：
+
+> ▶ 插畫：[`countDolls(大)` 執行時，call stack 一層一層疊高，碰到小娃娃後再一層一層交回答案](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/08-recursion/#story-cs08-call-stack)
 
 ```mermaid
 flowchart LR
@@ -178,6 +182,8 @@ Bun 會先印出出錯的那幾行程式，再印出上面這段。錯誤訊息�
 
 CS 04 說過，資料夾像一棵倒過來的樹：資料夾裡有檔案，也有資料夾，裡面的資料夾又有檔案和資料夾。這張圖是 amy 的家目錄，括號裡是檔案大小，單位是 KB：
 
+> ▶ 插畫：[amy 的家目錄一層一層長出來，最後 `countFolders(amy)` 數出 6 個資料夾](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/08-recursion/#story-cs08-folder-tree)
+
 ```mermaid
 flowchart TD
   A["amy<br/>沒有檔案"] -->|"裡面有"| D["Desktop<br/>4、12"]
@@ -226,6 +232,8 @@ function countFolders(folder: Folder): number {
 ### 7. 遞迴的代價：重複算同一件事
 
 費波那契數列從 0、1 開始，之後每一個數都是前兩個數的和：0、1、1、2、3、5、8、13……它的定義本身就是遞迴：第 n 個數等於第 n−1 個加上第 n−2 個。照著定義寫，一個呼叫會分出兩個呼叫。這張圖畫出算第 4 個數時的所有呼叫：
+
+> ▶ 插畫：[照定義算 `fib(4)`，呼叫一個分成兩個，`fib(2)` 算了兩次、`fib(1)` 算了三次](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/08-recursion/#story-cs08-fib-calls)
 
 ```mermaid
 flowchart TD

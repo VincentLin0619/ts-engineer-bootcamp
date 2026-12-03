@@ -68,6 +68,8 @@ CS 00 說過，程式本身也放在記憶體裡。CPU 怎麼知道下一個要�
 
 如果書籤永遠只會往下移，程式就只能從頭跑到尾，不能判斷，也不能重複。所以 CPU 還有一種指令叫做**跳轉指令（jump instruction）**：它不往下移，而是把書籤直接移到別的位址。跳轉可以加上條件，條件就是 CS 03 的真與假。下面這張圖是另一段程式，指令的編號和上面的表格無關：
 
+> ▶ 插畫：[書籤（程式計數器）一格一格往下移，遇到跳轉就跳回去或跳過去](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/04-how-computers-run-programs/#story-cs04-jump)
+
 ```mermaid
 flowchart TD
   I3["指令 3<br/>A 加 B，結果放回 A"] -->|"書籤往下移"| I4{"指令 4<br/>A 大於 10 嗎？"}
@@ -95,6 +97,8 @@ flowchart TD
 - **分配工作檯**：每個 App 要用記憶體，都要向作業系統申請。
 - **管理倉庫**：檔案存在哪裡、誰可以讀，都由作業系統管（第 6 節）。
 - **管理門口**：鍵盤、螢幕、喇叭、網路這些裝置，App 都要透過作業系統才能使用。
+
+> ▶ 插畫：[作業系統把核心輪流交給瀏覽器、音樂 App、LINE，時間到就收回](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/04-how-computers-run-programs/#story-cs04-os-scheduling)
 
 ```mermaid
 flowchart LR
@@ -132,6 +136,8 @@ SSD 裡有幾十萬個檔案。作業系統把它們放進資料夾，資料夾�
 
 畫出來，資料夾像一棵倒過來的樹。最上層叫做**根目錄（root directory）**，在 macOS 寫成一條斜線 `/`：
 
+> ▶ 插畫：[資料夾一層一層長成一棵倒過來的樹](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/04-how-computers-run-programs/#story-cs04-file-tree)
+
 ```mermaid
 flowchart TD
   R["/<br/>根目錄"] -->|"進入 Users"| U["Users<br/>所有使用者"]
@@ -150,6 +156,8 @@ flowchart TD
 - **相對路徑（relative path）**：從「目前所在的資料夾」開始算。如果你現在在 `/Users/amy`，寫 `Desktop/notes.txt` 就夠了，就像跟鄰居說「隔壁那棟」。
 
 相對路徑有兩個特別的寫法：`.` 代表「這一層」，`..` 代表「上一層」。
+
+> ▶ 插畫：[從 Desktop 出發，`../Downloads/photo.jpg` 一段一段走到檔案](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/04-how-computers-run-programs/#story-cs04-relative-path)
 
 ```mermaid
 flowchart LR
