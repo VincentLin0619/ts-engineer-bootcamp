@@ -37,6 +37,8 @@
 
 下圖比較兩種寫法中，「改標題」有哪些路可以走：
 
+> ▶ 插畫：[改標題有幾條路：第 1 週可以繞過檢查，類別只留下一條路](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-08/#story-day08-encapsulation)
+
 ```mermaid
 flowchart TB
   subgraph after["今天：類別把資料鎖在裡面"]
@@ -116,6 +118,8 @@ classDiagram
 
 下圖是 `milk` 與 `report` 兩個實例和類別之間的關係：
 
+> ▶ 插畫：[`milk` 和 `report` 各有自己的資料，方法只有一份](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-08/#story-day08-instances-share)
+
 ```mermaid
 flowchart LR
   subgraph b["實例 report：自己的資料"]
@@ -141,6 +145,8 @@ flowchart LR
 方法只有一份，那 `complete()` 怎麼知道要改哪一個實例？答案是 `this`。呼叫 `milk.complete()` 時，方法裡的 `this` 就是點號左邊的 `milk`。
 
 下圖是同一個方法被兩個不同的實例呼叫時發生的事：
+
+> ▶ 插畫：[同一個 `complete()`，`this` 是誰、改到誰，由誰呼叫決定](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-08/#story-day08-this-caller)
 
 ```mermaid
 flowchart LR

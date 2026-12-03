@@ -148,6 +148,15 @@ export function renderMarkdown(
       renderCode(language, code),
   );
 
+  // A story illustration placed right above a Mermaid diagram takes its
+  // place on the site. The diagram stays one click away (it has the 闖關
+  // mode), and on GitHub the README still shows it.
+  html = html.replace(
+    /(<figure class="story-slot"[^>]*>[\s\S]*?<\/figure>\n)(<div class="diagram"><div class="diagram-scroll"><pre class="mermaid"[\s\S]*?<\/pre><\/div><\/div>)/g,
+    (_match, story: string, diagram: string) =>
+      `${story}<details class="diagram-alt"><summary>改看流程圖（可以一步一步播放，也可以闖關）</summary>${diagram}</details>\n`,
+  );
+
   // Headings get readable ids that keep Chinese characters.
   const headings: Heading[] = [];
   const used = new Map<string, number>();

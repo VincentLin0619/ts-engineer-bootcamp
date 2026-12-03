@@ -200,45 +200,87 @@ const diagramSizes = new ResizeObserver((entries) => {
   }
 });
 
-async function renderDiagrams(): Promise<void> {
-  const nodes = Array.from(
-    document.querySelectorAll<HTMLElement>("pre.mermaid"),
-  );
-  if (nodes.length === 0) return;
-  // The SVGs below are about to be replaced; stop their playback first.
-  detachDiagramAnimators();
-  let mermaid: MermaidApi;
+/**
+ * A diagram folded under the story illustration that replaced it. It is
+ * drawn when it is opened: drawn while hidden, it would be measured at
+ * zero size and lose its step controls.
+ */
+function isFolded(node: Element): boolean {
+  return node.closest("details.diagram-alt:not([open])") !== null;
+}
+
+async function startMermaid(nodes: HTMLElement[]): Promise<MermaidApi | null> {
   try {
-    mermaid = await loadMermaid();
+    const mermaid = await loadMermaid();
     // Initialise first: the parser used by prepareDiagram reads the config.
     mermaid.initialize(mermaidTheme());
+    ensureIconSprite(document);
+    return mermaid;
   } catch {
     // Mermaid itself did not load: every diagram stays as its source.
     for (const node of nodes) node.classList.add("mermaid-failed");
-    return;
+    return null;
   }
-  ensureIconSprite(document);
+}
+
+async function drawDiagram(
+  mermaid: MermaidApi,
+  node: HTMLElement,
+): Promise<void> {
+  const source = node.dataset.src ?? node.textContent ?? "";
+  node.classList.remove("mermaid-failed");
+  node.removeAttribute("data-processed");
+  try {
+    const ready = await prepareDiagram(mermaid, source);
+    node.textContent = ready.source;
+    await mermaid.run({ nodes: [node] });
+    const svg = node.querySelector("svg");
+    if (svg) decorate(svg, ready);
+    fitDiagram(node);
+    const box = node.closest(".diagram-scroll");
+    if (box) diagramSizes.observe(box);
+  } catch {
+    // Show the source as written, not Mermaid's error picture.
+    node.textContent = source;
+    node.classList.add("mermaid-failed");
+  }
+}
+
+async function renderDiagrams(): Promise<void> {
+  watchFoldedDiagrams();
+  const nodes = Array.from(
+    document.querySelectorAll<HTMLElement>("pre.mermaid"),
+  ).filter((node) => !isFolded(node));
+  if (nodes.length === 0) return;
+  // The SVGs below are about to be replaced; stop their playback first.
+  detachDiagramAnimators();
+  const mermaid = await startMermaid(nodes);
+  if (!mermaid) return;
   // One diagram at a time, so a broken one cannot take the others down.
-  for (const node of nodes) {
-    const source = node.dataset.src ?? node.textContent ?? "";
-    node.classList.remove("mermaid-failed");
-    node.removeAttribute("data-processed");
-    try {
-      const ready = await prepareDiagram(mermaid, source);
-      node.textContent = ready.source;
-      await mermaid.run({ nodes: [node] });
-      const svg = node.querySelector("svg");
-      if (svg) decorate(svg, ready);
-      fitDiagram(node);
-      const box = node.closest(".diagram-scroll");
-      if (box) diagramSizes.observe(box);
-    } catch {
-      // Show the source as written, not Mermaid's error picture.
-      node.textContent = source;
-      node.classList.add("mermaid-failed");
-    }
-  }
+  for (const node of nodes) await drawDiagram(mermaid, node);
   attachDiagramAnimators();
+}
+
+/** Draws a folded diagram each time it is opened (the theme may differ). */
+function watchFoldedDiagrams(): void {
+  for (const fold of document.querySelectorAll<HTMLDetailsElement>(
+    "details.diagram-alt",
+  )) {
+    if (fold.dataset.watched) continue;
+    fold.dataset.watched = "1";
+    fold.addEventListener("toggle", () => {
+      if (!fold.open) return;
+      void (async () => {
+        const nodes = Array.from(
+          fold.querySelectorAll<HTMLElement>("pre.mermaid"),
+        );
+        const mermaid = await startMermaid(nodes);
+        if (!mermaid) return;
+        for (const node of nodes) await drawDiagram(mermaid, node);
+        attachDiagramAnimators(fold);
+      })();
+    });
+  }
 }
 
 /** Icons are decoration: if adding them fails, the plain diagram stays. */

@@ -51,6 +51,8 @@ type Book = {
 
 這張圖說明宣告物件時，TypeScript 怎麼拿型別逐一核對每個屬性：
 
+> ▶ 插畫：[拿型別 `Book` 一列一列核對物件 `favoriteBook` 的每個屬性](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-02/#story-day02-object-shape)
+
 ```mermaid
 flowchart LR
   subgraph shape["型別 Book：規定形狀"]
@@ -117,6 +119,8 @@ type Priority = "low" | "medium" | "high";
 
 可以把型別想成一個集合。這張圖說明 `string` 這個集合裝著所有文字，`Priority` 只圈出其中三個：
 
+> ▶ 插畫：[`Priority` 在 `string` 裡只圈出三個值，圈外的文字和打錯的字都會被擋下](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-02/#story-day02-union-set)
+
 ```mermaid
 flowchart LR
   subgraph all["string：任何文字都可以"]
@@ -178,6 +182,8 @@ if (note !== undefined) {
 ```
 
 TypeScript 看得懂這個檢查。進到大括號之後，它知道 `undefined` 已經被排除，型別就從 `string | undefined` 變成 `string`。型別的範圍變小了，所以叫做**型別縮小（narrowing）**。這張圖說明檢查前後型別的變化：
+
+> ▶ 插畫：[用 `if` 檢查 `note` 之後，兩條路上的型別各是什麼](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-02/#story-day02-narrowing)
 
 ```mermaid
 flowchart TD

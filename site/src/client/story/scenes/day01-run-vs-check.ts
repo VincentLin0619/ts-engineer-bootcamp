@@ -69,10 +69,11 @@ const scene: StoryScene = {
     },
     { id: "term", kind: "terminal", x: 323, y: 212, w: 290, rows: 3 },
     {
+      // Beside the output `three1`, clear of the command line above it.
       id: "huh",
       kind: "bubble",
-      x: 272,
-      y: 196,
+      x: 276,
+      y: 229,
       w: 44,
       text: { t: "?" },
       opacity: 0,

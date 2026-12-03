@@ -42,6 +42,8 @@
 
 下面這張圖說明四種操作和資料的關係：使用者的每個動作都會變成其中一種操作，四種操作面對的是同一份資料。
 
+> ▶ 插畫：[使用者的四種動作各自變成 CRUD 的一種操作，全都作用在同一個 Todo 陣列](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-05/#story-day05-crud-overview)
+
 ```mermaid
 flowchart LR
   U["使用者"] -->|"新增一筆"| C["Create<br/>createTodo"]
@@ -94,6 +96,8 @@ todos = createTodo(todos, { title: "買牛奶", priority: "high" });
 
 這張圖說明 `createTodo(todos, { title: "倒垃圾", priority: "low" })` 的資料流向：
 
+> ▶ 插畫：[`createTodo` 怎麼用 `nextId` 算出 3、組出新的 Todo，再放到新陣列的尾端](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-05/#story-day05-create-flow)
+
 ```mermaid
 flowchart LR
   A["舊陣列 todos<br/>#1 買牛奶、#2 寫作業"] --> N["nextId<br/>最大的 id 是 2，加 1 得到 3"]
@@ -116,6 +120,8 @@ flowchart LR
 `findTodoById` 用 Day 04 學過的 `find`。要找的 `id` 不一定存在，所以回傳型別是 `Todo | undefined`。
 
 這張圖說明讀取的兩種結果，以及呼叫的人該做什麼：
+
+> ▶ 插畫：[`findTodoById` 比對到就回傳那一筆，找不到就回傳 `undefined`，呼叫的人先檢查再使用](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-05/#story-day05-read-flow)
 
 ```mermaid
 flowchart LR
@@ -148,6 +154,8 @@ if (found === undefined) {
 `updateTodo` 的第三個參數 `TodoChanges` 每個屬性都是選用的，只需要傳入「想改的那幾個」。
 
 這張圖說明 `updateTodo(todos, 2, { done: true })` 之後，舊陣列和新陣列各自的內容：
+
+> ▶ 插畫：[`updateTodo` 用 `map` 做出新陣列：只有 #2 被複製並改成完成，舊陣列完全不變](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-05/#story-day05-update-flow)
 
 ```mermaid
 flowchart LR
@@ -188,6 +196,8 @@ todos.map((todo) => (todo.id === id ? { ...todo, ...changes } : todo))
 刪除不需要「拿掉」任何東西。用 `filter` 建一個新陣列，只放進 `id` 不相同的那幾筆就好。
 
 這張圖說明 `deleteTodo(todos, 2)` 的資料流向：
+
+> ▶ 插畫：[`deleteTodo` 用 `filter` 只留下 `id` 不是 2 的，舊陣列仍然有三筆](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-05/#story-day05-delete-flow)
 
 ```mermaid
 flowchart LR
@@ -233,6 +243,8 @@ CLI（command-line interface，命令列介面）是在終端機裡用文字操�
 ```
 
 這張圖說明整個 CLI 的運作方式：同一段流程不斷重複，直到讀到 `quit` 或沒有輸入為止。
+
+> ▶ 插畫：[Todo CLI 每讀一行就跑一圈：檢查、拆解、分派指令，做完再回到 `prompt`](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-05/#story-day05-cli-loop)
 
 ```mermaid
 flowchart TD

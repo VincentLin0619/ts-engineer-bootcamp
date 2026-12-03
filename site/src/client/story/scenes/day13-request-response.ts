@@ -2,6 +2,8 @@
 // The client writes a request (method and path, a header, a blank line, the
 // body), sends it, the server adds the item and answers with a response
 // (status code, header, body). The rows are the lesson's own example.
+// Then a second round from the same diagram: `GET /todos/1`, answered with
+// `200 OK` and that item.
 
 import type { StoryScene } from "../types.ts";
 
@@ -10,7 +12,7 @@ const WIRE = { x: 172, y: 226, length: 112 } as const;
 const scene: StoryScene = {
   id: "day13-request-response",
   title: "一問一答：request 與 response",
-  alt: "左邊是 client 的筆電，右邊是 server。client 寫好 request（POST /todos、標頭、body），裝進信封送到 server；server 新增一筆「買牛奶」，寫好 response（201 Created、標頭、新的那一筆），再裝進信封送回 client。",
+  alt: "左邊是 client 的筆電，右邊是 server。client 寫好 request（POST /todos、標頭、body），裝進信封送到 server；server 新增一筆「買牛奶」，寫好 response（201 Created、標頭、新的那一筆），再裝進信封送回 client。接著 client 再送 GET /todos/1，server 回 200 OK，body 是那一筆。",
   actors: [
     {
       id: "client",
@@ -176,6 +178,75 @@ const scene: StoryScene = {
       changes: [
         { actor: "response", opacity: 0, scale: 0.9, dur: 320 },
         { actor: "wire-out", opacity: 0, at: "with" },
+        { actor: "wire-back", opacity: 1, tone: "active", at: "with" },
+        { actor: "letter-back", opacity: 1, dur: 200 },
+        { actor: "letter-back", x: WIRE.x + 26, arc: 34, dur: 1000 },
+        { actor: "wire-back", tone: "none" },
+        { actor: "received", opacity: 1, scale: 1, at: "with" },
+      ],
+    },
+    {
+      caption:
+        "client 再送一個 request：`GET /todos/1`，讀取 id 為 1 的那一筆。",
+      changes: [
+        { actor: "received", opacity: 0, scale: 0.6 },
+        { actor: "letter-back", opacity: 0, at: "with" },
+        { actor: "wire-back", opacity: 0, at: "with" },
+        { actor: "wire-out", opacity: 1, at: "with" },
+        // Reset while hidden: a fresh card and the envelope back at the client.
+        {
+          actor: "request",
+          text: { r1: "", r2: "", r3: "" },
+          at: "with",
+        },
+        {
+          actor: "letter-out",
+          x: WIRE.x + 26,
+          scale: 1,
+          dur: 10,
+          at: "with",
+        },
+        { actor: "request", opacity: 1, scale: 1 },
+        {
+          actor: "request",
+          text: { r1: "GET /todos/1 HTTP/1.1" },
+          typing: true,
+        },
+        { actor: "letter-out", opacity: 1, dur: 200 },
+        { actor: "wire-out", tone: "active", at: "with" },
+        {
+          actor: "letter-out",
+          x: WIRE.x + WIRE.length - 26,
+          arc: 34,
+          dur: 1000,
+        },
+        { actor: "wire-out", tone: "none" },
+      ],
+    },
+    {
+      caption: "server 回 response：`200 OK`，body 是那一筆。",
+      changes: [
+        { actor: "request", opacity: 0, scale: 0.9, dur: 320 },
+        { actor: "letter-out", opacity: 0, scale: 0.6, at: "with" },
+        { actor: "response", text: { r1: "", r2: "", r3: "" }, at: "with" },
+        {
+          actor: "letter-back",
+          x: WIRE.x + WIRE.length - 26,
+          dur: 10,
+          at: "with",
+        },
+        { actor: "response", opacity: 1, scale: 1 },
+        {
+          actor: "response",
+          text: { r1: "HTTP/1.1 200 OK" },
+          typing: true,
+        },
+        {
+          actor: "response",
+          text: { r3: '{ "id": 1, "title": "買牛奶", … }' },
+          typing: true,
+        },
+        { actor: "wire-out", opacity: 0 },
         { actor: "wire-back", opacity: 1, tone: "active", at: "with" },
         { actor: "letter-back", opacity: 1, dur: 200 },
         { actor: "letter-back", x: WIRE.x + 26, arc: 34, dur: 1000 },

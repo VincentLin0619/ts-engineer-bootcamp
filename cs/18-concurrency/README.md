@@ -51,6 +51,8 @@ CS 04 說，**行程**是正在執行的程式，作業系統替每個行程劃�
 
 下面這張圖畫出兩間廚房：同一間的廚師共用記憶體，不同間的彼此看不到。
 
+> ▶ 插畫：[同一間廚房的兩位廚師共用工作檯，隔壁廚房的記憶體看不到](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/18-concurrency/#story-cs18-process-threads)
+
 ```mermaid
 flowchart TD
   P1["行程 A（一間廚房）"] -->|"裡面有"| T1["執行緒 1<br/>自己的 call stack"]
@@ -134,6 +136,8 @@ B 讀的時候 A 還沒寫回，兩個都以為是 0，A 加的那一次被 B �
 
 這把鑰匙叫做**鎖（lock）**，也叫互斥鎖（mutex，mutual exclusion 的縮寫）。拿鑰匙叫上鎖，掛回去叫解鎖。上鎖和解鎖之間那段碰到共用資料、一次只准一條執行緒進去的程式，叫做**臨界區段（critical section）**。
 
+> ▶ 插畫：[廚師 A 拿走牆上唯一的鎖去改白板，廚師 B 只能等，等鎖還回來再試一次](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/18-concurrency/#story-cs18-lock-flow)
+
 ```mermaid
 flowchart TD
   A["想改共用的資料"] -->|"先上鎖"| B{"鎖空著嗎？"}
@@ -170,6 +174,8 @@ B 在第 2 輪就想進去，但鎖在 A 手上，只好等。等 B 拿到鎖、
 鎖不是免費的：等鎖的時間就是浪費掉的時間，臨界區段越長，大家等越久。鎖還會帶來一個新的麻煩。
 
 廚房裡的刀子和砧板各只有一套，一次只有一個人能用，等於各有一把鎖。廚師 A 先拿了刀子，接著要砧板；廚師 B 先拿了砧板，接著要刀子。A 等 B 放開砧板，B 等 A 放開刀子，誰都不先放手，兩個人就永遠站在那裡。這叫做**死結（deadlock）**。下圖的箭頭繞成了一個圈：
+
+> ▶ 插畫：[A 拿著刀子等砧板，B 拿著砧板等刀子，等待繞成一個圈](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/18-concurrency/#story-cs18-deadlock)
 
 ```mermaid
 flowchart LR
@@ -228,6 +234,8 @@ ATM：領出 80，剩下 20
 手機：領出 80，剩下 -60
 最後餘額：-60
 ```
+
+> ▶ 插畫：[手機和 ATM 都在 `await` 之前檢查餘額，醒來後直接扣款，餘額變成 −60](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/18-concurrency/#story-cs18-check-then-act)
 
 ```mermaid
 sequenceDiagram

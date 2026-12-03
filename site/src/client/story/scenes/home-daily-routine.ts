@@ -107,7 +107,7 @@ const scene: StoryScene = {
       id: "next",
       kind: "pill",
       x: 356,
-      y: 132,
+      y: 112,
       w: 92,
       text: { t: "下一天 ›" },
       opacity: 0,
@@ -180,6 +180,8 @@ const scene: StoryScene = {
         { actor: "exercise", opacity: 0, scale: 0.94 },
         { actor: "passed", opacity: 0, at: "with" },
         { actor: "code", opacity: 0, at: "with" },
+        // The terminal is done with; its place goes to 「下一天」.
+        { actor: "term", opacity: 0, at: "with" },
         { actor: "checks", opacity: 1, scale: 1 },
         { actor: "checks", text: { k1: { text: "✓", tone: "ok" } }, at: 1000 },
         { actor: "checks", text: { k2: { text: "✓", tone: "ok" } }, at: 1300 },

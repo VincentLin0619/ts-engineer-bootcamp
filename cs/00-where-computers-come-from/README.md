@@ -28,6 +28,8 @@
 
 計算機、手機、提款機、捷運閘門都是電腦，都在做這四件事。下面這張圖拆解你每天刷悠遊卡進站時，閘門裡的電腦做了什麼：
 
+> ▶ 插畫：[刷悠遊卡進站時，閘門裡的電腦怎麼輸入、處理、儲存、輸出](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/00-where-computers-come-from/#story-cs00-card-gate)
+
 ```mermaid
 flowchart LR
   %% step: 卡片靠近感應區，閘門讀到卡片裡的資料
@@ -53,6 +55,8 @@ flowchart LR
 - **1837 年**，英國的 Babbage 設計了「分析機」：有負責計算的部分、有記住數字的部分，用打孔卡輸入指令。它最後沒有造完，但設計已經和現代電腦很像。
 - **1843 年**，Ada Lovelace 替分析機寫了一份「一步一步算出一串數字」的步驟。這被認為是世界上第一個程式。
 
+> ▶ 插畫：[從算盤到 Ada Lovelace 的程式，機械時代一步一步長出來](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/00-where-computers-come-from/#story-cs00-mechanical-age)
+
 ```mermaid
 flowchart TD
   A["算盤<br/>工具幫忙記數字"] -->|"機器開始自己算"| B["Pascal 的計算機<br/>1642 年，齒輪做加減"]
@@ -70,6 +74,8 @@ flowchart TD
 - **1958–1959 年**，積體電路出現：把很多電晶體做在同一片晶片上。
 - **1971 年**，Intel 4004 是第一顆商用的微處理器：一整顆 CPU（電腦裡負責計算的晶片，第 5 節會詳細講）就在一片晶片上，裡面約有 2,300 個電晶體。
 - **1981 年**，IBM PC 讓電腦走進辦公室和家庭；**2007 年**，iPhone 把電腦放進口袋。現在一支手機的晶片裡，有上百億個電晶體。
+
+> ▶ 插畫：[從 ENIAC 到 iPhone，開關越做越小，電腦也越來越小](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/00-where-computers-come-from/#story-cs00-electronic-age)
 
 ```mermaid
 flowchart TD
@@ -122,6 +128,8 @@ ENIAC 換一種計算要重新接線，非常麻煩。1945 年，數學家馮紐
 - **記憶體**：放正在執行的程式，以及它要用的資料。
 - **輸入與輸出裝置**：鍵盤、滑鼠、鏡頭、螢幕、喇叭。
 
+> ▶ 插畫：[資料送進記憶體，CPU 拿出來計算、寫回，再送到輸出裝置](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/00-where-computers-come-from/#story-cs00-von-neumann)
+
 ```mermaid
 flowchart LR
   IN["輸入裝置<br/>鍵盤、滑鼠、鏡頭"] -->|"送進資料"| MEM["記憶體<br/>放程式和資料"]
@@ -131,6 +139,8 @@ flowchart LR
 ```
 
 CPU 一整天只重複做一件事：從記憶體拿下一個指令、看懂它要做什麼、執行它，然後再拿下一個。現在的 CPU 每秒可以重複幾十億次。
+
+> ▶ 插畫：[CPU 一直重複的三件事：拿指令、看懂指令、執行](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/00-where-computers-come-from/#story-cs00-fetch-execute)
 
 ```mermaid
 flowchart TD
@@ -157,6 +167,8 @@ flowchart TD
 記憶體大約比 SSD 快上千倍，但同樣的價錢，SSD 能放的東西多很多。所以一台筆電常見的配置是 16 GB 的記憶體，加上 512 GB 或 1 TB 的 SSD（GB、TB 是容量單位，下一課會講）。
 
 這也解釋了「打開 App」是什麼意思：程式平常存在 SSD 裡，打開時，電腦把它複製一份到記憶體，CPU 才能一個指令一個指令地執行。打開一張照片也是一樣：
+
+> ▶ 插畫：[點兩下照片之後，照片檔怎麼從 SSD 走到螢幕](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/00-where-computers-come-from/#story-cs00-open-photo)
 
 ```mermaid
 flowchart TD

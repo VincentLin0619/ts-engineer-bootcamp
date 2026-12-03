@@ -61,6 +61,8 @@
 
 這張圖說明用索引取出 `todos[0]` 再讀它的 `title`，在有沒有嚴格檢查的情況下，各會發生什麼事：
 
+> ▶ 插畫：[讀 `todos[0].title`：嚴格度選項沒打開會在執行時當掉，打開了會先被擋下](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-07/#story-day07-strict-index)
+
 ```mermaid
 flowchart TD
   A["const first = todos[0]<br/>陣列有可能是空的"] --> B{"嚴格度選項<br/>有沒有打開？"}
@@ -94,6 +96,8 @@ flowchart TD
 `any` 的意思是「不要檢查這個值」，任何操作都會通過。`unknown` 的意思是「我不知道這是什麼」，任何操作都要先檢查才會通過。兩者都能接受任何值，安全程度完全相反。
 
 這張圖是替一個值決定型別時的判斷流程：
+
+> ▶ 插畫：[替一個值決定型別：精確的型別、`unknown` 加上檢查，以及不採用的 `any`](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-07/#story-day07-pick-a-type)
 
 ```mermaid
 flowchart TD

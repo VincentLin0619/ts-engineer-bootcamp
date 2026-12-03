@@ -43,6 +43,8 @@ Day 13 學過狀態碼的第一位數字：`4` 是 client 的問題，`5` 是 se
 
 Day 10 把錯誤分成 `ValidationError` 與 `TodoNotFoundError` 兩個類別，今天這個分類直接對應到狀態碼。下圖是 handler 丟出錯誤之後的流程：
 
+> ▶ 插畫：[handler 丟出的錯誤，怎麼變成 400、404 或 500](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-16/#story-day16-error-mapping)
+
 ```mermaid
 flowchart TD
   A["handler 執行到一半丟出錯誤"] --> B["Bun.serve 的 error(error)<br/>交給 toErrorResponse"]
@@ -86,7 +88,9 @@ async function readJsonBody(request: Request): Promise<unknown> {
 
 ### 4. 一個錯誤從丟出到變成 404
 
-下圖是 `GET /todos/99` 的來回。錯誤在最底下的 `TodoService` 丟出，一路往上傳，最後在 `error` 選項變成 404：
+下圖是 `GET /todos/99` 的來回。Repository 找不到那一筆，錯誤在 `TodoService` 丟出，一路往上傳，最後在 `error` 選項變成 404：
+
+> ▶ 插畫：[`GET /todos/99` 一路往下找，再帶著 404 回到 client](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-16/#story-day16-not-found-trip)
 
 ```mermaid
 sequenceDiagram
@@ -131,6 +135,8 @@ sequenceDiagram
 測試的工作是「程式壞掉時要失敗」。一個不管程式對錯都會通過的測試，比沒有測試更糟，因為它讓你以為沒問題。
 
 確認測試有效的方法：故意把程式改壞，看測試會不會失敗。
+
+> ▶ 插畫：[同一個檢查，對正確的 server 通過、對寫壞的 server 失敗](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-16/#story-day16-broken-server-check)
 
 ```mermaid
 flowchart LR

@@ -101,6 +101,8 @@ const response = await fetch(url, {
 
 下圖是一次呼叫的完整過程。注意有**兩次** `await`：第一次等 response 的開頭（狀態碼與標頭），第二次等 body 讀完：
 
+> ▶ 插畫：[第一次 `await` 先拿到狀態碼與標頭，檢查 `response.ok` 後，第二次 `await` 才讀完 body](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-14/#story-day14-fetch-two-awaits)
+
 ```mermaid
 sequenceDiagram
   participant P as 你的程式
@@ -144,6 +146,8 @@ export function parseWeather(body: unknown): Weather {
 ### 5. 兩種失敗
 
 呼叫 API 可能在兩個地方失敗，處理方式完全不同：
+
+> ▶ 插畫：[沒收到 response 時 `fetch` 直接 throw；收到 4xx、5xx 時 `fetch` 不會 throw，要自己檢查](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-14/#story-day14-two-failures)
 
 ```mermaid
 flowchart TD

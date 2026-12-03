@@ -46,6 +46,8 @@ console.log(myBook.title, myBook.pages);
 
 輸出 `小王子 96`。`borrowBook` 執行時，stack 上有它的筆記紙，寫著 `title`、`pages`、`book`。物件本身在 heap 裡，`book` 存的只是它在書庫的位置，也就是 Day 04 的**參考**、CS 09 的**指標**，像一張寫著書架號碼的借書單。return 之後，筆記紙丟掉了，`pages` 這些變數跟著消失；物件卻還在 heap 裡，因為 `myBook` 拿到了那張借書單的影本。
 
+> ▶ 插畫：[`borrowBook` 的筆記紙疊在書桌上、物件放進書庫；return 後筆記紙丟掉，`myBook` 拿到同一個參考](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/17-memory-management/#story-cs17-stack-and-heap)
+
 ```mermaid
 flowchart LR
   subgraph stack["stack（書桌）"]
@@ -80,6 +82,8 @@ flowchart LR
 借 1 格（D）：從 3 開始  ■ ■ ■ ■ □ ■ ■ ■ □ □
 借 3 格（E）：找不到     空位共 3 格，最長卻只有連續 2 格
 ```
+
+> ▶ 插畫：[櫃台用 first fit 在 10 格書架上找空位：借 1 格找到第 3 格，借 3 格找不到](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/17-memory-management/#story-cs17-first-fit)
 
 ```mermaid
 flowchart TD
@@ -134,6 +138,8 @@ CS 05 用清潔員比喻**垃圾回收（garbage collection）**。換成圖書�
 第二種叫做**標記清除（mark and sweep）**。館員從**根**（root）出發：根是程式不用經過別人就拿得到的參考，例如每張筆記紙上的變數，以及檔案最外層的變數（Day 03 的作用域）。CS 16 的樹只有最上面一個根；這裡的根可以有很多個，它們是館員巡視的起點，所以練習 2 的 `roots` 是一個陣列。館員沿著參考一路走，走到的書都做記號（標記）；走完之後，沒有記號的全部收回（清除）。這就是 CS 16 的圖走訪：物件是節點，參考是邊。
 
 下面這張圖裡，A、B、C 從根走得到，會留下；D 和 E 互相指著，參考計數都是 1，但從根走不到，標記清除會把它們收掉：
+
+> ▶ 插畫：[參考計數收不回互相指著的 D 和 E；標記清除從根走一遍，收回走不到的](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/17-memory-management/#story-cs17-mark-and-sweep)
 
 ```mermaid
 flowchart LR
@@ -220,6 +226,8 @@ Rust 走第三條路：不靠人記得還，也不派館員巡視，而是讓每
 4. 只想讓別人看一下、不轉登記，叫做**借用（borrow）**。
 
 這些規則由編譯器在執行之前檢查。所以執行時不用館員、沒有暫停；還書是自動的，一般情況下不會忘了還；移交之後舊的名字就不能再用，所以還了又用、還兩次這兩種錯誤，在一般的 Rust 程式裡根本編譯不過。
+
+> ▶ 插畫：[`s1` 移交給 `s2` 之後不能再用；`s2` 離開作用域，書自動還回書庫](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/17-memory-management/#story-cs17-ownership-move)
 
 ```mermaid
 flowchart TD

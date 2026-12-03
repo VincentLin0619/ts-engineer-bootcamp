@@ -78,6 +78,8 @@
 
 閘門檢查的時候，有一個聰明的偷懶方法：如果第一步就讀不到卡，答案已經確定是「不開門」，後面的餘額根本不用查。
 
+> ▶ 插畫：[閘門一關一關檢查，答案一確定就不再往下查](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/03-boolean-logic/#story-cs03-gate-short-circuit)
+
 ```mermaid
 flowchart TD
   A["你走到閘門<br/>刷卡"] -->|"閘門開始檢查"| Q1{"卡片讀得到嗎？"}
@@ -131,6 +133,8 @@ OR：兩個開關並排（並聯）
 
 仔細看：「這一位」那一欄，和 XOR 的真值表一模一樣；「進位」那一欄，和 AND 的真值表一模一樣。所以只要一個 XOR 閘加一個 AND 閘，就能把兩個位元相加。這個電路叫做**半加器（half adder）**。
 
+> ▶ 插畫：[用半加器算 1 + 1：XOR 給這一位，AND 給進位](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/03-boolean-logic/#story-cs03-half-adder)
+
 ```mermaid
 flowchart LR
   A["位元 A"] -->|"送進 XOR"| X["XOR 閘<br/>剛好一個是 1 才輸出 1"]
@@ -165,6 +169,8 @@ NOT (卡片讀得到 AND 餘額夠)
 - NOT (A OR B) ＝ (NOT A) AND (NOT B)
 
 記法：NOT 走進括號時，每個條件都要加上 NOT，而且 AND 和 OR 要互換。
+
+> ▶ 插畫：[「什麼時候不開門？」寫出來之後，NOT 走進括號、AND 換成 OR](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/03-boolean-logic/#story-cs03-de-morgan)
 
 ```mermaid
 flowchart TD

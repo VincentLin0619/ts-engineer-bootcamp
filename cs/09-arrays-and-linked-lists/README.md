@@ -46,6 +46,8 @@ CS 04 說過，記憶體像一大排編了號的格子，每一格有自己的�
 
 這張圖是讀取 `scores[3]` 的過程：
 
+> ▶ 插畫：[讀取索引 3 的那一格：查起點、套算式，直接跳到位址 1024](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/09-arrays-and-linked-lists/#story-cs09-array-index)
+
 ```mermaid
 flowchart LR
   A["要讀 scores[3]"] -->|"查陣列的起點"| B["起點位址 1000<br/>每格 8 個位元組"]
@@ -62,6 +64,8 @@ flowchart LR
 ### 3. 在陣列中間插入或刪除：後面的人全部要挪位子
 
 連號座位的缺點，出現在有人要插進來的時候。朋友們坐在 11 到 14 號，現在要讓一個新朋友坐在第二個位子（索引 1）。因為座位要連號，第二個位子之後的每個人，都得往右挪一格：
+
+> ▶ 插畫：[把 15 插在索引 1：從最後一個人開始，一個一個往右挪](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/09-arrays-and-linked-lists/#story-cs09-array-insert)
 
 ```mermaid
 flowchart LR
@@ -88,6 +92,8 @@ flowchart LR
 另一種坐法：朋友們分散坐在電影院各處，哪裡有空位就坐哪裡。但每個人手上都有一張紙條，寫著「下一個朋友坐在幾排幾號」。你只要記得第一個人坐在哪裡，就能順著紙條，一個一個找到所有人。最後一個人的紙條上寫著「沒有下一個了」。
 
 這種排法叫做**鏈結串列（linked list）**。每一個人是一個**節點（node）**，節點裝兩樣東西：自己的值，以及下一個節點在哪裡。第一個節點叫做**頭（head）**。
+
+> ▶ 插畫：[head 指向甲，順著每個節點的 next 走到乙、丙，最後是 null](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/09-arrays-and-linked-lists/#story-cs09-linked-list)
 
 ```mermaid
 flowchart LR
@@ -134,6 +140,8 @@ while (node !== null) {
 **加在最前面：O(1)**。新朋友隨便找個空位坐，紙條寫上原本第一個人的座位，然後你改記新朋友的座位。原本的人都不用動。
 
 **在某個人後面插入：O(1)，前提是你已經站在那個人旁邊**。要讓新朋友排在乙和丙中間，只要改兩張紙條：
+
+> ▶ 插畫：[在乙後面插入新朋友：先寫新朋友的紙條，再改乙的紙條](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/09-arrays-and-linked-lists/#story-cs09-list-insert)
 
 ```mermaid
 flowchart TD

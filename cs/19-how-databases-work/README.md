@@ -26,6 +26,8 @@ Day 11 的 `JsonFileTodoRepository` 把所有待辦事項存成一個 JSON 檔�
 
 下面這張圖是第二個問題：兩個程式幾乎同時新增一筆待辦事項。
 
+> ▶ 插畫：[兩個程式同時讀、改、寫 todos.json，後寫的蓋掉先寫的](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/19-how-databases-work/#story-cs19-json-race)
+
 ```mermaid
 sequenceDiagram
   participant A as 程式 A
@@ -114,6 +116,8 @@ SEARCH todos USING INTEGER PRIMARY KEY (rowid=?)
 
 下面是一棵小小的 B-tree，每個節點放 1 到 3 個 key。節點裡的 key 由小到大排好；每兩個 key 之間有一條往下的路，通往介於兩者之間的 key：
 
+> ▶ 插畫：[在 B-tree 裡找 25 和 42，都只看 3 個節點](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/19-how-databases-work/#story-cs19-btree-search)
+
 ```mermaid
 flowchart TD
   R["40"] -->|"比 40 小"| L["15, 30"]
@@ -162,6 +166,8 @@ SCAN todos
 
 查詢規劃器的判斷，畫成圖是這樣：
 
+> ▶ 插畫：[查詢規劃器看有沒有索引，挑出 SCAN 或 SEARCH](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/19-how-databases-work/#story-cs19-query-planner)
+
 ```mermaid
 flowchart TD
   A["SELECT ... WHERE 某一欄 = ?"] -->|"交給查詢規劃器"| B{"這一欄有索引嗎？"}
@@ -187,6 +193,8 @@ flowchart TD
 - `BEGIN`：交易開始。之後的變更都先記著，還不算數。
 - `COMMIT`：全部做完了，讓所有變更一起生效。
 - `ROLLBACK`：中途出錯，取消這個交易裡的所有變更，回到 `BEGIN` 之前的樣子。
+
+> ▶ 插畫：[小美轉 300 元給阿明：都成功就 COMMIT，出錯就 ROLLBACK](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/19-how-databases-work/#story-cs19-transaction)
 
 ```mermaid
 flowchart TD

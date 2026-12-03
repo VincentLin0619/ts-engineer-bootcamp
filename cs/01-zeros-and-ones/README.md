@@ -32,6 +32,8 @@
 
 規則是：**每多一個位元，組合數就乘以 2。** n 個位元有 2ⁿ 種組合（2 乘以自己 n 次）。
 
+> ▶ 插畫：[從 1 個位元到 8 個位元：每多一個位元，組合數就乘以 2](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/01-zeros-and-ones/#story-cs01-bits-double)
+
 ```mermaid
 flowchart LR
   A["1 個位元<br/>2 種：0、1"] -->|"多一個位元，乘以 2"| B["2 個位元<br/>4 種"]
@@ -103,6 +105,8 @@ flowchart LR
 
 這個做法畫成流程圖是這樣。在網站上可以按「闖關」，自己走一次：
 
+> ▶ 插畫：[用 13 走一次「除以 2，記下餘數」，由下往上讀出 1101](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/01-zeros-and-ones/#story-cs01-to-binary)
+
 ```mermaid
 flowchart TD
   S["拿到一個數字<br/>例如 13"] -->|"開始"| Q{"數字是 0 嗎？"}
@@ -121,6 +125,8 @@ flowchart TD
 一個位元能表示的東西太少，所以電腦習慣把 **8 個位元**當成一組，叫做一個**位元組（byte）**。一個位元組有 2⁸ = 256 種組合，可以表示 0 到 255 的數字，或一個英文字母。
 
 位元組再往上，每 1,000 倍換一個單位：
+
+> ▶ 插畫：[8 個位元是一個位元組，再往上每 1,000 倍換一個單位](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/01-zeros-and-ones/#story-cs01-byte-units)
 
 ```mermaid
 flowchart LR

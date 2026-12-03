@@ -27,7 +27,9 @@
 
 CS 05 說過，TypeScript 是「加上型別的 JavaScript」。CS 02 說過，型別（type）告訴電腦「這串位元要用什麼規則讀」。寫程式時，型別說明一個值是哪一種資料：文字、數字，還是真假值。
 
-電腦實際執行的是 JavaScript。型別只在你寫程式、檢查程式時有用，執行前會被整個拿掉。所以同一支 `.ts` 檔案（副檔名 `.ts` 代表 TypeScript 程式）有兩條路可以走，就是 CS 05 最後那張圖裡，從 `hello.ts` 出發的那兩條路：
+電腦實際執行的是 JavaScript。型別只在你寫程式、檢查程式時有用，執行前會被整個拿掉。所以同一支 `.ts` 檔案（副檔名 `.ts` 代表 TypeScript 程式）有兩條路可以走，就是 CS 05 最後那張圖裡，從 `hello.ts` 出發的那兩條路。下面用一個故意寫錯型別的檔案，把兩條路各走一次（這個檔案在逐步解說的步驟 4 會親手試）：
+
+> ▶ 插畫：[同一個有型別錯誤的檔案，打 `bun run` 和打 `bun check` 各會發生什麼事](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#story-day01-run-vs-check)
 
 ```mermaid
 flowchart LR
@@ -45,10 +47,6 @@ flowchart LR
 - `bun check` 只負責檢查型別，**不會**執行程式。
 - 專業的做法是兩個都跑：先 `bun check` 確認沒有型別錯誤，再 `bun run`。
 
-下面用一個故意寫錯型別的檔案，把兩條路各走一次。這個檔案在逐步解說的步驟 4 會親手試：
-
-> ▶ 插畫：[同一個有型別錯誤的檔案，打 `bun run` 和打 `bun check` 各會發生什麼事](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#story-day01-run-vs-check)
-
 ### 2. 變數：幫值取名字
 
 寫程式時常常要記住一個值，之後再拿出來用，例如課程名稱、已經完成了幾天。做法是替這個值取一個名字，就像在東西上貼一張名牌：之後叫這個名字，就拿得到那個值。這種「一個名字指向一個值」叫做**變數（variable）**。CS 04 說過，值實際上放在記憶體的某個位址；名字是寫給人看的，位址交給電腦去記。
@@ -64,6 +62,8 @@ flowchart LR
 
 用 `let` 宣告的變數可以**重新指派（reassign）**：把名牌撕下來，貼到另一個值上。下圖是 `completedDays` 從 0 改成 1：
 
+> ▶ 插畫：[名牌 `completedDays` 從值 0 撕下來，貼到值 1 上](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#story-day01-let-reassign)
+
 ```mermaid
 flowchart LR
   subgraph s1["let completedDays = 0"]
@@ -76,6 +76,8 @@ flowchart LR
 ```
 
 用 `const` 宣告的變數不能重新指派，名牌一貼上就撕不下來：
+
+> ▶ 插畫：[`courseName` 鎖定在一個值上，想改指向別的值會被 `bun check` 擋下](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#story-day01-const-lock)
 
 ```mermaid
 flowchart LR
@@ -118,6 +120,8 @@ let completedDays = 0; // TypeScript infers: number
 ### 4. 型別檢查怎麼保護你
 
 當你把一個值指派給變數，TypeScript 會比對「值的型別」和「變數的型別」：
+
+> ▶ 插畫：[`bun check` 比對 `"three"` 和 `completedDays` 的型別，不符合就回報 `TS2322`](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-01/#story-day01-type-check)
 
 ```mermaid
 flowchart TD

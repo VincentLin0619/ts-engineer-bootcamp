@@ -58,6 +58,8 @@ console.log(total); // 90
 
 這張圖是 `total` 這個狀態在迴圈裡怎麼一步一步改變：
 
+> ▶ 插畫：[`total` 跟著迴圈一步一步改變：0、0、55、90](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/15-programming-paradigms/#story-cs15-imperative-total)
+
 ```mermaid
 flowchart LR
   A["total = 0"] -->|"紅茶：中杯，不加"| B["total = 0"]
@@ -149,6 +151,8 @@ console.log(largeTotal); // 90
 
 這張圖是資料流過每一台「機器」的樣子：
 
+> ▶ 插畫：[`orders` 流過 `filter`、`map`、`reduce` 三台機器，變成 90](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/15-programming-paradigms/#story-cs15-filter-map-reduce)
+
 ```mermaid
 flowchart LR
   A["orders<br/>紅茶 M 30<br/>珍珠奶茶 L 55<br/>綠茶 L 35"] -->|"filter：留下大杯"| B["珍珠奶茶 L 55<br/>綠茶 L 35"]
@@ -212,6 +216,8 @@ console.log(counterB()); // 1
 ```
 
 `makeCounter` 已經 `return` 了，照理說它的 `count` 應該跟著消失。但回傳的箭頭函式還用得到 `count`，所以 `count` 被留了下來，跟著那個函式走。函式加上它記住的周圍變數，叫做 **closure（閉包）**。
+
+> ▶ 插畫：[`makeCounter` 結束後，`count` 跟著箭頭函式留下來](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/15-programming-paradigms/#story-cs15-closure-counter)
 
 ```mermaid
 flowchart TD
@@ -281,6 +287,8 @@ console.log(Object.keys(closureCard)); // [ "addStamp", "stamps" ]
 | 步驟很短，或要一邊走一邊記好幾個值 | 命令式   | CS 12 的二分搜尋，用 `left`、`right` 一步一步縮小範圍 |
 
 程式不可能完全沒有副作用：不印出結果、不存資料，程式就沒有用了。好的做法是**把副作用集中在最外層**，裡面盡量是純函式。Day 10 的分層已經這樣做：規定 `TodoService` 裡不可以出現 `console.log` 或 `prompt`，讀輸入、印輸出都放在最外層的 CLI；而 `cli.ts` 裡把一筆待辦事項變成一行文字的 `formatTodo`，本身是純函式。
+
+> ▶ 插畫：[`done 1` 進到 CLI：副作用留在 CLI，`formatTodo` 是純函式](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/15-programming-paradigms/#story-cs15-functional-core)
 
 ```mermaid
 flowchart LR

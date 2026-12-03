@@ -33,6 +33,8 @@ Day 13 寫出了 Todo API 的端點表，Day 14 學會用 `fetch` 呼叫別人�
 
 Day 13 先寫好約定，今天照著約定實作。端點表的每一列都會變成一個 handler，handler 再呼叫 `TodoService` 的一個方法：
 
+> ▶ 插畫：[端點表一列一列變成 handler，各自呼叫 `TodoService` 的一個方法](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-15/#story-day15-endpoints-to-service)
+
 ```mermaid
 flowchart LR
   P["POST /todos"] --> C["C：Create<br/>service.add"]
@@ -112,6 +114,8 @@ export function parseNewTodoBody(body: unknown): NewTodoBody {
 
 下圖是今天完成後的架構。箭頭是「誰使用誰」，只會由上往下：
 
+> ▶ 插畫：[由上往下長出今天的分層：兩個入口共用同一個 `TodoService`](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-15/#story-day15-layered-architecture)
+
 ```mermaid
 flowchart TD
   U["client<br/>curl、fetch、瀏覽器"] -->|"HTTP"| H["http-api.ts<br/>HTTP 入口（今天新增）"]
@@ -133,6 +137,8 @@ flowchart TD
 - 新增入口不必動下面任何一層，這是 Day 10 分層的回報。
 
 下圖是一個 `POST /todos` 從進來到回去，依序經過哪些層：
+
+> ▶ 插畫：[一個 `POST /todos` 一層層往下走，再帶著新的 `Todo` 回到 client](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-15/#story-day15-post-through-layers)
 
 ```mermaid
 sequenceDiagram
@@ -184,6 +190,8 @@ error(error) {
 網路斷線時，client 不知道 request 有沒有送到。最簡單的處理是再送一次，但這安不安全，要看方法是不是冪等（idempotent）：**同一個 request 送一次和送很多次，server 最後的狀態一樣**。
 
 下圖是同一個 request 因為斷線被送了兩次：
+
+> ▶ 插畫：[同一個 request 送了兩次：`POST` 多做一次，`PUT` 與 `DELETE` 結果不變](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-15/#story-day15-idempotent-retry)
 
 ```mermaid
 flowchart TD

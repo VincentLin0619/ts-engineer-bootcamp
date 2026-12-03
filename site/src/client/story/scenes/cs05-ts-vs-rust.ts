@@ -1,0 +1,286 @@
+// CS 05, 「JavaScript、TypeScript、Bun、Rust 各在哪裡」: how hello.ts and
+// main.rs each become something the CPU runs. `bun check` only checks;
+// `bun run` strips the types and hands JavaScript to the JavaScriptCore
+// engine, which interprets and JIT-compiles it into instructions. Rust's
+// compiler checks and translates the whole file into a machine-code file
+// before anything runs. Same pieces as day01-run-vs-check (file, lens, JS
+// pill, gear engine), with CS 05's wording.
+
+import type { StoryScene } from "../types.ts";
+
+// The CPU both roads end at.
+const CPU = { x: 412, y: 170 } as const;
+
+const scene: StoryScene = {
+  id: "cs05-ts-vs-rust",
+  title: "TypeScript 和 Rust 怎麼跑起來",
+  alt: "上面一排是 hello.ts：打 bun check 只檢查，列出型別錯誤、不執行；打 bun run 先拿掉型別變成 JavaScript，交給 JavaScriptCore 引擎邊直譯邊即時編譯，變成指令給 CPU 執行。下面一排是 main.rs：編譯器檢查並翻譯，產生機器碼檔案，型別錯誤在這一步就擋下，再由作業系統執行，交給同一顆 CPU。",
+  height: 320,
+  floor: null,
+  actors: [
+    // TypeScript, top row.
+    {
+      id: "ts",
+      kind: "file",
+      x: 100,
+      y: 62,
+      w: 150,
+      rows: 1,
+      text: { name: "hello.ts", badge: "TS" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "ts-lines",
+      kind: "lines",
+      x: 90,
+      y: 78,
+      w: 110,
+      widths: [0.8, 0.5],
+      opacity: 0,
+    },
+    { id: "lens", kind: "lens", x: 50, y: 72, opacity: 0 },
+    {
+      id: "to-check",
+      kind: "arrow",
+      x: 100,
+      y: 99,
+      dx: 0,
+      dy: 24,
+      text: { t: "bun check" },
+      opacity: 0,
+    },
+    {
+      id: "check",
+      kind: "box",
+      icon: "alert",
+      x: 100,
+      y: 150,
+      w: 150,
+      text: { t: "列出型別錯誤" },
+      opacity: 0,
+    },
+    {
+      id: "to-run",
+      kind: "arrow",
+      x: 178,
+      y: 62,
+      dx: 54,
+      dy: 0,
+      text: { t: "bun run" },
+      opacity: 0,
+    },
+    {
+      id: "js",
+      kind: "pill",
+      x: 100,
+      y: 62,
+      w: 48,
+      text: { t: "JS" },
+      opacity: 0,
+    },
+    {
+      id: "engine",
+      kind: "box",
+      icon: "gear",
+      x: 292,
+      y: 62,
+      w: 112,
+      text: { t: "引擎" },
+      opacity: 0,
+    },
+    {
+      id: "engine-note",
+      kind: "label",
+      x: 292,
+      y: 104,
+      size: 13,
+      opacity: 0,
+    },
+    {
+      id: "to-cpu",
+      kind: "arrow",
+      x: 352,
+      y: 90,
+      dx: 44,
+      dy: 54,
+      side: "right",
+      text: { t: "變成指令" },
+      opacity: 0,
+    },
+    {
+      id: "cpu",
+      kind: "box",
+      icon: "cube",
+      x: CPU.x,
+      y: CPU.y,
+      w: 120,
+      text: { t: "CPU 執行" },
+      opacity: 0,
+    },
+    // Rust, bottom row.
+    {
+      id: "rs",
+      kind: "file",
+      x: 100,
+      y: 262,
+      w: 150,
+      rows: 1,
+      text: { name: "main.rs" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "rs-lines",
+      kind: "lines",
+      x: 90,
+      y: 278,
+      w: 110,
+      widths: [0.7, 0.9],
+      opacity: 0,
+    },
+    {
+      id: "to-comp",
+      kind: "arrow",
+      x: 178,
+      y: 262,
+      dx: 40,
+      dy: 0,
+      opacity: 0,
+    },
+    {
+      id: "comp",
+      kind: "box",
+      icon: "gear",
+      x: 274,
+      y: 262,
+      w: 104,
+      text: { t: "編譯器" },
+      opacity: 0,
+    },
+    {
+      id: "to-bin",
+      kind: "arrow",
+      x: 328,
+      y: 262,
+      dx: 28,
+      dy: 0,
+      opacity: 0,
+    },
+    {
+      id: "bin",
+      kind: "file",
+      x: 416,
+      y: 262,
+      w: 116,
+      rows: 1,
+      tint: "iris",
+      text: { name: "機器碼" },
+      opacity: 0,
+      scale: 0.94,
+    },
+    {
+      id: "bin-lines",
+      kind: "lines",
+      x: 408,
+      y: 278,
+      w: 80,
+      widths: [0.9, 0.6],
+      tint: "iris",
+      opacity: 0,
+    },
+    {
+      id: "to-os",
+      kind: "arrow",
+      x: 416,
+      y: 225,
+      dx: 0,
+      dy: -27,
+      text: { t: "作業系統執行" },
+      opacity: 0,
+    },
+  ],
+  beats: [
+    {
+      caption: "`hello.ts` 是 TypeScript 原始碼，有兩個指令可以用。",
+      changes: [
+        { actor: "ts", opacity: 1, scale: 1 },
+        { actor: "ts-lines", opacity: 1 },
+        { actor: "engine", opacity: 1, at: "with" },
+      ],
+    },
+    {
+      caption: "`bun check` 只檢查：列出型別錯誤，不執行程式。",
+      changes: [
+        { actor: "lens", opacity: 1 },
+        { actor: "lens", x: 150, dur: 900 },
+        { actor: "lens", opacity: 0 },
+        { actor: "to-check", opacity: 1, at: "with" },
+        { actor: "check", opacity: 1 },
+        { actor: "engine", tone: "dim", at: "with" },
+        { actor: "engine-note", text: { t: "不執行" }, opacity: 1, at: "with" },
+      ],
+    },
+    {
+      caption: "`bun run` 拿掉型別變成 JavaScript，交給 JavaScriptCore 引擎。",
+      changes: [
+        { actor: "ts", text: { badge: { text: "JS", tone: "active" } } },
+        { actor: "to-run", opacity: 1, tone: "active", at: "with" },
+        { actor: "js", opacity: 1, dur: 200 },
+        { actor: "js", x: 292, y: 28, arc: 30, dur: 900 },
+        { actor: "engine", tone: "active", pulse: true },
+        { actor: "engine-note", text: { t: "邊直譯邊即時編譯" }, at: "with" },
+        { actor: "to-run", tone: "none", at: "with" },
+      ],
+    },
+    {
+      caption: "引擎邊直譯邊即時編譯，把程式變成指令，交給 CPU 執行。",
+      // The badge going back to TS is a side note; follow the engine.
+      focus: ["engine", "to-cpu", "cpu"],
+      changes: [
+        { actor: "js", opacity: 0, scale: 0.6 },
+        // Only the copy handed to the engine was JavaScript: hello.ts on
+        // disk is still TypeScript.
+        { actor: "ts", text: { badge: "TS" }, at: "with" },
+        { actor: "to-cpu", opacity: 1, tone: "active", at: "with" },
+        { actor: "cpu", opacity: 1 },
+        { actor: "cpu", tone: "active", pulse: true },
+        { actor: "engine", tone: "none", at: "with" },
+        { actor: "to-cpu", tone: "none", at: "with" },
+      ],
+    },
+    {
+      caption: "Rust 的 `main.rs` 交給編譯器：在執行之前檢查並翻譯整份程式。",
+      changes: [
+        { actor: "rs", opacity: 1, scale: 1 },
+        { actor: "rs-lines", opacity: 1 },
+        { actor: "to-comp", opacity: 1, tone: "active", at: "with" },
+        { actor: "comp", opacity: 1 },
+        { actor: "comp", tone: "active", pulse: true },
+        { actor: "to-comp", tone: "none", at: "with" },
+      ],
+    },
+    {
+      caption: "編譯器產生機器碼檔案；型別錯誤在這一步就擋下。",
+      changes: [
+        { actor: "cpu", tone: "none" },
+        { actor: "to-bin", opacity: 1, tone: "active", at: "with" },
+        { actor: "bin", opacity: 1, scale: 1 },
+        { actor: "bin-lines", opacity: 1 },
+        { actor: "comp", tone: "none", at: "with" },
+        { actor: "to-bin", tone: "none", at: "with" },
+      ],
+    },
+    {
+      caption: "作業系統執行這個機器碼檔案，由 CPU 直接執行。",
+      changes: [
+        { actor: "to-os", opacity: 1, tone: "active" },
+        { actor: "bin", pulse: true, at: "with" },
+        { actor: "cpu", tone: "active", pulse: true },
+        { actor: "to-os", tone: "none", at: "with" },
+      ],
+    },
+  ],
+};
+
+export default scene;

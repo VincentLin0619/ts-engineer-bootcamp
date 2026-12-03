@@ -41,6 +41,8 @@ if (temperature >= 30) {
 
 這張圖說明程式怎麼由上往下檢查條件：
 
+> ▶ 插畫：[程式由上往下檢查條件，遇到第一個成立的就執行那一段，整組只執行一段](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-03/#story-day03-if-else)
+
 ```mermaid
 flowchart TD
   A{"temperature >= 30 ?"} -->|"成立"| B["印出「很熱」"]
@@ -141,6 +143,8 @@ for (let i = 0; i < 3; i++) {
 
 這張圖說明 `for` 迴圈的執行順序：
 
+> ▶ 插畫：[`for` 迴圈先做起點，再「檢查條件 → 執行 → 更新」一圈一圈跑，條件不成立就離開](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-03/#story-day03-for-loop)
+
 ```mermaid
 flowchart TD
   A["起點：let i = 0<br/>只做一次"] -->|"開始第一圈之前"| B{"條件：i < 3 ?"}
@@ -225,6 +229,8 @@ console.log(tax);                ← 錯誤：函式外面看不到 tax
 函式裡面可以再呼叫別的函式。程式用一份叫做 **call stack**（呼叫堆疊）的清單，記住「現在執行到哪個函式，做完之後要回到哪裡」。它像一疊盤子：新的盤子只能放在最上面，拿也只能從最上面拿。呼叫函式時，把它疊到最上面；函式 `return` 時，把它從最上面拿走。
 
 這張圖說明主程式呼叫 `formatPrice`、`formatPrice` 再呼叫 `addTax` 時，堆疊怎麼長高再縮回來：
+
+> ▶ 插畫：[呼叫函式就疊一個盤子上去，`return` 就從最上面拿走，只有最上面的正在執行](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-03/#story-day03-call-stack-plates)
 
 ```mermaid
 flowchart LR

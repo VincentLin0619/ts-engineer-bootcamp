@@ -20,6 +20,8 @@ CS 04 說資料夾像一棵倒過來的樹，CS 08 用遞迴走過它。陣列�
 
 打開 Finder，amy 的家目錄裡有 Desktop、Downloads、Documents 三個資料夾，每個資料夾裡又有檔案或資料夾。這種「從一個起點一層一層分下去」的資料結構，叫做**樹（tree）**。這張圖和練習 3 用的是同一棵：
 
+> ▶ 插畫：[amy 的資料夾樹一層一層長出來，再認出根、葉、子樹和高度](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/16-trees-and-graphs/#story-cs16-folder-tree)
+
 ```mermaid
 flowchart TD
   A["amy<br/>根"] -->|"裡面有"| D["Desktop"]
@@ -54,6 +56,8 @@ flowchart TD
 > 每個節點的左子樹裡，所有的值都比它小；右子樹裡，所有的值都比它大。
 
 就成了**二元搜尋樹（binary search tree，BST）**。依序放進 50、30、70、20、40、60、80，會長成這樣：
+
+> ▶ 插畫：[依序放進 50、30、70、20、40、60、80，看每個值怎麼往左或往右走](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/16-trees-and-graphs/#story-cs16-bst-insert)
 
 ```mermaid
 flowchart TD
@@ -119,6 +123,8 @@ console.log(smallest(root)); // 20
 - **平衡**：每一層都盡量放滿，像上面那棵。7 個節點只有 3 層。每往下一層，剩下的範圍少一半，和二分搜尋一樣是 O(log n)。
 - **退化**：依序放進已經排好的 10、20、30、40、50，每個新值都比前面的大，全部往右掛：
 
+> ▶ 插畫：[放進排好的 10 到 50，樹排成一條線，高度等於節點數](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/16-trees-and-graphs/#story-cs16-bst-degenerate)
+
 ```mermaid
 flowchart TD
   A["10"] -->|"右：比 10 大"| B["20"]
@@ -159,6 +165,8 @@ flowchart TD
 
 後序還有一個漂亮的用途。CS 11 的後序運算式 `3 4 + 2 *` 就是 `(3 + 4) * 2`。把這個算式畫成樹：運算子是節點，它的兩個數字是左右子節點，最後才算的 `*` 在最上面。CS 13 的語法樹就是這種樹：
 
+> ▶ 插畫：[把 (3 + 4) * 2 畫成樹，再用後序、前序、中序走訪](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/16-trees-and-graphs/#story-cs16-expression-tree)
+
 ```mermaid
 flowchart TD
   M["*<br/>最後才算"] -->|"左邊"| P["+"]
@@ -174,6 +182,8 @@ flowchart TD
 樹規定每個節點只有一個父節點。拿掉這條限制，任何節點都可以連到任何節點，就是**圖（graph）**。圖由兩樣東西組成：**節點**，以及連接兩個節點的**邊（edge）**。樹其實是一種特別的圖：連在一起，而且沒有繞回來的路。
 
 捷運路網就是一張圖：車站是節點，兩個相鄰的車站之間有一條邊。下面是台北車站附近的 8 站，相鄰關係和真實的路網一樣，只是只畫出這一小塊。線上的字是路線名稱；方塊擺的位置不是真實的方位，圖只在乎誰和誰相連：
+
+> ▶ 插畫：[一條線一條線連起 8 個捷運站，最後找出一個環](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/16-trees-and-graphs/#story-cs16-metro-graph)
 
 ```mermaid
 flowchart TD
@@ -253,6 +263,8 @@ undefined
 從善導寺到小南門，最少要坐幾站？想像一圈一圈往外看：先找出坐 1 站能到的站，再從它們找出坐 2 站能到的站，一圈一圈往外擴，第一次碰到小南門的那一圈，就是答案。這叫做**廣度優先搜尋（breadth-first search，BFS）**。
 
 「先發現的站先往外看」正好是 CS 11 的佇列：先進先出。另外用 CS 10 的 `Set` 記住哪些站已經排進過佇列，同一站不會排兩次，遇到環也不會一直繞圈：
+
+> ▶ 插畫：[從善導寺找小南門：佇列和 Set 一步一步怎麼變](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/16-trees-and-graphs/#story-cs16-bfs-queue)
 
 ```mermaid
 flowchart TD

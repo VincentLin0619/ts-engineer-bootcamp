@@ -54,6 +54,8 @@ error: TS2322: Type 'string' is not assignable to type 'Priority'.
 
 這張圖用一層包一層的框表示包含關係，內圈的值一定也在外圈裡：
 
+> ▶ 插畫：[型別是一層包一層的名單：`"high"` 往外都放得進去，往內會被擋下](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/14-type-systems/#story-cs14-type-sets)
+
 ```mermaid
 flowchart TB
   subgraph all["unknown：所有的值"]
@@ -185,6 +187,8 @@ console.log(checkout(new LinePayment(), 100)); // LINE Pay 付款 100 元
 
 另一派是**名目型別（nominal typing）**：看名字，不看形狀。Java、Rust 都是這一派，型別要明寫「我遵守這份合約」（Java 寫 `implements`，Rust 寫 `impl`）才算數；兩個型別欄位一模一樣，名字不同就是不同的型別。這張圖比較兩派怎麼檢查同一個呼叫：
 
+> ▶ 插畫：[同一個 `checkout` 呼叫，結構型別看形狀、名目型別看名字](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/14-type-systems/#story-cs14-structural-vs-nominal)
+
 ```mermaid
 flowchart TD
   A["把一個值交給<br/>checkout(method: PaymentMethod)"] -->|"TypeScript：結構型別"| B{"有 name 和 pay<br/>型別也對嗎？"}
@@ -254,6 +258,8 @@ Day 04 說過，陣列指派時只複製參考：`animals` 和 `dogs` 是同一�
 ### 7. 在執行時檢查外面來的資料
 
 既然型別到不了執行時，外面來的資料就要在進門時用**會執行的程式**檢查一次，通過了才相信它的型別：
+
+> ▶ 插畫：[外面來的資料先當成 `unknown`，執行時檢查過才當成 `Todo` 使用](https://vincentlin0619.github.io/ts-engineer-bootcamp/cs/14-type-systems/#story-cs14-check-outside-data)
 
 ```mermaid
 flowchart TD

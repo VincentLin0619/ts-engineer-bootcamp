@@ -61,6 +61,8 @@ const openTodos = todos.filter((todo) => !todo.done);
 
 `filter` 與 `map` 的結果都是陣列，所以後面可以直接再呼叫一個方法。這張圖說明「取出未完成事項的標題」怎麼分成兩步：
 
+> ▶ 插畫：[`filter` 留下未完成的、`map` 把每一筆換成標題，每一步都做出新陣列](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-04/#story-day04-chain-filter-map)
+
 ```mermaid
 flowchart LR
   subgraph s1["todos：Todo[]"]
@@ -95,6 +97,8 @@ flowchart LR
 - 物件與陣列：指派時只複製「指向那個物件的參考（reference）」，兩個名字指向同一個物件。
 
 這張圖比較這兩種情況：
+
+> ▶ 插畫：[物件指派時只複製參考，兩個名字共用一個物件；`number` 這類的值則複製一份](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-04/#story-day04-value-vs-reference)
 
 ```mermaid
 flowchart LR
@@ -153,6 +157,8 @@ const [first, ...rest] = titles; // by position, `rest` collects what is left
 | 修改 | `todos.map((todo) => (todo.id === id ? { ...todo, done: true } : todo))` | `todo.done = true`    |
 
 這張圖說明用 `map` 修改 `id` 為 1 的那一筆之後，新舊兩個陣列的關係：
+
+> ▶ 插畫：[用 `map` 修改一筆：`id` 符合的用展開做出新物件，不符合的原樣沿用](https://vincentlin0619.github.io/ts-engineer-bootcamp/day-04/#story-day04-immutable-update)
 
 ```mermaid
 flowchart LR

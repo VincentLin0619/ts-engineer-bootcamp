@@ -48,7 +48,11 @@ export function slotsOf(spec: ActorSpec): string[] {
     case "pill":
     case "box":
     case "label":
+    case "node":
+    case "arrow":
       return ["t"];
+    case "cell":
+      return ["v", "i"];
     case "envelope":
     case "badge":
     case "bar":

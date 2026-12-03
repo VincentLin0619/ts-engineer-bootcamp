@@ -101,7 +101,12 @@ function defaultTint(spec: ActorSpec): Tint {
     case "lines":
     case "wire":
     case "label":
+    case "arrow":
       return "muted";
+    case "cell":
+      return "foam";
+    case "node":
+      return "iris";
   }
 }
 
@@ -516,6 +521,78 @@ function draw(spec: ActorSpec, g: SVGGElement): void {
         }),
         icon,
         slot("t", l + 50, 5.5, 15, "text"),
+      );
+      return;
+    }
+    case "cell": {
+      // One box of an array, a memory slot or a hash bucket: a value inside
+      // and an optional index under it.
+      const w = spec.w ?? 46;
+      g.append(
+        svg("rect", {
+          class: "s-fill",
+          x: -w / 2,
+          y: -23,
+          width: w,
+          height: 46,
+          rx: 7,
+        }),
+        slot("v", 0, 5.5, 15, "mono", "middle"),
+        slot("i", 0, 41, 13, "muted", "middle"),
+      );
+      return;
+    }
+    case "node": {
+      // A tree or graph node.
+      const r = spec.r ?? 24;
+      g.append(
+        svg("circle", { class: "s-fill", cx: 0, cy: 0, r }),
+        slot("t", 0, 5, 14, "mono", "middle"),
+      );
+      return;
+    }
+    case "arrow": {
+      // A solid arrow from the actor's x/y, running dx/dy, with an optional
+      // label beside its middle (above a level arrow, left of an upright one).
+      const { dx, dy } = spec;
+      const length = Math.hypot(dx, dy) || 1;
+      const ux = dx / length;
+      const uy = dy / length;
+      const head = (turn: number): string => {
+        const x = dx - 10 * (ux * Math.cos(turn) - uy * Math.sin(turn));
+        const y = dy - 10 * (uy * Math.cos(turn) + ux * Math.sin(turn));
+        return `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`;
+      };
+      // The label sits off the line on one side: above a level arrow and
+      // left of an upright one unless the scene picks a side.
+      const level = Math.abs(ux) >= Math.abs(uy);
+      const side = spec.side ?? (level ? "above" : "left");
+      const offset = {
+        above: [0, -1],
+        below: [0, 1],
+        left: [-1, 0],
+        right: [1, 0],
+      }[side];
+      const nx = offset[0] ?? 0;
+      const ny = offset[1] ?? 0;
+      const anchor = nx < 0 ? "end" : nx > 0 ? "start" : "middle";
+      g.append(
+        svg("path", {
+          class: spec.dashed ? "s-arrow s-dashed" : "s-arrow",
+          d: `M0 0 L${dx} ${dy}`,
+        }),
+        svg("path", {
+          class: "s-arrow",
+          d: `M${head(0.5)} L${dx} ${dy} L${head(-0.5)}`,
+        }),
+        slot(
+          "t",
+          dx / 2 + nx * 12,
+          dy / 2 + ny * 12 + 4.5,
+          13,
+          "muted",
+          anchor,
+        ),
       );
       return;
     }
