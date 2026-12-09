@@ -86,6 +86,7 @@ export function page(options: PageOptions): string {
 <script type="module" src="${base}assets/main.js"></script>
 </head>
 <body data-page="${escapeHtml(options.page)}">
+<div class="backdrop" aria-hidden="true"></div>
 <a class="skip-link" href="#main">跳到主要內容</a>
 <header class="site-header">
   <a class="brand" href="${base}"><span class="brand-mark">${ICON_MARK}</span>${SITE.name}</a>

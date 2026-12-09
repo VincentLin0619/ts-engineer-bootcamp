@@ -29,6 +29,11 @@
   --card-line: color-mix(in srgb, #575279 12%, transparent);
   --shine: #ffffff;
   --shade: color-mix(in srgb, #575279 30%, transparent);
+  /* How strong the colour field behind the page is (see .backdrop). */
+  --blob: 40%;
+  /* The warm blob: gold reads as brown over the dark theme, so it is rose
+     there. */
+  --blob-warm: var(--gold);
 
   --font-text:
     "Chiron Hei HK", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -87,6 +92,8 @@
     --card-line: color-mix(in srgb, #e0def4 10%, transparent);
     --shine: color-mix(in srgb, #e0def4 7%, transparent);
     --shade: rgb(0 0 0 / 0.55);
+    --blob: 34%;
+    --blob-warm: var(--love);
     color-scheme: dark;
   }
 }
@@ -118,6 +125,8 @@
   --card-line: color-mix(in srgb, #e0def4 10%, transparent);
   --shine: color-mix(in srgb, #e0def4 7%, transparent);
   --shade: rgb(0 0 0 / 0.55);
+  --blob: 34%;
+  --blob-warm: var(--love);
   color-scheme: dark;
 }
 
@@ -137,6 +146,7 @@ html {
 }
 
 body {
+  position: relative;
   margin: 0;
   /* Two soft lights behind the top of the page; the rest stays flat. */
   background:
@@ -3774,4 +3784,104 @@ pre.mermaid g.node.shapeStore > path {
 /* Code in the highlighted beat keeps its chip against the tinted row. */
 .story-beat[aria-current="step"] .story-beat-text code {
   background: var(--surface);
+}
+
+/* ------------------------------------------------- liquid glass backdrop */
+
+/* Soft blobs of the theme's colours behind the page, so the glass controls
+   have something to bend. The glass paints the page from the DOM itself
+   and sees backgrounds and gradients, but not filters, ::before/::after or
+   anything fixed in place (that would be drawn on top), so the field is a
+   plain element under the page, its blobs radial gradients with soft
+   edges. It stays still: it moves past the glass as the page scrolls. */
+.backdrop {
+  --iris-blob: color-mix(in srgb, var(--iris) var(--blob), transparent);
+  --foam-blob: color-mix(in srgb, var(--foam) var(--blob), transparent);
+  --rose-blob: color-mix(in srgb, var(--rose) var(--blob), transparent);
+  --gold-blob: color-mix(in srgb, var(--blob-warm) var(--blob), transparent);
+  --pine-blob: color-mix(in srgb, var(--pine) var(--blob), transparent);
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    /* Under the header and the hero. */
+    radial-gradient(30rem 22rem at 6% 10rem, var(--iris-blob), transparent 70%)
+      no-repeat,
+    radial-gradient(24rem 18rem at 52% 2rem, var(--foam-blob), transparent 70%)
+      no-repeat,
+    radial-gradient(28rem 20rem at 94% 8rem, var(--rose-blob), transparent 70%)
+      no-repeat,
+    radial-gradient(26rem 20rem at 18% 44rem, var(--gold-blob), transparent 70%)
+      no-repeat,
+    radial-gradient(30rem 24rem at 78% 40rem, var(--pine-blob), transparent 70%)
+      no-repeat,
+    /* Further down, two fields of different heights, so the pattern
+       rarely lines up with itself. */
+    radial-gradient(26rem 20rem at 96% 30%, var(--foam-blob), transparent 70%) 0
+      60rem / 100% 96rem repeat-y,
+    radial-gradient(28rem 22rem at 2% 72%, var(--iris-blob), transparent 70%) 0
+      60rem / 100% 96rem repeat-y,
+    radial-gradient(22rem 18rem at 64% 46%, var(--rose-blob), transparent 70%) 0
+      80rem / 100% 136rem repeat-y,
+    radial-gradient(20rem 16rem at 30% 12%, var(--gold-blob), transparent 70%) 0
+      80rem / 100% 136rem repeat-y;
+}
+
+/* The cards that hold glass controls, and the home page's panels, are
+   frosted: the colour field shows through them a little. Code, tables and
+   notes stay solid for reading. */
+.status,
+.goal-list > div,
+.week,
+.lc-card,
+.diagram,
+.player,
+.story,
+.pager a,
+.study-block,
+.study-invite {
+  background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+}
+
+.player-panels,
+.player-note,
+.player-controls {
+  background-color: transparent;
+}
+
+.diagram-bar {
+  background-color: color-mix(in srgb, var(--hl) 55%, transparent);
+}
+
+/* A glow of colour right under each row of glass controls, for the clear
+   glass to bend and its rim to pick up. */
+.player-controls,
+.diagram-bar,
+.study-toolbar,
+.player-inputs {
+  background-image:
+    radial-gradient(
+      16rem 5rem at 6rem 50%,
+      color-mix(in srgb, var(--iris) var(--blob), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      14rem 5rem at calc(100% - 7rem) 50%,
+      color-mix(in srgb, var(--foam) var(--blob), transparent),
+      transparent 70%
+    );
+}
+
+/* A story's controls hold its list of steps too: the glow stays behind the
+   play button alone. */
+.story-controls {
+  background-image: radial-gradient(
+    9rem 4.5rem at 1.6rem 1.4rem,
+    color-mix(in srgb, var(--iris) var(--blob), transparent),
+    transparent 70%
+  );
 }
