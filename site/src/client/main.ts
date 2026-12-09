@@ -33,27 +33,26 @@ function currentTheme(): Theme {
     : "light";
 }
 
+/** The theme switch: on is the dark theme. */
 function setupThemeToggle(onChange: () => void): void {
-  const button = document.querySelector<HTMLButtonElement>(
+  const placeholder = document.querySelector<HTMLButtonElement>(
     "[data-theme-toggle]",
   );
-  if (!button) return;
-  const label = (): void => {
-    const next = currentTheme() === "dark" ? "淺色" : "深色";
-    button.setAttribute("aria-label", `切換成${next}模式`);
-    button.title = `切換成${next}模式`;
-  };
-  label();
-  button.addEventListener("click", () => {
-    const next: Theme = currentTheme() === "dark" ? "light" : "dark";
-    const apply = (): void => {
-      document.documentElement.dataset.theme = next;
-      writeStore("theme", next);
-      label();
-      onChange();
-    };
-    revealTheme(button, apply);
+  if (!placeholder) return;
+  const control = glass.toggle({
+    label: "深色模式",
+    checked: currentTheme() === "dark",
+    onChange: (dark) => {
+      const next: Theme = dark ? "dark" : "light";
+      const apply = (): void => {
+        document.documentElement.dataset.theme = next;
+        writeStore("theme", next);
+        onChange();
+      };
+      revealTheme(control.element, apply);
+    },
   });
+  placeholder.replaceWith(control.host);
   window
     .matchMedia("(prefers-color-scheme: dark)")
     .addEventListener("change", (event) => {
@@ -65,7 +64,7 @@ function setupThemeToggle(onChange: () => void): void {
           ? "dark"
           : "light";
       }
-      label();
+      control.checked = currentTheme() === "dark";
       onChange();
     });
 }
@@ -77,10 +76,34 @@ function setupThemeToggle(onChange: () => void): void {
  * before any listener is added to them.
  */
 function upgradeButtons(): void {
-  for (const icon of document.querySelectorAll<
-    HTMLAnchorElement | HTMLButtonElement
-  >(".site-nav .icon-link")) {
+  const pages = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>(
+      ".site-nav > a:not(.icon-link)",
+    ),
+  );
+  if (pages.length > 0) glass.links(pages, "主要頁面");
+  for (const icon of document.querySelectorAll<HTMLAnchorElement>(
+    ".site-nav a.icon-link",
+  )) {
     glass.upgrade(icon, { size: "sm" });
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "a.text-link",
+  )) {
+    glass.upgrade(link, { size: "sm" });
+  }
+  const contents =
+    document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
+  if (contents) {
+    glass.upgrade(contents, { className: "lg-nav-toggle" });
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(".pager a")) {
+    glass.card(link);
+  }
+  for (const details of document.querySelectorAll<HTMLDetailsElement>(
+    "main details",
+  )) {
+    glass.disclosure(details);
   }
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
     ".hero-actions .button",
@@ -521,22 +544,14 @@ function setupStudyMode(): void {
   invite.innerHTML = `<p class="study-invite-title">不用另外開編輯器：在網頁上直接寫這些練習</p>
 <p>在專案根目錄執行下面這行。瀏覽器會打開你電腦上的課程網站，這一段會出現編輯器：寫的內容直接存回 <code>exercises/</code> 裡的檔案，按一下就能執行測試。</p>
 <p class="study-invite-command"><code>bun run study</code></p>`;
-  const command = "bun run study";
-  const copy = glass.button({ label: "複製指令", size: "sm" });
-  invite.querySelector(".study-invite-command")?.append(copy.host);
-  copy.addEventListener("click", () => {
-    void navigator.clipboard
-      .writeText(command)
-      .then(() => {
-        copy.label = "已複製";
-        window.setTimeout(() => {
-          copy.label = "複製指令";
-        }, 1600);
-      })
-      .catch(() => {
-        copy.label = "複製失敗，請手動選取";
-      });
+  const copy = glass.action({
+    label: "複製指令",
+    pendingLabel: "複製中…",
+    successLabel: "已複製",
+    errorLabel: "複製失敗，請手動選取",
+    onAction: () => navigator.clipboard.writeText("bun run study"),
   });
+  invite.querySelector(".study-invite-command")?.append(copy);
   spot.after.after(invite);
 }
 

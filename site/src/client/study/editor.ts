@@ -651,9 +651,11 @@ class ExerciseEditor {
   }
 
   async #reset(): Promise<void> {
-    const ok = window.confirm(
-      "要把這個檔案還原成最初的題目嗎？\n你目前的內容會被取代，但可以在編輯器裡按 Cmd+Z 復原。",
-    );
+    const ok = await glass.confirm({
+      title: "還原成最初的題目？",
+      description: "你目前的內容會被取代，但可以在編輯器裡按 Cmd+Z 復原。",
+      confirm: "還原",
+    });
     if (!ok) return;
     const { status, data } = await this.#api.original(this.#file);
     if (status !== 200 || data.content === undefined) {

@@ -6,7 +6,8 @@
 // "imports" field of package.json), so the library is type-checked on its
 // own, with its own settings (glass/tsconfig.json).
 
-export type IconName = "first" | "prev" | "play" | "pause" | "next" | "last";
+export type IconName =
+  "first" | "prev" | "play" | "pause" | "next" | "last" | "chevron" | "moon";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -82,6 +83,37 @@ export interface InputSpec {
   value: string;
 }
 
+export interface ToggleSpec {
+  /** The accessible name; the switch shows no words of its own. */
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+/** An on/off switch whose knob swells into a lens as it crosses. */
+export interface GlassToggle {
+  readonly host: HTMLElement;
+  /** The switch itself (role="switch"), to measure or focus. */
+  readonly element: HTMLElement;
+  checked: boolean;
+}
+
+export interface ActionSpec {
+  label: string;
+  pendingLabel: string;
+  successLabel: string;
+  errorLabel: string;
+  /** The action; the button stays pending until it settles. */
+  onAction: () => Promise<unknown>;
+}
+
+export interface ConfirmSpec {
+  title: string;
+  description: string;
+  /** The words of the answer that goes ahead. */
+  confirm: string;
+}
+
 export interface GlassApi {
   button(spec: ButtonSpec): GlassControl;
   group<K extends string>(
@@ -107,6 +139,20 @@ export interface GlassApi {
    * events and sends its own clicks back as `change` events.
    */
   checkbox(input: HTMLInputElement, size: "sm" | "md"): void;
+  /** Links between pages, side by side in one body of glass. */
+  links(anchors: HTMLAnchorElement[], ariaLabel: string): HTMLElement;
+  toggle(spec: ToggleSpec): GlassToggle;
+  /** A link shown as a small card of frosted glass. */
+  card(link: HTMLAnchorElement): HTMLElement;
+  /**
+   * A glass button in place of a <details> element's summary: it opens and
+   * closes the details, and says which it is (aria-expanded).
+   */
+  disclosure(details: HTMLDetailsElement): void;
+  /** A button for one action whose result shows on the button itself. */
+  action(spec: ActionSpec): HTMLElement;
+  /** Asks before going ahead, in a pane of glass over the page. */
+  confirm(spec: ConfirmSpec): Promise<boolean>;
 }
 
 export declare const glass: GlassApi;
