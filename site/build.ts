@@ -10,6 +10,7 @@
 
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
+import tailwind from "bun-plugin-tailwind";
 import { validateScene } from "./src/client/player/snapshots.ts";
 import type { Scene } from "./src/client/player/types.ts";
 import { validateStory } from "./src/client/story/timeline.ts";
@@ -450,6 +451,11 @@ async function build(): Promise<void> {
     splitting: true,
     minify: true,
     naming: { entry: "[name].[ext]", chunk: "chunks/[name]-[hash].[ext]" },
+    // The glass controls' stylesheet (glass.css) is Tailwind; it comes out
+    // as assets/main.css.
+    plugins: [tailwind],
+    // React ships a development build unless told otherwise.
+    define: { "process.env.NODE_ENV": JSON.stringify("production") },
   });
   if (!result.success) {
     for (const log of result.logs) console.error(log);

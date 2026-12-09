@@ -14,8 +14,9 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
-    "noImplicitReturns": true
+    "noImplicitReturns": true,
+    "jsx": "react-jsx"
   },
-  "include": ["**/*.ts"],
-  "exclude": ["dist"]
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["dist", "src/client/glass", "src/client/liquid-glass"]
 }

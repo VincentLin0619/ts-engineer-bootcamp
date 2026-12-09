@@ -1,14 +1,9 @@
 // The animation player: turns a Scene into an interactive, step-by-step
 // walkthrough with playback controls, quizzes and editable inputs.
 
+import { glass } from "#glass";
 import { highlightLines } from "../../highlight.ts";
-import {
-  iconButton,
-  MOTION,
-  setIcon,
-  speedSelect,
-  withoutMotion,
-} from "../ui.ts";
+import { MOTION, setIcon, speedTabs, transport, withoutMotion } from "../ui.ts";
 import {
   createPanels,
   el,
@@ -57,15 +52,28 @@ export class Player {
   readonly #quiz = el("div", "player-quiz");
   readonly #quizBody = el("div", "quiz-body");
   readonly #counter = el("span", "player-counter");
-  readonly #range = el("input", "player-range");
-  readonly #playButton = iconButton("play", "播放", "ctl-play");
+  readonly #range = glass.slider({
+    label: "跳到第幾步",
+    min: 0,
+    max: 0,
+    value: 0,
+    onChange: (step) => this.#go(step, true),
+  });
+  readonly #transport = transport({
+    first: { icon: "first", label: "回到第一步" },
+    prev: { icon: "prev", label: "上一步" },
+    play: { icon: "play", label: "播放" },
+    next: { icon: "next", label: "下一步" },
+    last: { icon: "last", label: "跳到最後一步" },
+  });
+  readonly #playButton = this.#transport.items.play;
   readonly #cursor = Object.assign(el("li", "code-cursor"), {
     ariaHidden: "true",
   });
-  readonly #prevButton = iconButton("prev", "上一步");
-  readonly #nextButton = iconButton("next", "下一步");
-  readonly #firstButton = iconButton("first", "回到第一步");
-  readonly #lastButton = iconButton("last", "跳到最後一步");
+  readonly #prevButton = this.#transport.items.prev;
+  readonly #nextButton = this.#transport.items.next;
+  readonly #firstButton = this.#transport.items.first;
+  readonly #lastButton = this.#transport.items.last;
   readonly #error = el("p", "player-error");
 
   constructor(
@@ -109,23 +117,15 @@ export class Player {
     this.#quiz.inert = true;
 
     const controls = el("div", "player-controls");
-    this.#range.type = "range";
-    this.#range.name = "step";
-    this.#range.min = "0";
-    this.#range.setAttribute("aria-label", "跳到第幾步");
-    const speed = speedSelect((value) => {
+    const speed = speedTabs((value) => {
       this.#speed = value;
       if (this.#playing) this.#schedule();
     });
     controls.append(
-      this.#firstButton,
-      this.#prevButton,
-      this.#playButton,
-      this.#nextButton,
-      this.#lastButton,
-      this.#range,
+      this.#transport.host,
+      this.#range.host,
       this.#counter,
-      speed,
+      speed.host,
     );
 
     root.append(body, this.#note, this.#quiz, controls);
@@ -141,12 +141,13 @@ export class Player {
       this.#go(this.#snapshots.length - 1, true),
     );
     this.#playButton.addEventListener("click", () => this.#toggle());
-    this.#range.addEventListener("input", () =>
-      this.#go(Number(this.#range.value), true),
-    );
     root.addEventListener("keydown", (event) => {
       const target = event.target;
       if (target instanceof HTMLInputElement && target.type === "text") return;
+      // The step slider and the speed tabs answer the arrow keys themselves.
+      if (target instanceof Element && target.closest(".lg-slider, .lg-tabs")) {
+        return;
+      }
       if (event.key === "ArrowRight") {
         event.preventDefault();
         this.#go(this.#index + 1, true);
@@ -162,19 +163,18 @@ export class Player {
     for (const input of this.#scene.inputs ?? []) {
       const label = el("label", "player-input");
       const caption = el("span", "player-input-label", input.label);
-      const field = el("input");
-      field.type = "text";
-      field.name = input.name;
-      field.value = input.value;
-      field.spellcheck = false;
-      field.autocomplete = "off";
+      const field = glass.input({ name: input.name, value: input.value });
       label.append(caption, field);
       if (input.hint) label.append(el("span", "player-input-hint", input.hint));
       form.append(label);
     }
-    const submit = el("button", "player-replay", "用這些值重新執行");
-    submit.type = "submit";
-    form.append(submit, this.#error);
+    const submit = glass.button({
+      label: "用這些值重新執行",
+      type: "submit",
+      material: "tinted",
+      className: "lg-accent",
+    });
+    form.append(submit.host, this.#error);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const values: InputValues = {};
@@ -210,7 +210,7 @@ export class Player {
     this.#snapshots = toSnapshots(steps);
     this.#renderCode(code);
     this.#panels = createPanels(this.#panelBox, panelsUsed(this.#snapshots));
-    this.#range.max = String(this.#snapshots.length - 1);
+    this.#range.max = this.#snapshots.length - 1;
     this.#index = 0;
     this.#show();
     // The first measurement comes from #watchSize, once the size is known.
@@ -355,9 +355,7 @@ export class Player {
     this.#renderQuiz(snapshot);
 
     const total = this.#snapshots.length;
-    this.#range.value = String(this.#index);
-    const progress = total > 1 ? (this.#index / (total - 1)) * 100 : 100;
-    this.#range.style.setProperty("--progress", `${progress}%`);
+    this.#range.value = this.#index;
     this.#counter.textContent = `第 ${this.#index + 1} / ${total} 步`;
     this.#prevButton.disabled = this.#index === 0;
     this.#firstButton.disabled = this.#index === 0;

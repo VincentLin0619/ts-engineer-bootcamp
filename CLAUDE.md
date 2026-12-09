@@ -25,7 +25,10 @@
 
 課程本身不安裝外部套件。只用 Bun 內建功能（`bun:test`、`bun:sqlite`、`Bun.serve`、`Bun.file`、`Bun.markdown`、`Bun.build`）與 `node:` 標準模組。Bun 的 API 以 `node_modules/bun-types/docs/` 與 `node_modules/bun-types/bun.d.ts` 為準。
 
-課程網站（`site/`）唯一的例外是 `animejs`，由 `Bun.build` 打包進前端，供動畫與圖解使用；API 以 `node_modules/animejs/dist/modules/` 的型別定義為準。網站不得再加其他 runtime 套件。
+課程網站（`site/`）的例外只有兩組，都由 `Bun.build` 打包進前端；網站不得再加其他 runtime 套件。
+
+- `animejs`：供動畫與圖解使用；API 以 `node_modules/animejs/dist/modules/` 的型別定義為準。
+- Liquid Glass UI（玻璃控制元件）：`react`、`react-dom`、`@ui-sdk/core`、`@ui-sdk/react`，加上開發用的 `tailwindcss` 與 `bun-plugin-tailwind`。元件檔原封不動複製在 `site/src/client/liquid-glass/`（MIT，來源見該資料夾的 `LICENSE`），不可修改，只能透過文件寫明的 props、class 與 `--glass-tint` 調整；更新時從 <https://github.com/bilalgursen/liquid-glass> 整個資料夾重新複製。網站自己的程式碼透過 `#glass`（`site/src/client/glass/api.ts`）使用這些元件，實作在 `site/src/client/glass/index.tsx`。
 
 ## 課程網站
 
@@ -33,7 +36,7 @@
 
 - `site/build.ts` 把每一課的 README、`cs/`、`leetcode/`、`ROADMAP.md` 與 `GLOSSARY.md` 轉成網頁，輸出到 `site/dist/`（不進 git）。
 - 動畫場景在 `site/src/client/player/scenes/`，檔名等於場景 id。課文用一行 `> ▶ 動畫演示：[…](…#anim-<id>)` 嵌入。
-- `bun site/check-scenes.ts [id…]` 驗證場景；`bun run site:check` 型別檢查；`bun run site:build` 建置；`bun run site:dev` 建置後在 `http://localhost:4321/` 預覽。
+- `bun site/check-scenes.ts [id…]` 驗證場景；`bun run site:check` 型別檢查（網站本身與 `site/src/client/glass/` 各自一個 tsconfig，後者以函式庫原本的設定檢查 Liquid Glass UI）；`bun run site:build` 建置；`bun run site:dev` 建置後在 `http://localhost:4321/` 預覽。
 - `bun run study` 本機學習模式：`site/study.ts` 在 `127.0.0.1:4322` 提供網站與 API，讓練習段落的 Monaco 編輯器讀寫 `exercises/*.ts`、執行 `bun test`／`bun check`。安全規則（路徑白名單、token、Host/Origin 檢查）集中在 `site/src/study-api.ts`，修改時同步更新 `site/src/study-api.test.ts`。
 - 每張 Mermaid 圖在網站上自動有逐步動畫（`site/src/client/diagram/`），說明可用 `%% step:` 改寫，見 `docs/animation-authoring-guide.md` 第 8 節。
 

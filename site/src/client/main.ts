@@ -1,6 +1,7 @@
 // Browser entry point: theme switch, Mermaid diagrams, self-check lists,
 // course progress, the animation players and the story illustrations.
 
+import { glass } from "#glass";
 import {
   attachDiagramAnimators,
   detachDiagramAnimators,
@@ -55,10 +56,56 @@ function setupThemeToggle(onChange: () => void): void {
   });
   window
     .matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", () => {
+    .addEventListener("change", (event) => {
+      // <html> always names the theme in use (templates.ts); without a
+      // choice of the viewer's own it follows the system.
+      const stored = readStore("theme");
+      if (stored !== "light" && stored !== "dark") {
+        document.documentElement.dataset.theme = event.matches
+          ? "dark"
+          : "light";
+      }
       label();
       onChange();
     });
+}
+
+// --- glass controls --------------------------------------------------------
+
+/**
+ * The buttons written in the page's HTML become glass buttons. This runs
+ * before any listener is added to them.
+ */
+function upgradeButtons(): void {
+  for (const icon of document.querySelectorAll<
+    HTMLAnchorElement | HTMLButtonElement
+  >(".site-nav .icon-link")) {
+    glass.upgrade(icon, { size: "sm" });
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    ".hero-actions .button",
+  )) {
+    const ghost = link.classList.contains("button-ghost");
+    glass.upgrade(link, {
+      size: "lg",
+      material: ghost ? "clear" : "tinted",
+      className: ghost ? "" : "lg-accent",
+    });
+  }
+}
+
+/** Glass checkboxes in front of the native ones, once their state is read. */
+function upgradeCheckboxes(): void {
+  for (const box of document.querySelectorAll<HTMLInputElement>(
+    "input[data-progress]",
+  )) {
+    glass.checkbox(box, "md");
+  }
+  for (const box of document.querySelectorAll<HTMLInputElement>(
+    "input.task-list-item-checkbox",
+  )) {
+    glass.checkbox(box, "sm");
+  }
 }
 
 /**
@@ -473,28 +520,32 @@ function setupStudyMode(): void {
   invite.className = "study-invite";
   invite.innerHTML = `<p class="study-invite-title">不用另外開編輯器：在網頁上直接寫這些練習</p>
 <p>在專案根目錄執行下面這行。瀏覽器會打開你電腦上的課程網站，這一段會出現編輯器：寫的內容直接存回 <code>exercises/</code> 裡的檔案，按一下就能執行測試。</p>
-<p class="study-invite-command"><code>bun run study</code><button type="button" class="study-button" data-copy="bun run study">複製指令</button></p>`;
-  const copy = invite.querySelector<HTMLButtonElement>("[data-copy]");
-  copy?.addEventListener("click", () => {
+<p class="study-invite-command"><code>bun run study</code></p>`;
+  const command = "bun run study";
+  const copy = glass.button({ label: "複製指令", size: "sm" });
+  invite.querySelector(".study-invite-command")?.append(copy.host);
+  copy.addEventListener("click", () => {
     void navigator.clipboard
-      .writeText(copy.dataset.copy ?? "")
+      .writeText(command)
       .then(() => {
-        copy.textContent = "已複製";
+        copy.label = "已複製";
         window.setTimeout(() => {
-          copy.textContent = "複製指令";
+          copy.label = "複製指令";
         }, 1600);
       })
       .catch(() => {
-        copy.textContent = "複製失敗，請手動選取";
+        copy.label = "複製失敗，請手動選取";
       });
   });
   spot.after.after(invite);
 }
 
+upgradeButtons();
 setupThemeToggle(() => void renderDiagrams());
 setupNavigation();
 setupSpotlight();
 setupChecklists();
+upgradeCheckboxes();
 setupStudyMode();
 void renderDiagrams();
 void mountPlayers();

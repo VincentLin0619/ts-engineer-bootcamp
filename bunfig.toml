@@ -1,0 +1,3 @@
+[fmt]
+# Liquid Glass UI is copied verbatim from its repository; it keeps its own format.
+ignorePatterns = ["site/src/client/liquid-glass/"]
