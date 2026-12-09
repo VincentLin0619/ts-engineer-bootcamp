@@ -10,25 +10,41 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Checkbox } from "../liquid-glass/controls/Checkbox";
 import { RangeSlider } from "../liquid-glass/controls/RangeSlider";
+import { Switch } from "../liquid-glass/controls/Switch";
+import { GlassActionButton } from "../liquid-glass/glass-action-button";
 import { GlassButton } from "../liquid-glass/glass-button";
 import {
   GlassButtonGroup,
   GlassButtonGroupItem,
 } from "../liquid-glass/glass-button-group";
+import { GlassCard } from "../liquid-glass/glass-card";
+import {
+  createAlertDialogController,
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from "../liquid-glass/glass-dialog";
 import { GlassInput } from "../liquid-glass/glass-input";
 import { GlassTabs } from "../liquid-glass/glass-tabs";
 import type {
+  ActionSpec,
   ButtonSpec,
+  ConfirmSpec,
   GlassApi,
   GlassControl,
   GlassGroup,
   GlassSlider,
   GlassTabs as GlassTabsHandle,
+  GlassToggle,
   GroupItemSpec,
   IconName,
   InputSpec,
   SliderSpec,
   TabsSpec,
+  ToggleSpec,
 } from "./api.ts";
 import { icon } from "./icons.tsx";
 
@@ -399,6 +415,173 @@ function checkbox(native: HTMLInputElement, size: "sm" | "md"): void {
   host.querySelector('[role="checkbox"]')?.setAttribute("aria-label", name);
 }
 
+// --- links, switch, cards, disclosures ---------------------------------------
+
+/** The markup inside a page element, kept as it was written. */
+function markup(html: string): ReactNode {
+  return (
+    <span
+      className="contents"
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted page HTML
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
+function links(anchors: HTMLAnchorElement[], ariaLabel: string): HTMLElement {
+  const host = island("lg-nav");
+  const items = anchors.map((anchor) => ({
+    props: attributesOf(anchor),
+    html: anchor.innerHTML,
+  }));
+  anchors[0]?.before(host);
+  for (const anchor of anchors) anchor.remove();
+  mount(host, () => (
+    <GlassButtonGroup aria-label={ariaLabel} size="md" material="clear">
+      {items.map((item) => (
+        <GlassButtonGroupItem key={item.props.href} asChild>
+          <a {...item.props}>{markup(item.html)}</a>
+        </GlassButtonGroupItem>
+      ))}
+    </GlassButtonGroup>
+  ));
+  return host;
+}
+
+function toggle(spec: ToggleSpec): GlassToggle {
+  const host = island("lg-toggle");
+  let checked = spec.checked;
+  const render = mount(host, () => (
+    <span className="lg-toggle-row">
+      {icon("moon")}
+      <Switch
+        // The kit shows a sample label when none is given.
+        label=""
+        size="sm"
+        checked={checked}
+        color={accent()}
+        onChange={(next) => {
+          checked = next;
+          spec.onChange(next);
+        }}
+      />
+    </span>
+  ));
+  themed.add(render);
+  const element = host.querySelector<HTMLElement>('[role="switch"]') ?? host;
+  element.setAttribute("aria-label", spec.label);
+  return {
+    host,
+    element,
+    get checked() {
+      return checked;
+    },
+    set checked(next: boolean) {
+      if (checked === next) return;
+      checked = next;
+      render();
+    },
+  };
+}
+
+function card(link: HTMLAnchorElement): HTMLElement {
+  const host = island("lg-card");
+  const props = attributesOf(link);
+  // The glass is the card now; the pointer light of plain cards is not.
+  delete props["data-spot"];
+  const className = link.className;
+  const html = link.innerHTML;
+  link.replaceWith(host);
+  mount(host, () => (
+    <GlassCard className="lg-card-glass">
+      <a
+        {...props}
+        className={className}
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted page HTML
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </GlassCard>
+  ));
+  return host;
+}
+
+let folds = 0;
+
+function disclosure(details: HTMLDetailsElement): void {
+  const summary = details.querySelector(":scope > summary");
+  const label = summary?.textContent?.trim() ?? "展開";
+  folds += 1;
+  if (!details.id) details.id = `fold-${folds}`;
+  details.classList.add("lg-folded");
+  const host = island("lg-disclosure");
+  details.before(host);
+  const render = mount(host, () => (
+    <GlassButton
+      size="sm"
+      icon={icon("chevron")}
+      iconPosition="start"
+      aria-expanded={details.open}
+      aria-controls={details.id}
+      onClick={() => {
+        details.open = !details.open;
+      }}
+    >
+      {label}
+    </GlassButton>
+  ));
+  // The browser opens details too: find in page, a link to an anchor inside.
+  details.addEventListener("toggle", render);
+}
+
+function action(spec: ActionSpec): HTMLElement {
+  const host = island("lg-action");
+  mount(host, () => (
+    <GlassActionButton
+      size="sm"
+      pendingLabel={spec.pendingLabel}
+      successLabel={spec.successLabel}
+      errorLabel={spec.errorLabel}
+      resetAfter={1600}
+      onAction={spec.onAction}
+    >
+      {spec.label}
+    </GlassActionButton>
+  ));
+  return host;
+}
+
+// One pane for every question the page asks, made the first time it asks.
+const asking = createAlertDialogController();
+let question: ConfirmSpec = { title: "", description: "", confirm: "" };
+let renderQuestion: (() => void) | undefined;
+
+function confirm(spec: ConfirmSpec): Promise<boolean> {
+  question = spec;
+  if (!renderQuestion) {
+    const host = island("lg-dialog");
+    document.body.append(host);
+    renderQuestion = mount(host, () => (
+      <GlassDialog alert controller={asking}>
+        <GlassDialogContent>
+          <GlassDialogTitle>{question.title}</GlassDialogTitle>
+          <GlassDialogDescription>
+            {question.description}
+          </GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>取消</GlassDialogClose>
+            <GlassDialogClose variant="solid" value="confirm">
+              {question.confirm}
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    ));
+  } else {
+    renderQuestion();
+  }
+  return asking.open().then(({ returnValue }) => returnValue === "confirm");
+}
+
 export const glass: GlassApi = {
   button,
   group,
@@ -407,4 +590,10 @@ export const glass: GlassApi = {
   input,
   upgrade,
   checkbox,
+  links,
+  toggle,
+  card,
+  disclosure,
+  action,
+  confirm,
 };

@@ -50,6 +50,18 @@
     vertical-align: middle;
   }
 
+  /* site.css colours and underlines every link; a glass link takes the
+     glass's own text colour instead (its classes still win: later layer). */
+  .lg-island a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Icons written in the page's HTML take the text colour, as the kit's do. */
+  .lg-island svg:not([fill]) {
+    fill: currentColor;
+  }
+
   .lg-island input::placeholder {
     opacity: 1;
     color: color-mix(in oklab, currentcolor 50%, transparent);
@@ -61,18 +73,6 @@
 /* An island lays out as the control inside it. */
 .lg-island {
   display: contents;
-}
-
-/* site.css colours and underlines every link; a glass link takes the
-   glass's own text colour instead. */
-.lg-island a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Icons written in the page's HTML take the text colour, as the kit's do. */
-.lg-island svg:not([fill]) {
-  fill: currentColor;
 }
 
 /* An icon alone is a circle as tall as the row. */
@@ -169,5 +169,101 @@ input.lg-native {
   .player-controls [data-key="first"],
   .player-controls [data-key="last"] {
     display: none;
+  }
+}
+
+/* ------------------------------------------------------ header and pages */
+
+/* The site's links share one body of glass; the page you are on reads in
+   the accent colour. */
+.lg-nav a[aria-current="page"] {
+  color: var(--accent);
+}
+
+/* The nav scrolls sideways on phones; parts of the glass controls placed
+   absolutely (the switch's hidden input, the glass canvases) must be
+   clipped by it too, not widen the page. */
+.site-nav {
+  position: relative;
+}
+
+/* The theme switch: a moon, then the switch. */
+.lg-toggle-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  margin-left: 0.35rem;
+  color: var(--muted);
+}
+
+.lg-toggle-row > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Previous and next lesson: the glass card is the box, the link fills it. */
+.lg-card-glass {
+  position: relative;
+  display: flex;
+  border-radius: var(--radius-l);
+}
+
+.pager .lg-card-glass > a {
+  flex: 1;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The course contents button, on phones only. */
+.lg-nav-toggle {
+  display: none !important;
+}
+
+@media (max-width: 61.99rem) {
+  .lg-nav-toggle {
+    display: inline-flex !important;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .lg-nav-toggle::after {
+    content: "＋";
+    color: var(--muted);
+  }
+
+  .lg-nav-toggle[aria-expanded="true"]::after {
+    content: "－";
+  }
+}
+
+/* A folded part (another view of a diagram, the answers): the glass button
+   above it opens it; the summary it replaces is not shown. */
+details.lg-folded > summary {
+  display: none;
+}
+
+details.lg-folded:not([open]) {
+  display: none;
+}
+
+.lg-disclosure > * {
+  margin: 0 0 1rem;
+}
+
+.lg-disclosure svg {
+  transition: rotate var(--dur) var(--ease-move);
+}
+
+.lg-disclosure [aria-expanded="true"] svg {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-disclosure svg {
+    transition: none;
   }
 }

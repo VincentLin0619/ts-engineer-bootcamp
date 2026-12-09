@@ -132,10 +132,39 @@
 
 /* ---------------------------------------------------------------- base */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* The page's most general rules sit in the lowest layer, so the glass
+   controls' Tailwind classes (glass.css, in later layers) override them:
+   an unlayered rule beats every layered one, whatever its specificity. */
+@layer site-base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition:
+      color var(--dur-fast) var(--ease-enter),
+      text-decoration-color var(--dur-fast) var(--ease-enter);
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--iris);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
 }
 
 html {
@@ -197,25 +226,6 @@ body::before {
   );
 }
 
-a {
-  color: var(--accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  transition:
-    color var(--dur-fast) var(--ease-enter),
-    text-decoration-color var(--dur-fast) var(--ease-enter);
-}
-
-a:hover {
-  text-decoration-thickness: 2px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--iris);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
-
 code,
 kbd,
 pre {
@@ -228,11 +238,6 @@ pre {
   border-radius: 4px;
   padding: 0.08em 0.36em;
   overflow-wrap: anywhere;
-}
-
-img,
-svg {
-  max-width: 100%;
 }
 
 .visually-hidden {
@@ -350,7 +355,7 @@ svg {
   font-size: 0.94rem;
 }
 
-.site-nav a:not(.icon-link) {
+.site-nav > a:not(.icon-link) {
   color: var(--muted);
   text-decoration: none;
   padding: 0.3rem 0.8rem;
@@ -360,12 +365,12 @@ svg {
     color var(--dur-fast) var(--ease-enter);
 }
 
-.site-nav a:not(.icon-link):hover {
+.site-nav > a:not(.icon-link):hover {
   color: var(--text);
   background: var(--overlay);
 }
 
-.site-nav a[aria-current="page"] {
+.site-nav > a[aria-current="page"] {
   color: var(--text);
   background: color-mix(in srgb, var(--iris) 16%, transparent);
 }
@@ -397,7 +402,7 @@ svg {
     display: none;
   }
 
-  .site-nav a:not(.icon-link) {
+  .site-nav > a:not(.icon-link) {
     padding: 0.3rem 0.45rem;
     white-space: nowrap;
   }
