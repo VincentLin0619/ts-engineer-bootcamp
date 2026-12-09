@@ -1772,42 +1772,6 @@ svg {
   flex-wrap: wrap;
 }
 
-/* 闖關: the learner walks the diagram by picking where each step goes. */
-.diagram-quest {
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  height: 2.1rem;
-  margin-left: 0.35rem;
-  padding: 0 1rem;
-  border: 1px solid color-mix(in srgb, var(--iris) 55%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--iris) 14%, transparent);
-  color: var(--text);
-  cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease-enter),
-    border-color var(--dur-fast) var(--ease-enter),
-    transform var(--dur-fast) var(--ease-enter);
-}
-
-.diagram-quest:hover {
-  background: color-mix(in srgb, var(--iris) 26%, transparent);
-}
-
-.diagram-quest:active {
-  transform: scale(0.97);
-}
-
-.diagram-quest[aria-pressed="true"] {
-  border-color: var(--line);
-  background: transparent;
-  color: var(--muted);
-  font-weight: 500;
-}
-
 .diagram-caption {
   /* The animator reserves room for the longest caption; a shorter one
      sits in the middle of it. */
@@ -2270,54 +2234,9 @@ pre.mermaid g.node.shapeStore > path {
   color: var(--muted);
 }
 
-.player-input input {
-  font: inherit;
-  font-family: var(--font-code);
-  font-size: 0.9rem;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.35rem 0.7rem;
-  min-width: 10rem;
-  transition: border-color var(--dur-fast) var(--ease-enter);
-}
-
-.player-input input:hover,
-.player-input input:focus {
-  border-color: var(--iris);
-}
-
 .player-input-hint {
   font-size: 0.78rem;
   color: var(--faint);
-}
-
-.player-replay {
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: var(--on-grad);
-  background: linear-gradient(100deg, var(--grad-from), var(--grad-to));
-  border: 0;
-  border-radius: 999px;
-  height: 2.2rem;
-  padding: 0 1.1rem;
-  cursor: pointer;
-  margin-bottom: 1.35rem;
-  transition:
-    box-shadow var(--dur) var(--ease-enter),
-    transform var(--dur-fast) var(--ease-enter);
-}
-
-.player-replay:hover {
-  box-shadow: 0 10px 24px -12px var(--grad-from);
-}
-
-.player-replay:active {
-  transform: scale(0.97);
 }
 
 .player-error {
@@ -2526,50 +2445,6 @@ pre.mermaid g.node.shapeStore > path {
   flex-wrap: wrap;
 }
 
-.ctl {
-  display: inline-grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.ctl:active:not(:disabled) {
-  transform: scale(0.9);
-}
-
-.ctl svg {
-  width: 1.05rem;
-  height: 1.05rem;
-  fill: currentColor;
-}
-
-.ctl:hover:not(:disabled) {
-  background: var(--overlay);
-}
-
-.ctl:disabled {
-  color: var(--faint);
-  cursor: default;
-  opacity: 0.5;
-}
-
-.player-range {
-  --progress: 0%;
-  flex: 1 1 8rem;
-  min-width: 6rem;
-  margin: 0 0.75rem;
-  height: 1.25rem;
-  background: transparent;
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-}
-
 .player-counter {
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
@@ -2577,25 +2452,6 @@ pre.mermaid g.node.shapeStore > path {
   white-space: nowrap;
   min-width: 5.5rem;
   text-align: right;
-}
-
-.player-speed {
-  font: inherit;
-  font-family: var(--font-code);
-  font-size: 0.8rem;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  height: 1.9rem;
-  padding: 0 0.5rem 0 0.7rem;
-  margin-left: 0.3rem;
-  cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-enter);
-}
-
-.player-speed:hover {
-  border-color: var(--iris);
 }
 
 /* panel contents --------------------------------------------------------- */
@@ -3257,50 +3113,6 @@ pre.mermaid g.node.shapeStore > path {
   background: var(--hl);
 }
 
-.study-button {
-  font: inherit;
-  font-size: 0.88rem;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  height: 2.1rem;
-  padding: 0 1rem;
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-enter),
-    box-shadow var(--dur) var(--ease-enter),
-    transform var(--dur-fast) var(--ease-enter);
-}
-
-.study-button:hover:not(:disabled) {
-  border-color: var(--iris);
-}
-
-.study-button:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.study-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.study-primary {
-  background: linear-gradient(100deg, var(--grad-from), var(--grad-to))
-    border-box;
-  border-color: transparent;
-  color: var(--on-grad);
-  font-weight: 500;
-}
-
-.study-primary:hover:not(:disabled) {
-  border-color: transparent;
-  box-shadow: 0 10px 24px -12px var(--grad-from);
-}
-
 .study-summary {
   margin-left: auto;
   font-size: 0.9rem;
@@ -3445,75 +3257,6 @@ pre.mermaid g.node.shapeStore > path {
   display: inline-block;
 }
 
-/* Progress line: a 3px track that fills in the accent colour. */
-.player-range::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 3px;
-  background: linear-gradient(
-    to right,
-    var(--iris) var(--progress),
-    var(--line) var(--progress)
-  );
-}
-
-.player-range::-moz-range-track {
-  height: 3px;
-  border-radius: 3px;
-  background: linear-gradient(
-    to right,
-    var(--iris) var(--progress),
-    var(--line) var(--progress)
-  );
-}
-
-.player-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 11px;
-  height: 11px;
-  margin-top: -4px;
-  border-radius: 50%;
-  background: var(--iris);
-  border: 0;
-  transition: transform var(--dur-fast) var(--ease-enter);
-}
-
-.player-range::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--iris);
-  border: 0;
-}
-
-.player-range:hover::-webkit-slider-thumb,
-.player-range:focus-visible::-webkit-slider-thumb {
-  transform: scale(1.25);
-}
-
-/* Controls: ghost icons, with one round primary play button. */
-.ctl {
-  transition:
-    background-color var(--dur-fast) var(--ease-enter),
-    color var(--dur-fast) var(--ease-enter),
-    box-shadow var(--dur) var(--ease-enter),
-    transform var(--dur-fast) var(--ease-enter);
-}
-
-.ctl.ctl-play {
-  width: 2.4rem;
-  height: 2.4rem;
-  margin: 0 0.15rem;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-  color: var(--on-grad);
-}
-
-.ctl.ctl-play:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-  box-shadow: 0 8px 22px -8px var(--grad-from);
-}
-
 /* Layers by background instead of divider lines. */
 .player-panels {
   background: var(--surface);
@@ -3537,22 +3280,8 @@ pre.mermaid g.node.shapeStore > path {
 }
 
 @media (max-width: 40rem) {
-  .player-range {
-    order: 10;
-    flex-basis: 100%;
-    margin: 0.35rem 0.25rem 0.1rem;
-    /* A taller touch area; the track itself stays thin. */
-    height: 2rem;
-  }
-
   .player-counter {
     margin-left: auto;
-  }
-
-  /* The progress line can jump anywhere, so phones skip ⏮ and ▶|. */
-  .player-controls .ctl[aria-label="回到第一步"],
-  .player-controls .ctl[aria-label="跳到最後一步"] {
-    display: none;
   }
 }
 
@@ -3723,12 +3452,6 @@ pre.mermaid g.node.shapeStore > path {
     flex-direction: column;
     align-items: stretch;
     gap: 0.6rem;
-  }
-
-  /* Above the list, as in the page order, so Tab goes top to bottom. */
-  .story-controls .ctl-play {
-    align-self: flex-start;
-    margin-left: 0.45rem;
   }
 
   .story-beats {

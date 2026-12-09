@@ -8,7 +8,7 @@
 
 import { animate, cubicBezier, type JSAnimation } from "animejs";
 import { formatNote } from "../player/render.ts";
-import { el, iconButton, MOTION, reducedMotion, setIcon } from "../ui.ts";
+import { el, MOTION, reducedMotion, setIcon, transport } from "../ui.ts";
 import {
   type Box,
   between,
@@ -57,7 +57,8 @@ export class StoryPlayer {
   readonly #actors = new Map<string, Built>();
   readonly #layer = svg("g", { class: "story-actors" });
   readonly #caption = el("p", "story-caption");
-  readonly #play = iconButton("play", "播放", "ctl-play");
+  readonly #transport = transport({ play: { icon: "play", label: "播放" } });
+  readonly #play = this.#transport.items.play;
   readonly #beats: HTMLButtonElement[] = [];
   readonly #sync: HTMLElement[];
 
@@ -172,7 +173,7 @@ export class StoryPlayer {
     });
 
     const controls = el("div", "story-controls");
-    controls.append(this.#play, list);
+    controls.append(this.#transport.host, list);
     this.#play.addEventListener("click", () => {
       if (this.#playing) {
         this.#userStopped = true;

@@ -11,13 +11,14 @@ import {
   cubicBezier,
   type JSAnimation,
 } from "animejs";
+import { glass } from "#glass";
 import {
   el,
-  iconButton,
   MOTION,
   reducedMotion,
   setIcon,
-  speedSelect,
+  speedTabs,
+  transport,
 } from "../ui.ts";
 import { judgePick, type QuestStep, starsFor } from "./quest.ts";
 import {
@@ -93,11 +94,21 @@ class DiagramAnimator {
   readonly #text = el("span", "diagram-caption-text");
   readonly #progress = el("span", "diagram-dots");
   readonly #marks: HTMLElement[] = [];
-  readonly #first = iconButton("first", "回到完整的圖");
-  readonly #prev = iconButton("prev", "上一步");
-  readonly #play = iconButton("play", "播放流程", "ctl-play");
-  readonly #next = iconButton("next", "下一步");
-  readonly #questButton = el("button", "diagram-quest", "闖關");
+  readonly #transport = transport({
+    first: { icon: "first", label: "回到完整的圖" },
+    prev: { icon: "prev", label: "上一步" },
+    play: { icon: "play", label: "播放流程" },
+    next: { icon: "next", label: "下一步" },
+  });
+  readonly #first = this.#transport.items.first;
+  readonly #prev = this.#transport.items.prev;
+  readonly #play = this.#transport.items.play;
+  readonly #next = this.#transport.items.next;
+  readonly #questButton = glass.button({
+    label: "闖關",
+    title: "自己走一遍：點出每一步會到哪裡",
+    size: "md",
+  });
   /** Stops the pick listeners when the animator is thrown away. */
   readonly #listeners = new AbortController();
   /**
@@ -139,23 +150,18 @@ class DiagramAnimator {
     this.#caption.setAttribute("aria-live", "polite");
     this.#caption.append(this.#badge, this.#text);
     this.#buildProgress();
-    const speed = speedSelect((value) => {
+    const speed = speedTabs((value) => {
       this.#speed = value;
     });
     this.#bar.append(
-      this.#first,
-      this.#prev,
-      this.#play,
-      this.#next,
+      this.#transport.host,
       this.#caption,
       this.#progress,
-      speed,
+      speed.host,
     );
     if (this.#canQuest) {
-      this.#questButton.type = "button";
-      this.#questButton.title = "自己走一遍：點出每一步會到哪裡";
-      this.#questButton.setAttribute("aria-pressed", "false");
-      this.#next.after(this.#questButton);
+      this.#questButton.element.setAttribute("aria-pressed", "false");
+      this.#transport.host.after(this.#questButton.host);
       this.#questButton.addEventListener("click", () => {
         if (this.#quest) this.#endQuest();
         else this.#startQuest();
@@ -311,8 +317,8 @@ class DiagramAnimator {
     this.#clearClasses();
     this.#quest = { asked: 0, firstTry: 0, misses: 0, waiting: "pick" };
     this.#svg.classList.add("is-animating", "is-quest");
-    this.#questButton.textContent = "結束闖關";
-    this.#questButton.setAttribute("aria-pressed", "true");
+    this.#questButton.label = "結束闖關";
+    this.#questButton.element.setAttribute("aria-pressed", "true");
     for (const item of this.#plan.pickable) {
       for (const box of [item.element, ...item.also]) {
         box.classList.add("quest-pick");
@@ -327,8 +333,8 @@ class DiagramAnimator {
   #endQuest(): void {
     this.#quest = undefined;
     this.#svg.classList.remove("is-quest");
-    this.#questButton.textContent = "闖關";
-    this.#questButton.setAttribute("aria-pressed", "false");
+    this.#questButton.label = "闖關";
+    this.#questButton.element.setAttribute("aria-pressed", "false");
     for (const item of this.#plan.pickable) {
       for (const box of [item.element, ...item.also]) {
         box.classList.remove("quest-pick", "quest-hint", "quest-right");

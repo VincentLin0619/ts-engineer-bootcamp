@@ -81,7 +81,8 @@ export function page(options: PageOptions): string {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&family=Chiron+Hei+HK:wght@400;500;700;900&family=Chiron+Sung+HK:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="${base}assets/site.css">
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="${base}assets/main.css">
+<script>var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t</script>
 <script type="module" src="${base}assets/main.js"></script>
 </head>
 <body data-page="${escapeHtml(options.page)}">

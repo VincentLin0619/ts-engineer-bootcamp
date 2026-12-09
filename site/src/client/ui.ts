@@ -1,17 +1,15 @@
-// Small UI helpers shared by the code player and the diagram animator.
+// Small UI helpers shared by the code player, the diagram animator and
+// the story player. The buttons are glass controls (see glass/api.ts).
+
+import {
+  type GlassControl,
+  type GlassGroup,
+  type GlassTabs,
+  type GroupItemSpec,
+  glass,
+} from "#glass";
 
 export const SPEEDS = [0.5, 1, 1.5, 2] as const;
-
-export const ICONS = {
-  first:
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
-  prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg>',
-  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',
-  pause:
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
-  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>',
-  last: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
-} as const;
 
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -24,42 +22,38 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export function iconButton(
-  icon: keyof typeof ICONS,
-  label: string,
-  extraClass?: string,
-): HTMLButtonElement {
-  const button = el("button", extraClass ? `ctl ${extraClass}` : "ctl");
-  button.type = "button";
-  setIcon(button, icon, label);
-  return button;
+/**
+ * A player's transport: icon buttons in one body of glass. Each item is
+ * driven like a button (`disabled`, `setIcon`, click listeners).
+ */
+export function transport<K extends string>(
+  items: Record<K, GroupItemSpec>,
+): GlassGroup<K> {
+  return glass.group(items, "播放控制");
 }
 
-/** Swaps a button's icon and its accessible label together. */
+/** Swaps a control's icon and its accessible name together. */
 export function setIcon(
-  button: HTMLButtonElement,
-  icon: keyof typeof ICONS,
+  control: GlassControl,
+  icon: GroupItemSpec["icon"],
   label: string,
 ): void {
-  button.innerHTML = ICONS[icon];
-  button.setAttribute("aria-label", label);
-  button.title = label;
+  control.setIcon(icon, label);
 }
 
-export function speedSelect(
+/** The playback speed, as glass tabs (0.5× to 2×). */
+export function speedTabs(
   onChange: (speed: number) => void,
-): HTMLSelectElement {
-  const select = el("select", "player-speed");
-  select.name = "speed";
-  select.setAttribute("aria-label", "播放速度");
-  for (const value of SPEEDS) {
-    const option = el("option", undefined, `${value}×`);
-    option.value = String(value);
-    option.selected = value === 1;
-    select.append(option);
-  }
-  select.addEventListener("change", () => onChange(Number(select.value)));
-  return select;
+): GlassTabs<string> {
+  return glass.tabs({
+    ariaLabel: "播放速度",
+    options: SPEEDS.map((value) => ({
+      value: String(value),
+      label: `${value}×`,
+    })),
+    value: "1",
+    onChange: (value) => onChange(Number(value)),
+  });
 }
 
 let measuring = false;

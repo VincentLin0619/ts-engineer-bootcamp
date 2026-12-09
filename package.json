@@ -2,6 +2,12 @@
   "name": "ts-engineer-bootcamp",
   "type": "module",
   "private": true,
+  "imports": {
+    "#glass": {
+      "types": "./site/src/client/glass/api.ts",
+      "default": "./site/src/client/glass/index.tsx"
+    }
+  },
   "scripts": {
     "typecheck": "bun check",
     "lint": "biome check .",
@@ -11,16 +17,24 @@
     "site:build": "bun site/build.ts",
     "site:dev": "bun site/build.ts && bun site/serve.ts",
     "study": "bun site/build.ts && bun site/study.ts",
-    "site:check": "bun site/build.ts --registry-only && bun check -p site"
+    "site:check": "bun site/build.ts --registry-only && bun check -p site && bun check -p site/src/client/glass"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "bun-plugin-tailwind": "^0.1.2",
+    "tailwindcss": "^4.3.5"
   },
   "peerDependencies": {
     "typescript": "^7"
   },
   "dependencies": {
-    "animejs": "^4.5.0"
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "animejs": "^4.5.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   }
 }

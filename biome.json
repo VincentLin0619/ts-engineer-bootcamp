@@ -6,13 +6,22 @@
     "useIgnoreFile": true
   },
   "files": {
-    "ignoreUnknown": true
+    "ignoreUnknown": true,
+    "includes": ["**", "!site/src/client/liquid-glass"]
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
   },
   "formatter": {
     "enabled": false
   },
   "linter": {
     "enabled": true,
+    "domains": {
+      "react": "none"
+    },
     "rules": {
       "preset": "recommended",
       "suspicious": {
@@ -39,6 +48,14 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["site/src/client/glass/**"],
+      "linter": {
+        "domains": {
+          "react": "recommended"
+        }
+      }
+    },
     {
       "includes": ["**/exercises/**"],
       "linter": {

@@ -1,0 +1,173 @@
+/* Tailwind for the glass controls only.
+   The Liquid Glass UI components are styled with Tailwind classes. The site
+   keeps its own stylesheet (site.css), so Tailwind's page-wide reset
+   (Preflight) is left out: a small reset below covers the islands alone.
+   Classes are generated only from the library and this folder. */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../liquid-glass";
+@source "./";
+
+/* The site sets data-theme on <html> to the theme in use (templates.ts). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* The page's root font is 17px (106.25%); one spacing step stays 4px, so
+   a row of controls is the 40px the library is drawn for. */
+@theme {
+  --spacing: calc(4rem / 17);
+}
+
+/* What Preflight would do, inside the islands only. */
+@layer base {
+  .lg-island *,
+  .lg-island ::before,
+  .lg-island ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+
+  .lg-island button,
+  .lg-island input {
+    font: inherit;
+    font-feature-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .lg-island svg,
+  .lg-island canvas {
+    display: block;
+    vertical-align: middle;
+  }
+
+  .lg-island input::placeholder {
+    opacity: 1;
+    color: color-mix(in oklab, currentcolor 50%, transparent);
+  }
+}
+
+/* ------------------------------------------------------------ the site's use */
+
+/* An island lays out as the control inside it. */
+.lg-island {
+  display: contents;
+}
+
+/* site.css colours and underlines every link; a glass link takes the
+   glass's own text colour instead. */
+.lg-island a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Icons written in the page's HTML take the text colour, as the kit's do. */
+.lg-island svg:not([fill]) {
+  fill: currentColor;
+}
+
+/* An icon alone is a circle as tall as the row. */
+.lg-icon-alone {
+  aspect-ratio: 1;
+  padding-inline: 0;
+}
+
+/* The main action: tinted glass in the theme's accent colour. */
+.lg-island .lg-accent {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Tinted glass for a row of controls on a card: one step off the card's
+   own surface, so the glass reads as a body without glaring. */
+.lg-island .lg-surface {
+  background-color: var(--overlay);
+  color: var(--text);
+}
+
+/* The native box keeps the state; the glass one is what is seen. */
+input.lg-native {
+  display: none !important;
+}
+
+/* A task line's box hangs in the margin, where the native one was. */
+.task-list-item > label > .lg-checkbox,
+.task-list-item > .lg-checkbox {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  line-height: 0;
+}
+
+/* The slider's label is for screen readers; the counter beside it shows the
+   step. */
+.lg-slider > * > :first-child:not(:only-child) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lg-slider > * {
+  max-width: none;
+}
+
+/* ------------------------------------------------------- control rows */
+
+/* Glass buttons closer than 6px melt into one body: keep 8px or more. */
+.player-controls,
+.diagram-bar,
+.story-controls,
+.study-toolbar,
+.study-conflict {
+  gap: 0.5rem;
+}
+
+/* The step slider takes the room the row has left. */
+.player-controls .lg-slider > * {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  margin: 0 0.5rem;
+}
+
+/* A story's play button keeps its own size when the controls stack above
+   the list of steps. */
+.story-controls .lg-group > * {
+  align-self: flex-start;
+  flex: none;
+}
+
+.player-input .lg-input input {
+  font-family: var(--font-code);
+}
+
+/* The replay button lines up with the fields, above their hints. */
+.player-inputs .lg-button > * {
+  margin-bottom: 1.35rem;
+}
+
+@media (max-width: 40rem) {
+  .player-controls .lg-slider > * {
+    order: 10;
+    flex-basis: 100%;
+    margin: 0.35rem 0.25rem 0.1rem;
+  }
+
+  /* The slider can jump anywhere, so phones skip ⏮ and ▶|. */
+  .player-controls [data-key="first"],
+  .player-controls [data-key="last"] {
+    display: none;
+  }
+}

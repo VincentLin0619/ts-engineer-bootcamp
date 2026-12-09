@@ -2,6 +2,7 @@
 // Changes are saved straight back to the file through site/study.ts, then
 // checked with `bun check`; a button runs the exercise's `bun test`.
 
+import { glass } from "#glass";
 import { readStore, writeStore } from "../store.ts";
 import { el } from "../ui.ts";
 import { findPracticeSpot } from "./anchor.ts";
@@ -294,8 +295,14 @@ class ExerciseEditor {
   readonly #host = el("div", "study-editor");
   readonly #results = el("div", "study-results");
   readonly #conflict = el("div", "study-conflict");
-  readonly #testButton = el("button", "study-button study-primary", "執行測試");
-  readonly #resetButton = el("button", "study-button", "還原成題目");
+  readonly #testButton = glass.button({
+    label: "執行測試",
+    title: "執行這個練習的測試（⌘↵）",
+    material: "tinted",
+    className: "lg-accent",
+    size: "sm",
+  });
+  readonly #resetButton = glass.button({ label: "還原成題目", size: "sm" });
   readonly #summary = el("span", "study-summary");
 
   #editor: MonacoEditor | undefined;
@@ -329,10 +336,11 @@ class ExerciseEditor {
     const head = el("div", "study-head");
     head.append(el("span", "study-file", name), this.#status);
     const toolbar = el("div", "study-toolbar");
-    this.#testButton.type = "button";
-    this.#testButton.title = "執行這個練習的測試（⌘↵）";
-    this.#resetButton.type = "button";
-    toolbar.append(this.#testButton, this.#resetButton, this.#summary);
+    toolbar.append(
+      this.#testButton.host,
+      this.#resetButton.host,
+      this.#summary,
+    );
     this.#results.setAttribute("aria-live", "polite");
     this.#conflict.hidden = true;
     this.#root.append(head, this.#host, toolbar, this.#conflict, this.#results);
@@ -487,10 +495,8 @@ class ExerciseEditor {
         "這個檔案在網頁以外（例如 VS Code）被改過了。要用哪一個版本？",
       ),
     );
-    const reload = el("button", "study-button", "載入檔案裡的版本");
-    const overwrite = el("button", "study-button", "用網頁上的版本覆蓋");
-    reload.type = "button";
-    overwrite.type = "button";
+    const reload = glass.button({ label: "載入檔案裡的版本", size: "sm" });
+    const overwrite = glass.button({ label: "用網頁上的版本覆蓋", size: "sm" });
     reload.addEventListener("click", () => {
       this.#hash = hash;
       this.#replaceText(content, true);
@@ -503,7 +509,7 @@ class ExerciseEditor {
       this.#conflict.hidden = true;
       void this.save(true);
     });
-    this.#conflict.append(reload, overwrite);
+    this.#conflict.append(reload.host, overwrite.host);
   }
 
   /** Called when the window regains focus: pick up edits made elsewhere. */
