@@ -16,6 +16,8 @@ export type RenderedDoc = {
   lead: string | undefined;
   html: string;
   headings: Heading[];
+  /** Estimated reading time in minutes (at least 3). */
+  readingMinutes: number;
   /** Ids of every animation embedded on the page. */
   animations: string[];
   /** Ids of every story illustration embedded on the page. */
@@ -38,7 +40,40 @@ const LANGUAGE_LABELS: Record<string, string> = {
   sql: "SQL",
   bash: "終端機",
   json: "JSON",
+  text: "純文字",
 };
+
+const NUMBERED_LANGS = new Set(["ts", "sql", "json"]);
+
+const ICON_TERMINAL =
+  '<svg class="codeblock-terminal" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5L6.5 8l-4 3.5M8 11.5h5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const ICON_COPY =
+  '<svg class="codeblock-icon-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.5V3.6A1.1 1.1 0 0 0 9.4 2.5H3.6A1.1 1.1 0 0 0 2.5 3.6v5.8a1.1 1.1 0 0 0 1.1 1.1h1.9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+const ICON_CHECK =
+  '<svg class="codeblock-icon-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/**
+ * Estimates reading time from Markdown source: CJK characters (~350/min),
+ * Latin words (~220/min) and fenced code lines (~35/min), with a 3-min floor.
+ */
+export function estimateReadingMinutes(source: string): number {
+  let codeLines = 0;
+  const prose = source.replace(/```[\s\S]*?```/g, (block) => {
+    const lines = block.split("\n");
+    codeLines += Math.max(0, lines.length - 2);
+    return " ";
+  });
+  const cleaned = prose
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[`*_#>[\]()|-]/g, " ");
+  const cjk = cleaned.match(/[\u3400-\u9fff\uf900-\ufaff]/g)?.length ?? 0;
+  const latin = cleaned.match(/[A-Za-z0-9_]+/g)?.length ?? 0;
+  const minutes = cjk / 350 + latin / 220 + codeLines / 35;
+  return Math.max(3, Math.round(minutes));
+}
 
 export function decodeEntities(text: string): string {
   return text
@@ -68,10 +103,22 @@ function renderCode(language: string | undefined, encoded: string): string {
     return `<div class="diagram"><div class="diagram-scroll"><pre class="mermaid" data-src="${escapeHtml(source)}">${escapeHtml(source)}</pre></div></div>`;
   }
   const lang = toLanguage(language);
-  const label = LANGUAGE_LABELS[lang];
-  const lines = highlightLines(source, lang).join("\n");
-  const caption = label ? `<span class="codeblock-lang">${label}</span>` : "";
-  return `<div class="codeblock" data-lang="${lang}">${caption}<pre><code>${lines}</code></pre></div>`;
+  const label = LANGUAGE_LABELS[lang] ?? "純文字";
+  const highlighted = highlightLines(source, lang);
+  const numbered = NUMBERED_LANGS.has(lang) && highlighted.length >= 2;
+  const linesAttr = numbered ? ' data-lines="numbered"' : "";
+  const badge =
+    lang === "bash"
+      ? ICON_TERMINAL
+      : '<span class="codeblock-dot" aria-hidden="true"></span>';
+  const count =
+    highlighted.length >= 4
+      ? `<span class="codeblock-count">${highlighted.length} 行</span>`
+      : "";
+  const lines = highlighted
+    .map((line) => `<span class="codeblock-line">${line}</span>`)
+    .join("");
+  return `<div class="codeblock" data-lang="${lang}"${linesAttr}><div class="codeblock-bar"><span class="codeblock-lang">${badge}${label}</span><span class="codeblock-actions">${count}<button class="codeblock-copy" type="button" aria-label="複製程式碼">${ICON_COPY}${ICON_CHECK}<span class="codeblock-copy-label" aria-live="polite">複製</span></button></span></div><div class="codeblock-scroll"><pre><code>${lines}</code></pre></div></div>`;
 }
 
 function rewriteHref(href: string, context: LinkContext): string {
@@ -212,5 +259,13 @@ export function renderMarkdown(
     () => checkbox(false),
   );
 
-  return { title, lead, html, headings, animations, stories };
+  return {
+    title,
+    lead,
+    html,
+    headings,
+    readingMinutes: estimateReadingMinutes(source),
+    animations,
+    stories,
+  };
 }

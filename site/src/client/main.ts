@@ -14,6 +14,7 @@ import {
 } from "./diagram/prepare.ts";
 import { Player } from "./player/engine.ts";
 import { sceneLoaders } from "./player/scenes/registry.generated.ts";
+import { setupCodeBlocks, setupTocSpy } from "./reading.ts";
 import { readStore, writeStore } from "./store.ts";
 import { storyLoaders } from "./story/scenes/registry.generated.ts";
 import { findPracticeSpot } from "./study/anchor.ts";
@@ -561,6 +562,8 @@ setupNavigation();
 setupSpotlight();
 setupChecklists();
 upgradeCheckboxes();
+setupCodeBlocks();
+setupTocSpy();
 setupStudyMode();
 void renderDiagrams();
 void mountPlayers();

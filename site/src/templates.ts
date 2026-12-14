@@ -169,12 +169,19 @@ export function lessonPage(
   html: string,
   headings: Heading[],
   cs: { before: CsLessonInfo[]; after: CsLessonInfo[] },
+  readingMinutes: number,
 ): string {
   const depth = 1;
   const base = rel(depth);
   const index = days.findIndex((item) => item.slug === day.slug);
   const prev = days[index - 1];
   const next = days[index + 1];
+  const sectionCount = headings.filter((heading) => heading.level === 2).length;
+  const metaItems = [
+    `<li>約 ${readingMinutes} 分鐘閱讀</li>`,
+    ...(sectionCount > 0 ? [`<li>${sectionCount} 個小節</li>`] : []),
+    `<li class="lesson-meta-source"><a href="${SITE.repoUrl}/tree/main/${day.folder}">在 GitHub 打開這一課的資料夾</a></li>`,
+  ].join("");
   const pager = `<nav class="pager" aria-label="上一課與下一課">
     ${prev ? `<a class="pager-prev" data-spot href="${base}${prev.slug}/"><span>上一課</span>Day ${prev.label} ${escapeHtml(prev.title)}</a>` : "<span></span>"}
     ${next ? `<a class="pager-next" data-spot href="${base}${next.slug}/"><span>下一課</span>Day ${next.label} ${escapeHtml(next.title)}</a>` : `<a class="pager-next" data-spot href="${base}roadmap/"><span>課程結束之後</span>之後怎麼學</a>`}
@@ -187,10 +194,10 @@ export function lessonPage(
   <main id="main" class="lesson">
     <header class="lesson-head">
       <p class="lesson-num" aria-hidden="true">${day.label}</p>
-      <div>
+      <div class="lesson-head-body">
         <h1><span class="visually-hidden">Day ${day.label}：</span>${escapeHtml(day.title)}</h1>
         ${day.lead ? `<p class="lesson-lead">${escapeHtml(day.lead)}</p>` : ""}
-        <p class="lesson-source"><a href="${SITE.repoUrl}/tree/main/${day.folder}">在 GitHub 打開這一課的資料夾</a></p>
+        <ul class="lesson-meta" aria-label="本課資訊">${metaItems}</ul>
       </div>
     </header>
     ${csNote(cs.before, "開始這一課之前，先讀這幾課電腦科學", base, "")}

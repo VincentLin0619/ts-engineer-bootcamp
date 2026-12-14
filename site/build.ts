@@ -328,6 +328,7 @@ async function build(): Promise<void> {
         doc.html,
         doc.headings,
         csLessonsForDay(csLessons, day.number),
+        doc.readingMinutes,
       ),
     );
   }
